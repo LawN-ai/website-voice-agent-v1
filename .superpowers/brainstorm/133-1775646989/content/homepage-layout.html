@@ -1,0 +1,97 @@
+<h2>How should the homepage be laid out?</h2>
+<p class="subtitle">Focusing on the hero banner and the cards below it</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">A — Full-width hero + 3 feature cards</div>
+    <div class="mockup-body" style="padding:0; overflow:hidden; font-size:12px;">
+      <!-- Nav -->
+      <div style="background:#0057B8; color:white; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+        <strong>DUPA HEALTH</strong>
+        <span style="opacity:0.8; font-size:11px;">Hospital | Extras | About | Contact</span>
+      </div>
+      <!-- Hero -->
+      <div style="background:linear-gradient(135deg,#0057B8,#00A9E0); color:white; padding:24px 16px; text-align:center;">
+        <div style="font-size:16px; font-weight:700; margin-bottom:6px;">Protecting what matters most</div>
+        <div style="font-size:11px; opacity:0.85; margin-bottom:12px;">Quality health cover for every stage of life</div>
+        <div style="background:white; color:#0057B8; display:inline-block; padding:6px 16px; border-radius:4px; font-weight:700; font-size:12px;">Get a Quote</div>
+      </div>
+      <!-- 3 cards -->
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; padding:12px; background:#f5f7fa;">
+        <div style="background:white; border-radius:6px; padding:10px; border:1px solid #e0e5ee;">
+          <div style="width:24px;height:24px;background:#0057B8;border-radius:50%;margin-bottom:6px;"></div>
+          <div style="font-weight:600; font-size:11px; margin-bottom:4px;">Hospital Cover</div>
+          <div style="font-size:10px; color:#666;">From $19.20/week</div>
+        </div>
+        <div style="background:white; border-radius:6px; padding:10px; border:1px solid #e0e5ee;">
+          <div style="width:24px;height:24px;background:#00A9E0;border-radius:50%;margin-bottom:6px;"></div>
+          <div style="font-weight:600; font-size:11px; margin-bottom:4px;">Extras Cover</div>
+          <div style="font-size:10px; color:#666;">Dental, optical &amp; more</div>
+        </div>
+        <div style="background:white; border-radius:6px; padding:10px; border:1px solid #e0e5ee;">
+          <div style="width:24px;height:24px;background:#34C5A0;border-radius:50%;margin-bottom:6px;"></div>
+          <div style="font-weight:600; font-size:11px; margin-bottom:4px;">Combined Cover</div>
+          <div style="font-size:10px; color:#666;">Best value bundles</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">B — Split hero (text left, image right) + 4 cards</div>
+    <div class="mockup-body" style="padding:0; overflow:hidden; font-size:12px;">
+      <!-- Nav -->
+      <div style="background:#0057B8; color:white; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+        <strong>DUPA HEALTH</strong>
+        <span style="opacity:0.8; font-size:11px;">Hospital | Extras | About | Contact</span>
+      </div>
+      <!-- Hero split -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; background:#EAF4FB; min-height:80px;">
+        <div style="padding:16px;">
+          <div style="font-size:14px; font-weight:700; color:#0057B8; margin-bottom:6px;">Health cover<br/>you can trust</div>
+          <div style="font-size:10px; color:#555; margin-bottom:10px;">Flexible plans for individuals &amp; families</div>
+          <div style="background:#0057B8; color:white; display:inline-block; padding:5px 12px; border-radius:4px; font-size:11px; font-weight:600;">Get a Quote</div>
+        </div>
+        <div style="background:#C8DEF0; display:flex; align-items:center; justify-content:center;">
+          <div style="font-size:10px; color:#5577AA; font-style:italic;">[ hero image ]</div>
+        </div>
+      </div>
+      <!-- 4 cards -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px; background:#f5f7fa;">
+        <div style="background:white; border-radius:6px; padding:8px; border:1px solid #e0e5ee;">
+          <div style="font-weight:600; font-size:11px; color:#0057B8; margin-bottom:3px;">Hospital Cover</div>
+          <div style="font-size:10px; color:#666;">Inpatient care &amp; surgery</div>
+        </div>
+        <div style="background:white; border-radius:6px; padding:8px; border:1px solid #e0e5ee;">
+          <div style="font-weight:600; font-size:11px; color:#0057B8; margin-bottom:3px;">Extras Cover</div>
+          <div style="font-size:10px; color:#666;">Dental, optical &amp; physio</div>
+        </div>
+        <div style="background:white; border-radius:6px; padding:8px; border:1px solid #e0e5ee;">
+          <div style="font-weight:600; font-size:11px; color:#0057B8; margin-bottom:3px;">Combined</div>
+          <div style="font-size:10px; color:#666;">Hospital + Extras bundle</div>
+        </div>
+        <div style="background:white; border-radius:6px; padding:8px; border:1px solid #e0e5ee;">
+          <div style="font-weight:600; font-size:11px; color:#0057B8; margin-bottom:3px;">Why Dupa?</div>
+          <div style="font-size:10px; color:#666;">Our promise to you</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="options" style="margin-top:20px;">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Full-width hero + 3 category cards</h3>
+      <p>Bold centered banner, then 3 product category cards below. Clean and simple.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Split hero + 4 cards</h3>
+      <p>Text on the left, image placeholder on the right. More modern editorial feel.</p>
+    </div>
+  </div>
+</div>

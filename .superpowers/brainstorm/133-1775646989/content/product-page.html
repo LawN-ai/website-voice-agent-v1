@@ -1,0 +1,97 @@
+<h2>How should the product detail page be laid out?</h2>
+<p class="subtitle">This is the page the user lands on after clicking "Select" from the carousel</p>
+
+<style>
+.pg-preview { display: inline-block; vertical-align: top; width: 300px; border: 1px solid #d0d8e8; border-radius: 10px; overflow: hidden; font-size: 11px; font-family: sans-serif; margin: 0 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); white-space: normal; cursor: pointer; }
+.pg-nav { background:#0057B8; color:white; padding:7px 12px; display:flex; justify-content:space-between; font-size:10px; }
+.svc-row { display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid #f0f0f0; font-size:10px; }
+.svc-row:last-child { border-bottom:none; }
+.b-inc { background:#1a7f4b; color:white; font-size:8px; padding:1px 5px; border-radius:8px; }
+.b-res { background:#e07b00; color:white; font-size:8px; padding:1px 5px; border-radius:8px; }
+.b-exc { background:#c0392b; color:white; font-size:8px; padding:1px 5px; border-radius:8px; }
+</style>
+
+<div style="overflow-x:auto; white-space:nowrap; padding-bottom:12px;">
+
+  <!-- Option A: Hero banner + sticky sidebar -->
+  <div class="pg-preview" data-choice="pg-a" onclick="toggleSelect(this)">
+    <div class="pg-nav"><strong>DUPA HEALTH</strong><span>Hospital | Extras | Contact</span></div>
+    <!-- Hero -->
+    <div style="background:linear-gradient(135deg,#0057B8,#00A9E0); color:white; padding:14px 12px;">
+      <div style="font-size:9px; opacity:0.7; text-transform:uppercase; letter-spacing:1px;">Gold</div>
+      <div style="font-size:16px; font-weight:700; margin:3px 0 6px;">Gold Comprehensive Hospital</div>
+      <div style="font-size:22px; font-weight:800;">$72.58<span style="font-size:10px; font-weight:400; opacity:0.8;">/week</span></div>
+      <div style="font-size:9px; opacity:0.7;">$750 excess · per person</div>
+    </div>
+    <!-- Two-col layout -->
+    <div style="display:grid; grid-template-columns:1fr 90px; gap:0;">
+      <!-- Services -->
+      <div style="padding:10px 8px; border-right:1px solid #eee;">
+        <div style="font-size:9px; font-weight:700; text-transform:uppercase; color:#888; margin-bottom:6px;">Hospital Services</div>
+        <div class="svc-row"><span>Accommodation</span><span class="b-inc">Included</span></div>
+        <div class="svc-row"><span>Rehabilitation</span><span class="b-inc">Included</span></div>
+        <div class="svc-row"><span>Brain &amp; nervous</span><span class="b-inc">Included</span></div>
+        <div class="svc-row"><span>Lung and chest</span><span class="b-inc">Included</span></div>
+        <div class="svc-row"><span>Heart &amp; vascular</span><span class="b-inc">Included</span></div>
+        <div class="svc-row"><span>Joint replacements</span><span class="b-inc">Included</span></div>
+        <div class="svc-row"><span style="color:#aaa; font-style:italic;">... all 29 services</span></div>
+      </div>
+      <!-- Sticky sidebar -->
+      <div style="padding:10px 8px; background:#f8fafc; display:flex; flex-direction:column; align-items:center; gap:6px;">
+        <div style="font-size:10px; font-weight:700; color:#0057B8; text-align:center;">$72.58<br/><span style="font-size:9px; font-weight:400; color:#666;">/week</span></div>
+        <div style="background:#0057B8; color:white; padding:7px 0; border-radius:5px; font-size:10px; font-weight:700; text-align:center; width:100%;">Join Now</div>
+        <div style="font-size:8px; color:#aaa; text-align:center;">$750 excess</div>
+      </div>
+    </div>
+    <div style="text-align:center; font-size:10px; color:#666; padding:8px; background:#f0f4f8; font-style:italic;">A — Blue hero + 2-col (services | sticky CTA)</div>
+  </div>
+
+  <!-- Option B: Single column, price + CTA at top, full services table below -->
+  <div class="pg-preview" data-choice="pg-b" onclick="toggleSelect(this)">
+    <div class="pg-nav"><strong>DUPA HEALTH</strong><span>Hospital | Extras | Contact</span></div>
+    <!-- Header block -->
+    <div style="background:#EAF4FB; border-bottom:3px solid #0057B8; padding:12px;">
+      <div style="font-size:9px; color:#0057B8; text-transform:uppercase; font-weight:700; letter-spacing:1px;">Gold · Hospital Cover</div>
+      <div style="font-size:15px; font-weight:700; color:#1a1a2e; margin:3px 0;">Gold Comprehensive Hospital</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+        <div>
+          <div style="font-size:20px; font-weight:800; color:#0057B8;">$72.58<span style="font-size:10px; font-weight:400; color:#666;">/week</span></div>
+          <div style="font-size:9px; color:#888;">$750 excess per person</div>
+        </div>
+        <div style="background:#0057B8; color:white; padding:8px 14px; border-radius:5px; font-size:11px; font-weight:700;">Join Now</div>
+      </div>
+    </div>
+    <!-- Full-width services -->
+    <div style="padding:10px 12px;">
+      <div style="font-size:9px; font-weight:700; text-transform:uppercase; color:#888; margin-bottom:6px;">Hospital Services</div>
+      <div class="svc-row"><span>Accommodation</span><span class="b-inc">Included</span></div>
+      <div class="svc-row"><span>Rehabilitation</span><span class="b-inc">Included</span></div>
+      <div class="svc-row"><span>Hospital psychiatric</span><span class="b-inc">Included</span></div>
+      <div class="svc-row"><span>Brain &amp; nervous system</span><span class="b-inc">Included</span></div>
+      <div class="svc-row"><span>Lung and chest</span><span class="b-inc">Included</span></div>
+      <div class="svc-row"><span>Heart &amp; vascular system</span><span class="b-inc">Included</span></div>
+      <div class="svc-row"><span>Joint replacements</span><span class="b-inc">Included</span></div>
+      <div class="svc-row" style="border:none; color:#aaa; font-style:italic;"><span>... all 29 services listed</span></div>
+      <div style="background:#0057B8; color:white; text-align:center; padding:9px; border-radius:5px; font-size:12px; font-weight:700; margin-top:10px;">Join Now</div>
+    </div>
+    <div style="text-align:center; font-size:10px; color:#666; padding:8px; background:#f0f4f8; font-style:italic;">B — Light header with inline CTA + full-width services</div>
+  </div>
+
+</div>
+
+<div class="options" style="margin-top:16px;">
+  <div class="option" data-choice="pg-a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Two-column: services left, sticky CTA sidebar right</h3>
+      <p>Services list scrolls on the left. Price + Join Now button stays fixed on the right — always visible.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="pg-b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Single column: price + CTA at top, services below</h3>
+      <p>Everything stacks vertically. Join Now appears at top and again at bottom of the services list.</p>
+    </div>
+  </div>
+</div>

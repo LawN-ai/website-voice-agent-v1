@@ -1,0 +1,156 @@
+<h2>Vertical product card — all 29 hospital services shown</h2>
+<p class="subtitle">Each card scrolls independently inside the carousel. Pick the style you prefer.</p>
+
+<style>
+.card-preview { display: inline-block; vertical-align: top; width: 260px; border: 1px solid #d0d8e8; border-radius: 10px; overflow: hidden; font-size: 11px; font-family: sans-serif; margin: 0 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.card-preview .card-head { padding: 14px; }
+.card-preview .card-services { padding: 0 12px 12px; }
+.service-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #f0f0f0; }
+.service-row:last-child { border-bottom: none; }
+.badge-inc { color: #fff; background: #1a7f4b; font-size: 9px; padding: 2px 6px; border-radius: 10px; font-weight: 600; white-space:nowrap; }
+.badge-res { color: #fff; background: #e07b00; font-size: 9px; padding: 2px 6px; border-radius: 10px; font-weight: 600; white-space:nowrap; }
+.badge-exc { color: #fff; background: #c0392b; font-size: 9px; padding: 2px 6px; border-radius: 10px; font-weight: 600; white-space:nowrap; }
+.select-btn-solid { background: #0057B8; color: white; text-align: center; padding: 9px; border-radius: 5px; font-weight: 700; font-size: 12px; margin: 10px 12px 12px; cursor: pointer; }
+.select-btn-outline { border: 2px solid #0057B8; color: #0057B8; text-align: center; padding: 8px; border-radius: 5px; font-weight: 700; font-size: 12px; margin: 10px 12px 12px; cursor: pointer; }
+</style>
+
+<div style="overflow-x:auto; padding-bottom:12px; white-space:nowrap;">
+
+  <!-- OPTION A: Blue header, coloured tier badge, service rows with coloured badges -->
+  <div class="card-preview" onclick="toggleSelect(this)" data-choice="card-a" style="white-space:normal; cursor:pointer; transition: box-shadow 0.2s;">
+    <div class="card-head" style="background:#0057B8; color:white;">
+      <div style="font-size:9px; opacity:0.75; text-transform:uppercase; letter-spacing:1px; margin-bottom:3px;">Gold</div>
+      <div style="font-size:15px; font-weight:700; margin-bottom:8px;">Gold Comprehensive Hospital</div>
+      <div style="font-size:22px; font-weight:800;">$72.58 <span style="font-size:11px; font-weight:400; opacity:0.8;">/week</span></div>
+      <div style="font-size:10px; opacity:0.7; margin-top:2px;">$750 excess</div>
+    </div>
+    <div class="card-services">
+      <div style="font-size:9px; text-transform:uppercase; letter-spacing:1px; color:#888; padding: 8px 0 4px; font-weight:600;">Hospital Services</div>
+      <div class="service-row"><span>Accommodation</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Rehabilitation</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Hospital psychiatric</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Palliative care</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Brain &amp; nervous system</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Lung and chest</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Eye (not cataracts)</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Cataracts</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Ear, nose and throat</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Tonsils, adenoids &amp; grommets</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Bone, joint and muscle</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Joint reconstructions</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Kidney and bladder</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Digestive system</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Hernia and appendix</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Gynaecology</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Miscarriage &amp; termination</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Male reproductive system</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Diabetes management</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Heart and vascular system</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Gastrointestinal endoscopy</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Chemotherapy &amp; radiotherapy</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Blood</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Back, neck and spine</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Hearing devices</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Joint replacements</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Weight loss surgery</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Dialysis for chronic kidney</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Assisted reproductive services</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Pregnancy and birth</span><span class="badge-inc">Included</span></div>
+    </div>
+    <div class="select-btn-solid">Select</div>
+    <div style="text-align:center; font-size:10px; color:#666; padding:4px 12px 10px; font-style:italic;">Option A — Blue header, coloured badges</div>
+  </div>
+
+  <!-- OPTION B: White card, coloured left border per status, icon-based -->
+  <div class="card-preview" onclick="toggleSelect(this)" data-choice="card-b" style="white-space:normal; cursor:pointer;">
+    <div class="card-head" style="background:#EAF4FB; border-bottom: 3px solid #0057B8;">
+      <div style="font-size:9px; color:#0057B8; text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:3px;">Gold</div>
+      <div style="font-size:15px; font-weight:700; color:#1a1a2e; margin-bottom:8px;">Gold Comprehensive Hospital</div>
+      <div style="font-size:24px; font-weight:800; color:#0057B8;">$72.58 <span style="font-size:11px; font-weight:400; color:#666;">/week</span></div>
+      <div style="font-size:10px; color:#888; margin-top:2px;">$750 excess per person</div>
+    </div>
+    <div class="card-services">
+      <div style="font-size:9px; text-transform:uppercase; letter-spacing:1px; color:#888; padding: 8px 0 4px; font-weight:600;">Hospital Services</div>
+      <div class="service-row"><span>Accommodation</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Rehabilitation</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Hospital psychiatric</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Palliative care</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Brain &amp; nervous system</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Lung and chest</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Eye (not cataracts)</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Cataracts</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Ear, nose and throat</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Tonsils, adenoids &amp; grommets</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Bone, joint and muscle</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Joint reconstructions</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Kidney and bladder</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Digestive system</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Hernia and appendix</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Gynaecology</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Miscarriage &amp; termination</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Male reproductive system</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Diabetes management</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Heart and vascular system</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Gastrointestinal endoscopy</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Chemotherapy &amp; radiotherapy</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Blood</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Back, neck and spine</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Hearing devices</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Joint replacements</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Weight loss surgery</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Dialysis for chronic kidney</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Assisted reproductive services</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+      <div class="service-row"><span>Pregnancy and birth</span><span style="color:#1a7f4b; font-size:13px;">●</span></div>
+    </div>
+    <div class="select-btn-outline">Select</div>
+    <div style="text-align:center; font-size:10px; color:#666; padding:4px 12px 10px; font-style:italic;">Option B — Light header, dot indicators</div>
+  </div>
+
+  <!-- OPTION C: Mixed (Basic Accident - showing included/restricted/excluded mix) -->
+  <div class="card-preview" onclick="toggleSelect(this)" data-choice="card-c" style="white-space:normal; cursor:pointer;">
+    <div class="card-head" style="background:#0057B8; color:white;">
+      <div style="font-size:9px; opacity:0.75; text-transform:uppercase; letter-spacing:1px; margin-bottom:3px;">Basic</div>
+      <div style="font-size:15px; font-weight:700; margin-bottom:8px;">Basic Accident Only Hospital</div>
+      <div style="font-size:22px; font-weight:800;">$19.20 <span style="font-size:11px; font-weight:400; opacity:0.8;">/week</span></div>
+      <div style="font-size:10px; opacity:0.7; margin-top:2px;">$750 excess</div>
+    </div>
+    <div class="card-services">
+      <div style="font-size:9px; text-transform:uppercase; letter-spacing:1px; color:#888; padding: 8px 0 4px; font-weight:600;">Hospital Services</div>
+      <div class="service-row"><span>Accommodation</span><span class="badge-inc">Included</span></div>
+      <div class="service-row"><span>Rehabilitation</span><span class="badge-res">Restricted</span></div>
+      <div class="service-row"><span>Hospital psychiatric</span><span class="badge-res">Restricted</span></div>
+      <div class="service-row"><span>Palliative care</span><span class="badge-res">Restricted</span></div>
+      <div class="service-row"><span>Brain &amp; nervous system</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Lung and chest</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Eye (not cataracts)</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Cataracts</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Ear, nose and throat</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Tonsils, adenoids &amp; grommets</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Bone, joint and muscle</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Joint reconstructions</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Kidney and bladder</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Digestive system</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Hernia and appendix</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Gynaecology</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Miscarriage &amp; termination</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Male reproductive system</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Diabetes management</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Heart and vascular system</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Gastrointestinal endoscopy</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Chemotherapy &amp; radiotherapy</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Blood</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Back, neck and spine</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Hearing devices</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Joint replacements</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Weight loss surgery</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Dialysis for chronic kidney</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Assisted reproductive services</span><span class="badge-exc">Excluded</span></div>
+      <div class="service-row"><span>Pregnancy and birth</span><span class="badge-exc">Excluded</span></div>
+    </div>
+    <div class="select-btn-solid">Select</div>
+    <div style="text-align:center; font-size:10px; color:#666; padding:4px 12px 10px; font-style:italic;">Option A style — Basic product (shows mix of statuses)</div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:16px;">Note: Option C shows the same visual style as A but with a Basic-tier product — so you can see how included/restricted/excluded statuses look together. Click A or B to select a card style, or describe changes you'd like.</p>

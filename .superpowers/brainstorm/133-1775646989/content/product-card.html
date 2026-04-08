@@ -1,0 +1,90 @@
+<h2>How should the product cards look on the Hospital Cover page?</h2>
+<p class="subtitle">These cards sit inside the carousel — pick the layout you prefer</p>
+
+<div class="cards">
+  <div class="card" data-choice="card-a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f5f7fa; padding:0; border-bottom:1px solid #e0e5ee;">
+      <!-- Card A mockup -->
+      <div style="background:#0057B8; color:white; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:700; font-size:13px;">Gold Comprehensive</span>
+        <span style="background:rgba(255,255,255,0.2); font-size:10px; padding:2px 8px; border-radius:10px;">Gold</span>
+      </div>
+      <div style="padding:12px 14px;">
+        <div style="font-size:22px; font-weight:700; color:#0057B8;">$72.58<span style="font-size:12px; font-weight:400; color:#666;">/week</span></div>
+        <div style="font-size:11px; color:#888; margin-bottom:10px;">$750 excess</div>
+        <div style="font-size:11px; color:#333; margin-bottom:4px;">✓ &nbsp;Pregnancy and birth</div>
+        <div style="font-size:11px; color:#333; margin-bottom:4px;">✓ &nbsp;Heart and vascular system</div>
+        <div style="font-size:11px; color:#333; margin-bottom:4px;">✓ &nbsp;Joint replacements</div>
+        <div style="font-size:11px; color:#999; margin-top:6px;">+ 26 more services covered</div>
+      </div>
+      <div style="padding:0 14px 12px;">
+        <div style="background:#0057B8; color:white; text-align:center; padding:8px; border-radius:4px; font-size:12px; font-weight:600;">Select</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Compact with key services list</h3>
+      <p>Coloured header with tier badge, price prominent, 3 highlight services, then Select button.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="card-b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f5f7fa; padding:0; border-bottom:1px solid #e0e5ee;">
+      <!-- Card B mockup -->
+      <div style="padding:14px; text-align:center; border-bottom:3px solid #0057B8;">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:1px; color:#0057B8; margin-bottom:4px;">Gold</div>
+        <div style="font-size:14px; font-weight:700; color:#1a1a2e; margin-bottom:8px;">Gold Comprehensive</div>
+        <div style="font-size:26px; font-weight:800; color:#0057B8;">$72.58<span style="font-size:12px; font-weight:400; color:#666;">/wk</span></div>
+        <div style="font-size:10px; color:#888;">$750 excess · per person</div>
+      </div>
+      <div style="padding:10px 14px;">
+        <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:4px;">
+          <span style="color:#333;">Pregnancy &amp; birth</span><span style="color:#22a06b; font-weight:700;">✓</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:4px;">
+          <span style="color:#333;">Heart &amp; vascular</span><span style="color:#22a06b; font-weight:700;">✓</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:4px;">
+          <span style="color:#333;">Joint replacements</span><span style="color:#22a06b; font-weight:700;">✓</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:4px;">
+          <span style="color:#333;">Weight loss surgery</span><span style="color:#22a06b; font-weight:700;">✓</span>
+        </div>
+      </div>
+      <div style="padding:0 14px 12px;">
+        <div style="border:2px solid #0057B8; color:#0057B8; text-align:center; padding:7px; border-radius:4px; font-size:12px; font-weight:600;">Select</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Centred with checklist rows</h3>
+      <p>Clean centred header, large price, then a row-by-row services checklist with tick/cross.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="card-c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f5f7fa; padding:0; border-bottom:1px solid #e0e5ee;">
+      <!-- Card C mockup -->
+      <div style="background:linear-gradient(135deg,#0057B8,#00A9E0); color:white; padding:16px 14px; text-align:center;">
+        <div style="font-size:10px; opacity:0.7; text-transform:uppercase; letter-spacing:1px; margin-bottom:2px;">Gold</div>
+        <div style="font-size:14px; font-weight:700; margin-bottom:8px;">Gold Comprehensive</div>
+        <div style="font-size:28px; font-weight:800;">$72.58</div>
+        <div style="font-size:10px; opacity:0.8;">per week · $750 excess</div>
+      </div>
+      <div style="padding:10px 14px;">
+        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
+          <span style="background:#e8f5e9; color:#2e7d32; font-size:9px; padding:2px 6px; border-radius:10px;">Pregnancy</span>
+          <span style="background:#e8f5e9; color:#2e7d32; font-size:9px; padding:2px 6px; border-radius:10px;">Heart &amp; vascular</span>
+          <span style="background:#e8f5e9; color:#2e7d32; font-size:9px; padding:2px 6px; border-radius:10px;">Joint replacements</span>
+          <span style="background:#e8f5e9; color:#2e7d32; font-size:9px; padding:2px 6px; border-radius:10px;">Weight loss</span>
+          <span style="background:#f5f5f5; color:#999; font-size:9px; padding:2px 6px; border-radius:10px;">+ 25 more</span>
+        </div>
+      </div>
+      <div style="padding:0 14px 12px;">
+        <div style="background:#0057B8; color:white; text-align:center; padding:8px; border-radius:4px; font-size:12px; font-weight:600;">Select</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Gradient header + service pills</h3>
+      <p>Bold gradient header, then covered services shown as compact pills/tags instead of a list.</p>
+    </div>
+  </div>
+</div>
