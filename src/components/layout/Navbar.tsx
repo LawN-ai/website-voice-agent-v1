@@ -5,8 +5,8 @@ import { useState, useEffect, useRef } from 'react'
 
 const NAV_LINKS = [
   { label: 'Hospital Cover', href: '/hospital-cover' },
-  { label: 'Extras', href: '#' },
-  { label: 'Contact', href: '#' },
+  { label: 'Extras', href: '/extras' },
+  { label: 'Contact', href: '/contact' },
 ]
 
 interface NavLinksProps {
@@ -18,7 +18,7 @@ function NavLinks({ onClick }: NavLinksProps) {
     <>
       {NAV_LINKS.map(link => (
         <Link
-          key={link.label}
+          key={link.href}
           href={link.href}
           onClick={onClick}
           className="text-white hover:text-blue-200 transition-colors text-sm font-medium focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0057B8] rounded outline-none px-1"
@@ -52,9 +52,17 @@ function closeMenuOnEscape(
   }
 }
 
+function getMenuLabel(isOpen: boolean): string {
+  return isOpen ? 'Close menu' : 'Open menu'
+}
+
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
+
+  function handleMenuToggle() {
+    setOpen(prev => !prev)
+  }
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -86,10 +94,10 @@ export function Navbar() {
         <button
           ref={triggerRef}
           type="button"
-          aria-label="Open menu"
+          aria-label={getMenuLabel(open)}
           aria-expanded={open}
           aria-controls="mobile-nav-menu"
-          onClick={() => setOpen(!open)}
+          onClick={handleMenuToggle}
           className="md:hidden inline-flex items-center justify-center size-8 rounded-lg text-white hover:bg-[#004a9e] focus-visible:ring-2 focus-visible:ring-white outline-none"
         >
           <HamburgerIcon />
@@ -97,19 +105,18 @@ export function Navbar() {
       </nav>
 
       {/* Mobile menu overlay */}
-      {open && (
-        <div
-          id="mobile-nav-menu"
-          className="fixed inset-y-0 right-0 z-50 w-64 bg-[#0057B8] shadow-lg flex flex-col"
+      <div
+        id="mobile-nav-menu"
+        aria-hidden={!open}
+        className={`fixed inset-y-0 right-0 z-50 w-64 bg-[#0057B8] shadow-lg flex flex-col transition-transform duration-200 ${open ? 'translate-x-0' : 'translate-x-full'}`}
+      >
+        <nav
+          aria-label="Mobile navigation"
+          className="flex flex-col gap-6 mt-16 px-6"
         >
-          <nav
-            aria-label="Mobile navigation"
-            className="flex flex-col gap-6 mt-16 px-6"
-          >
-            <NavLinks onClick={() => setOpen(false)} />
-          </nav>
-        </div>
-      )}
+          <NavLinks onClick={() => setOpen(false)} />
+        </nav>
+      </div>
     </header>
   )
 }

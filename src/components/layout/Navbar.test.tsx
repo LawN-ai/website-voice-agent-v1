@@ -28,4 +28,12 @@ describe('Navbar', () => {
     await user.keyboard('{Escape}')
     expect(btn).toHaveAttribute('aria-expanded', 'false')
   })
+
+  it('button label changes to "Close menu" when menu is open', async () => {
+    const user = userEvent.setup()
+    render(<Navbar />)
+    const btn = screen.getByRole('button', { name: /open menu/i })
+    await user.click(btn)
+    expect(screen.getByRole('button', { name: /close menu/i })).toBeInTheDocument()
+  })
 })
