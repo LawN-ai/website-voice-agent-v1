@@ -26,7 +26,7 @@ Files to create (all paths relative to `src/`):
 | `components/layout/Footer.tsx` | Placeholder footer |
 | `components/home/HeroBanner.tsx` | Split hero (text left, image placeholder right) |
 | `components/home/CategoryCards.tsx` | 4 category cards grid |
-| `components/hospital-cover/ProductCard.tsx` | Vertical card — header, 29 services, Select button |
+| `components/hospital-cover/ProductCard.tsx` | Vertical card — header, 30 services, Select button |
 | `components/hospital-cover/ProductCarousel.tsx` | Horizontal scroll carousel with arrow buttons + keyboard nav |
 | `components/product/ProductHeader.tsx` | Product name, tier, price, Join Now button |
 | `components/product/ServicesList.tsx` | Full 29-service table with coloured badges + Join Now at bottom |
@@ -160,7 +160,7 @@ describe('getProducts', () => {
       expect(p.hospital_cover_level).toBeTruthy()
       expect(p.price_per_week).toBeTruthy()
       expect(p.excess).toBeTruthy()
-      expect(p.hospital_services).toHaveLength(29)
+      expect(p.hospital_services).toHaveLength(30)
     })
   })
 })
@@ -889,9 +889,9 @@ describe('ProductCard', () => {
     expect(screen.getByText(/\$72\.58/)).toBeInTheDocument()
   })
 
-  it('renders all 29 services', () => {
+  it('renders all 30 services', () => {
     render(<ProductCard product={goldProduct} />)
-    expect(screen.getAllByRole('listitem')).toHaveLength(29)
+    expect(screen.getAllByRole('listitem')).toHaveLength(30)
   })
 
   it('Select button has accessible aria-label with product name', () => {
@@ -1422,9 +1422,9 @@ const goldProduct = getProducts().find(p => p.product_name === 'Gold Comprehensi
 const basicProduct = getProducts().find(p => p.product_name === 'Basic Accident Only Hospital')!
 
 describe('ServicesList', () => {
-  it('renders all 29 services as list items', () => {
+  it('renders all 30 services as list items', () => {
     render(<ServicesList product={goldProduct} />)
-    expect(screen.getAllByRole('listitem')).toHaveLength(29)
+    expect(screen.getAllByRole('listitem')).toHaveLength(30)
   })
 
   it('renders Included badges for gold product', () => {
@@ -1583,7 +1583,7 @@ npm run dev
 
 Open `http://localhost:3000/hospital-cover/gold-comprehensive-hospital`. Verify:
 - Header shows "Gold Comprehensive Hospital", $72.58/week, Gold tier, Join Now button
-- All 29 services listed with green "Included" badges
+- All 30 services listed with green "Included" badges
 - Join Now button at bottom
 
 Open `http://localhost:3000/hospital-cover/basic-accident-only-hospital`. Verify:
@@ -1626,7 +1626,7 @@ git commit -m "feat: add product detail page with dynamic slug routing and 404 h
 |---|---|
 | Home page: split hero + 4 category cards | Tasks 6, 7 |
 | SLP: carousel of product cards | Tasks 8, 9, 10 |
-| Product card: all 29 services + Select button | Task 8 |
+| Product card: all 30 services + Select button | Task 8 |
 | Select navigates to product page | Task 8 (Link href) |
 | Product page: single product from slug | Task 13 |
 | Product page: Join Now (no-op) | Tasks 11, 12 |
