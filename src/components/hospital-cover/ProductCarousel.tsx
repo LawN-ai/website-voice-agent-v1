@@ -1,0 +1,111 @@
+'use client'
+
+import { useRef, useState, useCallback, useEffect } from 'react'
+import { Product } from '@/lib/products'
+import { ProductCard } from './ProductCard'
+
+interface ProductCarouselProps {
+  products: Product[]
+}
+
+interface ArrowButtonProps {
+  direction: 'prev' | 'next'
+  onClick: () => void
+  disabled: boolean
+}
+
+function ArrowButton({ direction, onClick, disabled }: ArrowButtonProps) {
+  const label = direction === 'prev' ? 'Previous product' : 'Next product'
+
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm text-[#0057B8] hover:bg-[#EAF4FB] disabled:opacity-30 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none flex-shrink-0 self-center"
+    >
+      {direction === 'prev' ? (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+    </button>
+  )
+}
+
+function getCardWidth(container: HTMLElement): number {
+  const firstCard = container.querySelector('[data-component="ProductCard"]') as HTMLElement | null
+  return firstCard ? firstCard.offsetWidth + 16 : 288
+}
+
+export function ProductCarousel({ products }: ProductCarouselProps) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [atStart, setAtStart] = useState(true)
+  const [atEnd, setAtEnd] = useState(false)
+
+  const updateScrollState = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) return
+    setAtStart(el.scrollLeft <= 0)
+    setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)
+  }, [])
+
+  useEffect(() => {
+    updateScrollState()
+  }, [updateScrollState])
+
+  function scrollBy(direction: 'prev' | 'next') {
+    const el = scrollRef.current
+    if (!el) return
+    const cardWidth = getCardWidth(el)
+    el.scrollBy({ left: direction === 'next' ? cardWidth : -cardWidth, behavior: 'smooth' })
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      scrollBy('next')
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      scrollBy('prev')
+    }
+  }
+
+  return (
+    <section
+      data-component="ProductCarousel"
+      aria-label="Hospital cover products"
+      role="region"
+      className="py-10 md:py-16 bg-gray-50"
+    >
+      <div className="max-w-6xl mx-auto px-4">
+        <h2 className="text-2xl font-bold text-gray-900 mb-8">Choose your hospital cover</h2>
+        <div className="flex items-start gap-3">
+          <ArrowButton direction="prev" onClick={() => scrollBy('prev')} disabled={atStart} />
+
+          <div
+            ref={scrollRef}
+            onScroll={updateScrollState}
+            onKeyDown={handleKeyDown}
+            className="flex gap-4 overflow-x-auto scroll-smooth pb-4 flex-1 focus:outline-none"
+            style={{ scrollSnapType: 'x mandatory' }}
+            tabIndex={0}
+            aria-label="Scroll through products using arrow keys"
+          >
+            {products.map(product => (
+              <div key={product.product_name} style={{ scrollSnapAlign: 'start' }}>
+                <ProductCard product={product} />
+              </div>
+            ))}
+          </div>
+
+          <ArrowButton direction="next" onClick={() => scrollBy('next')} disabled={atEnd} />
+        </div>
+      </div>
+    </section>
+  )
+}
