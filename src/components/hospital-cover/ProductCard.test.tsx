@@ -24,7 +24,7 @@ describe('ProductCard', () => {
   it('Select button has accessible aria-label with product name', () => {
     render(<ProductCard product={goldProduct} />)
     expect(
-      screen.getByRole('button', { name: /select gold comprehensive hospital/i })
+      screen.getByRole('link', { name: /select gold comprehensive hospital/i })
     ).toBeInTheDocument()
   })
 

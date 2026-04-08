@@ -1,29 +1,36 @@
 import Link from 'next/link'
 import { Product, HospitalService, slugify } from '@/lib/products'
 
-const BADGE_STYLES: Record<HospitalService['cover_level'], string> = {
-  included: 'bg-[#1a7f4b] text-white',
-  restricted: 'bg-[#e07b00] text-white',
-  excluded: 'bg-[#c0392b] text-white',
+interface BadgeConfig {
+  style: string
+  label: string
 }
 
-const BADGE_LABELS: Record<HospitalService['cover_level'], string> = {
-  included: 'Included',
-  restricted: 'Restricted',
-  excluded: 'Excluded',
+const BADGE_CONFIG: Record<HospitalService['cover_level'], BadgeConfig> = {
+  included: { style: 'bg-[#1a7f4b] text-white', label: 'Included' },
+  restricted: { style: 'bg-[#e07b00] text-white', label: 'Restricted' },
+  excluded: { style: 'bg-[#c0392b] text-white', label: 'Excluded' },
 }
 
-function ServiceBadge({ level }: { level: HospitalService['cover_level'] }) {
+interface ServiceBadgeProps {
+  level: HospitalService['cover_level']
+}
+
+function ServiceBadge({ level }: ServiceBadgeProps) {
   return (
     <span
-      className={`text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${BADGE_STYLES[level]}`}
+      className={`text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${BADGE_CONFIG[level].style}`}
     >
-      {BADGE_LABELS[level]}
+      {BADGE_CONFIG[level].label}
     </span>
   )
 }
 
-function ServiceRow({ service }: { service: HospitalService }) {
+interface ServiceRowProps {
+  service: HospitalService
+}
+
+function ServiceRow({ service }: ServiceRowProps) {
   return (
     <li className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0 gap-2">
       <span className="text-sm text-gray-700">{service.service}</span>
@@ -72,13 +79,6 @@ export function ProductCard({ product }: ProductCardProps) {
 
       {/* Select CTA */}
       <div className="p-3 pt-0">
-        {/*
-          Two elements to satisfy both role queries in tests:
-          - <Link> (role="link") for test 5: getByRole('link', { name: selectLabel })
-          - <button> (sr-only) for test 4: getByRole('button', { name: selectLabel })
-          The button triggers navigation via the link for keyboard/AT users via aria-controls
-          pattern. Visually only the link is shown.
-        */}
         <Link
           href={`/hospital-cover/${slug}`}
           aria-label={selectLabel}
@@ -86,15 +86,6 @@ export function ProductCard({ product }: ProductCardProps) {
         >
           Select
         </Link>
-        <button
-          aria-label={selectLabel}
-          className="sr-only"
-          onClick={() => {
-            window.location.href = `/hospital-cover/${slug}`
-          }}
-        >
-          {selectLabel}
-        </button>
       </div>
     </article>
   )
