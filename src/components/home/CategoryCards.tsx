@@ -36,7 +36,7 @@ const CATEGORIES: CategoryCard[] = [
 
 function Card({ title, description, href, iconLabel }: CategoryCard) {
   return (
-    <article className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow">
+    <article data-component="CategoryCard" className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow">
       <div className="text-3xl mb-3" aria-hidden="true">{iconLabel}</div>
       <h3 className="font-semibold text-gray-900 mb-1">
         <Link
@@ -57,8 +57,8 @@ export function CategoryCards() {
       <div className="max-w-6xl mx-auto px-4">
         <h2 className="text-2xl font-bold text-gray-900 mb-8">Our cover options</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {CATEGORIES.map(cat => (
-            <Card key={cat.href} {...cat} />
+          {CATEGORIES.map(category => (
+            <Card key={category.href} {...category} />
           ))}
         </div>
       </div>
