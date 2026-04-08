@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState, useCallback, useEffect } from 'react'
-import { Product } from '@/lib/products'
+import { Product, slugify } from '@/lib/products'
 import { ProductCard } from './ProductCard'
 
 interface ProductCarouselProps {
@@ -37,9 +37,11 @@ function ArrowButton({ direction, onClick, disabled }: ArrowButtonProps) {
   )
 }
 
+const GAP_PX = 16
+
 function getCardWidth(container: HTMLElement): number {
   const firstCard = container.querySelector('[data-component="ProductCard"]') as HTMLElement | null
-  return firstCard ? firstCard.offsetWidth + 16 : 288
+  return firstCard ? firstCard.offsetWidth + GAP_PX : 288
 }
 
 export function ProductCarousel({ products }: ProductCarouselProps) {
@@ -58,14 +60,14 @@ export function ProductCarousel({ products }: ProductCarouselProps) {
     updateScrollState()
   }, [updateScrollState])
 
-  function scrollBy(direction: 'prev' | 'next') {
+  const scrollBy = useCallback((direction: 'prev' | 'next') => {
     const el = scrollRef.current
     if (!el) return
     const cardWidth = getCardWidth(el)
     el.scrollBy({ left: direction === 'next' ? cardWidth : -cardWidth, behavior: 'smooth' })
-  }
+  }, [])
 
-  function handleKeyDown(e: React.KeyboardEvent) {
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault()
       scrollBy('next')
@@ -73,37 +75,38 @@ export function ProductCarousel({ products }: ProductCarouselProps) {
       e.preventDefault()
       scrollBy('prev')
     }
-  }
+  }, [scrollBy])
+
+  const handleScrollPrev = useCallback(() => scrollBy('prev'), [scrollBy])
+  const handleScrollNext = useCallback(() => scrollBy('next'), [scrollBy])
 
   return (
     <section
       data-component="ProductCarousel"
       aria-label="Hospital cover products"
-      role="region"
       className="py-10 md:py-16 bg-gray-50"
     >
       <div className="max-w-6xl mx-auto px-4">
         <h2 className="text-2xl font-bold text-gray-900 mb-8">Choose your hospital cover</h2>
         <div className="flex items-start gap-3">
-          <ArrowButton direction="prev" onClick={() => scrollBy('prev')} disabled={atStart} />
+          <ArrowButton direction="prev" onClick={handleScrollPrev} disabled={atStart} />
 
           <div
             ref={scrollRef}
             onScroll={updateScrollState}
             onKeyDown={handleKeyDown}
-            className="flex gap-4 overflow-x-auto scroll-smooth pb-4 flex-1 focus:outline-none"
-            style={{ scrollSnapType: 'x mandatory' }}
+            className="flex gap-4 overflow-x-auto scroll-smooth pb-4 flex-1 focus:outline-none [scroll-snap-type:x_mandatory]"
             tabIndex={0}
             aria-label="Scroll through products using arrow keys"
           >
             {products.map(product => (
-              <div key={product.product_name} style={{ scrollSnapAlign: 'start' }}>
+              <div key={slugify(product.product_name)} className="snap-start">
                 <ProductCard product={product} />
               </div>
             ))}
           </div>
 
-          <ArrowButton direction="next" onClick={() => scrollBy('next')} disabled={atEnd} />
+          <ArrowButton direction="next" onClick={handleScrollNext} disabled={atEnd} />
         </div>
       </div>
     </section>
