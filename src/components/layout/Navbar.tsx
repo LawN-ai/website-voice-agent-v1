@@ -1,3 +1,115 @@
+'use client'
+
+import Link from 'next/link'
+import { useState, useEffect, useRef } from 'react'
+
+const NAV_LINKS = [
+  { label: 'Hospital Cover', href: '/hospital-cover' },
+  { label: 'Extras', href: '#' },
+  { label: 'Contact', href: '#' },
+]
+
+interface NavLinksProps {
+  onClick?: () => void
+}
+
+function NavLinks({ onClick }: NavLinksProps) {
+  return (
+    <>
+      {NAV_LINKS.map(link => (
+        <Link
+          key={link.label}
+          href={link.href}
+          onClick={onClick}
+          className="text-white hover:text-blue-200 transition-colors text-sm font-medium focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0057B8] rounded outline-none px-1"
+        >
+          {link.label}
+        </Link>
+      ))}
+    </>
+  )
+}
+
+function HamburgerIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <rect y="3" width="22" height="2.5" rx="1.25" fill="currentColor" />
+      <rect y="10" width="22" height="2.5" rx="1.25" fill="currentColor" />
+      <rect y="17" width="22" height="2.5" rx="1.25" fill="currentColor" />
+    </svg>
+  )
+}
+
+function closeMenuOnEscape(
+  event: KeyboardEvent,
+  open: boolean,
+  setOpen: (value: boolean) => void,
+  triggerRef: React.RefObject<HTMLButtonElement | null>
+) {
+  if (event.key === 'Escape' && open) {
+    setOpen(false)
+    triggerRef.current?.focus()
+  }
+}
+
 export function Navbar() {
-  return <header data-component="Navbar" />
+  const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      closeMenuOnEscape(event, open, setOpen, triggerRef)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [open])
+
+  return (
+    <header data-component="Navbar" className="bg-[#0057B8] text-white">
+      <nav
+        aria-label="Main navigation"
+        className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between"
+      >
+        <Link
+          href="/"
+          className="font-bold text-lg tracking-tight text-white hover:text-blue-200 focus-visible:ring-2 focus-visible:ring-white rounded outline-none"
+        >
+          Dupa Health Insurance
+        </Link>
+
+        {/* Desktop links */}
+        <div className="hidden md:flex items-center gap-6">
+          <NavLinks />
+        </div>
+
+        {/* Mobile hamburger button */}
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-label="Open menu"
+          aria-expanded={open}
+          aria-controls="mobile-nav-menu"
+          onClick={() => setOpen(!open)}
+          className="md:hidden inline-flex items-center justify-center size-8 rounded-lg text-white hover:bg-[#004a9e] focus-visible:ring-2 focus-visible:ring-white outline-none"
+        >
+          <HamburgerIcon />
+        </button>
+      </nav>
+
+      {/* Mobile menu overlay */}
+      {open && (
+        <div
+          id="mobile-nav-menu"
+          className="fixed inset-y-0 right-0 z-50 w-64 bg-[#0057B8] shadow-lg flex flex-col"
+        >
+          <nav
+            aria-label="Mobile navigation"
+            className="flex flex-col gap-6 mt-16 px-6"
+          >
+            <NavLinks onClick={() => setOpen(false)} />
+          </nav>
+        </div>
+      )}
+    </header>
+  )
 }
