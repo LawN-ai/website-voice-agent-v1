@@ -33,6 +33,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --color-brand-primary: #0057B8;
+  --color-brand-secondary: #00A9E0;
+  --color-brand-tint: #EAF4FB;
+  --color-badge-included: #1a7f4b;
+  --color-badge-restricted: #e07b00;
+  --color-badge-excluded: #c0392b;
 }
 
 :root {
@@ -90,22 +96,13 @@
   }
 }
 
-@theme inline {
-  --color-brand-primary: #0057B8;
-  --color-brand-secondary: #00A9E0;
-  --color-brand-tint: #EAF4FB;
-  --color-badge-included: #1a7f4b;
-  --color-badge-restricted: #e07b00;
-  --color-badge-excluded: #c0392b;
-}
-
 .skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
   z-index: 9999;
   padding: 0.5rem 1rem;
-  background: #0057B8;
+  background: var(--color-brand-primary);
   color: white;
   font-weight: 600;
   border-radius: 0 0 4px 0;
