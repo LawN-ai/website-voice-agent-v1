@@ -17,13 +17,16 @@ const BADGE_LABELS: Record<HospitalService['cover_level'], string> = {
   excluded: 'Excluded',
 }
 
-function ServiceRow({ service }: { service: HospitalService }) {
+interface ServiceRowProps {
+  service: HospitalService
+}
+
+function ServiceRow({ service }: ServiceRowProps) {
   return (
     <li className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0 gap-4">
       <span className="text-gray-700">{service.service}</span>
       <span
         className={`text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap ${BADGE_STYLES[service.cover_level]}`}
-        aria-label={BADGE_LABELS[service.cover_level]}
       >
         {BADGE_LABELS[service.cover_level]}
       </span>
