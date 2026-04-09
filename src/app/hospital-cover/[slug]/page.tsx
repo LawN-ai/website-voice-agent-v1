@@ -28,8 +28,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <div data-component="ProductPage">
-      <ProductHeader product={product!} />
-      <ServicesList product={product!} />
+      <ProductHeader product={product} />
+      <ServicesList product={product} />
     </div>
   )
 }
