@@ -3,7 +3,15 @@
     "allow": [
       "Bash(bash:*)",
       "Bash(git:*)",
-      "Bash(npx shadcn@latest init --defaults)"
+      "Bash(npx shadcn@latest init --defaults)",
+      "Bash(npm install:*)",
+      "Bash(npm test:*)",
+      "Bash(node:*)",
+      "Bash(npm run:*)",
+      "Bash(npx jest:*)",
+      "Bash(python3 -c \"import json,sys; data=json.load\\(sys.stdin\\); p=[x for x in data if x['product_name']=='Gold Comprehensive Hospital'][0]; print\\('price:', p['price_per_week']\\); print\\('services count:', len\\(p['hospital_services']\\)\\)\")",
+      "Bash(npx tsc:*)",
+      "WebFetch(domain:raw.githubusercontent.com)"
     ]
   }
 }

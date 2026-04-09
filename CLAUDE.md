@@ -95,3 +95,8 @@ Claude has permission to run the following without confirmation:
    ✅ `npm run build`
 
 3. If navigating into a subfolder is genuinely needed, do it once and state why.
+
+## Git Commands
+- Never use `cd <path> && git <command>` to run git in another directory
+- Always use `git -C <path> <command>` instead
+- Example: use `git -C "C:\path\to\repo" log --oneline -5` not `cd "C:\path\to\repo" && git log --oneline -5`

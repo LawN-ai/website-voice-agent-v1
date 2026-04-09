@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dupa Health Insurance — Website
+
+A server-rendered health insurance marketing website built with Next.js 16, React 19, and Tailwind CSS v4. The site presents hospital cover products with a scrollable carousel and per-product detail pages, all driven from a local JSON catalogue.
+
+> **Note:** This repository is `website-voice-agent-v1` — the foundational site layer ahead of a voice agent integration planned for a future iteration.
+
+---
+
+## Features
+
+- **Home page** — hero banner and cover-category navigation cards
+- **Hospital cover listing** — keyboard-navigable, scroll-snapping product carousel
+- **Product detail pages** — dynamic `[slug]` routing with per-service coverage badges (Included / Restricted / Excluded)
+- **Responsive layout** — mobile hamburger menu with Escape-key dismissal and focus return
+- **Accessible by default** — skip link, ARIA labels, focus-visible rings, 44 px touch targets
+- **JSON-driven catalogue** — products loaded from `src/data/` with zero external dependencies at runtime
+
+## Tech Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router) |
+| UI | React 19 + shadcn/ui |
+| Styling | Tailwind CSS v4 |
+| Language | TypeScript 5 |
+| Testing | Jest 30 + React Testing Library |
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── page.tsx                     # Home
+│   ├── hospital-cover/
+│   │   ├── page.tsx                 # Product listing
+│   │   └── [slug]/page.tsx          # Product detail
+│   ├── layout.tsx
+│   └── globals.css
+├── components/
+│   ├── layout/                      # Navbar, Footer
+│   ├── home/                        # HeroBanner, CategoryCards
+│   ├── hospital-cover/              # ProductCard, ProductCarousel
+│   └── product/                     # ProductHeader, ServicesList
+├── lib/
+│   └── products.ts                  # getProducts, getProductBySlug, slugify
+└── data/
+    └── bupa_hospital_cover_products.json
+```
 
 ## Getting Started
 
-First, run the development server:
+**Prerequisites:** Node.js 20+
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Other scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+|---|---|
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm test` | Jest (single run) |
+| `npm run test:watch` | Jest in watch mode |
 
-## Learn More
+## Conventions
 
-To learn more about Next.js, take a look at the following resources:
+**`data-component` attributes** — every component renders a `data-component="ComponentName"` attribute on its root element. This makes it trivial to trace rendered HTML back to the source file.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**No inline type destructuring** — complex response shapes get a named interface before use:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```ts
+// avoid
+const { data }: { data: Product[] } = res.json()
 
-## Deploy on Vercel
+// prefer
+interface ProductResponse { data: Product[] }
+const { data } = res.json() as ProductResponse
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Helper functions over inline logic** — event handlers, derivations, and conditional class names are extracted into named functions rather than written inline inside JSX.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Adding Products
+
+Products are loaded from `src/data/bupa_hospital_cover_products.json`. Each entry follows this shape:
+
+```json
+{
+  "product_name": "Basic Accident Only Hospital",
+  "hospital_cover_level": "Basic",
+  "price_per_week": "$19.20",
+  "excess": "$750",
+  "hospital_services": [
+    { "service": "Accommodation (overnight and day admission)", "cover_level": "included" },
+    { "service": "Rehabilitation", "cover_level": "restricted" },
+    { "service": "Brain and nervous system", "cover_level": "excluded" }
+  ]
+}
+```
+
+Valid `cover_level` values: `"included"` | `"restricted"` | `"excluded"`.
+
+Product detail page slugs are derived automatically from `product_name` via `slugify()` in `src/lib/products.ts`.
