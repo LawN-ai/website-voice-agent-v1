@@ -1,11 +1,11 @@
 'use client'
 
 import { useRef, useState, useCallback, useEffect } from 'react'
-import { Product, slugify } from '@/lib/products'
+import { CoverProduct, slugify } from '@/lib/products'
 import { ProductCard } from './ProductCard'
 
 interface ProductCarouselProps {
-  products: Product[]
+  products: CoverProduct[]
 }
 
 interface ArrowButtonProps {

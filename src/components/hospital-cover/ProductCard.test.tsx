@@ -1,9 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import { ProductCard } from './ProductCard'
-import { getProducts, slugify } from '@/lib/products'
+import { getProducts, toHospitalCoverProduct, slugify } from '@/lib/products'
 
-const goldProduct = getProducts().find(p => p.product_name === 'Gold Comprehensive Hospital')!
-const basicProduct = getProducts().find(p => p.product_name === 'Basic Accident Only Hospital')!
+const goldProduct = toHospitalCoverProduct(
+  getProducts().find(p => p.product_name === 'Gold Comprehensive Hospital')!
+)
+const basicProduct = toHospitalCoverProduct(
+  getProducts().find(p => p.product_name === 'Basic Accident Only Hospital')!
+)
 
 describe('ProductCard', () => {
   it('renders the product name', () => {
@@ -44,5 +48,17 @@ describe('ProductCard', () => {
     render(<ProductCard product={basicProduct} />)
     expect(screen.getAllByText('Restricted').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Excluded').length).toBeGreaterThan(0)
+  })
+
+  it('renders excess when present', () => {
+    render(<ProductCard product={goldProduct} />)
+    expect(screen.getByText(/excess/i)).toBeInTheDocument()
+  })
+
+  it('does not render excess line for extras product', () => {
+    const { getExtrasProducts, toExtrasCoverProduct } = require('@/lib/products')
+    const extrasProduct = toExtrasCoverProduct(getExtrasProducts()[0])
+    render(<ProductCard product={extrasProduct} />)
+    expect(screen.queryByText(/excess/i)).not.toBeInTheDocument()
   })
 })

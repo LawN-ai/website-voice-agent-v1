@@ -1,19 +1,19 @@
 import Link from 'next/link'
-import { Product, HospitalService, slugify } from '@/lib/products'
+import { CoverProduct, CoverService, slugify } from '@/lib/products'
 
 interface BadgeConfig {
   style: string
   label: string
 }
 
-const BADGE_CONFIG: Record<HospitalService['cover_level'], BadgeConfig> = {
+const BADGE_CONFIG: Record<CoverService['cover_level'], BadgeConfig> = {
   included: { style: 'bg-[#1a7f4b] text-white', label: 'Included' },
   restricted: { style: 'bg-[#e07b00] text-white', label: 'Restricted' },
   excluded: { style: 'bg-[#c0392b] text-white', label: 'Excluded' },
 }
 
 interface ServiceBadgeProps {
-  level: HospitalService['cover_level']
+  level: CoverService['cover_level']
 }
 
 function ServiceBadge({ level }: ServiceBadgeProps) {
@@ -27,7 +27,7 @@ function ServiceBadge({ level }: ServiceBadgeProps) {
 }
 
 interface ServiceRowProps {
-  service: HospitalService
+  service: CoverService
 }
 
 function ServiceRow({ service }: ServiceRowProps) {
@@ -40,12 +40,13 @@ function ServiceRow({ service }: ServiceRowProps) {
 }
 
 interface ProductCardProps {
-  product: Product
+  product: CoverProduct
 }
 
 export function ProductCard({ product }: ProductCardProps) {
   const slug = slugify(product.product_name)
   const selectLabel = `Select ${product.product_name}`
+  const servicesLabel = product.cover_type === 'hospital' ? 'Hospital Services' : 'Extras Services'
 
   return (
     <article
@@ -55,23 +56,25 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Header */}
       <div className="bg-gradient-to-br from-[#0057B8] to-[#00A9E0] text-white p-4">
         <span className="text-xs font-semibold uppercase tracking-widest opacity-75 bg-white/20 px-2 py-0.5 rounded-full">
-          {product.hospital_cover_level}
+          {product.cover_level_label}
         </span>
         <h3 className="font-bold text-base mt-2 mb-3 leading-snug">{product.product_name}</h3>
         <div className="text-2xl font-extrabold">
           {product.price_per_week}
           <span className="text-sm font-normal opacity-80"> /week</span>
         </div>
-        <div className="text-xs opacity-70 mt-0.5">{product.excess} excess</div>
+        {product.excess && (
+          <div className="text-xs opacity-70 mt-0.5">{product.excess} excess</div>
+        )}
       </div>
 
       {/* Services */}
       <div className="flex-1 px-3 py-2">
         <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
-          Hospital Services
+          {servicesLabel}
         </p>
         <ul>
-          {product.hospital_services.map(service => (
+          {product.services.map(service => (
             <ServiceRow key={service.service} service={service} />
           ))}
         </ul>
@@ -80,7 +83,7 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* Select CTA */}
       <div className="p-3 pt-0">
         <Link
-          href={`/hospital-cover/${slug}`}
+          href={`/${product.cover_type}-cover/${slug}`}
           aria-label={selectLabel}
           className="block w-full text-center bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-2.5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
         >

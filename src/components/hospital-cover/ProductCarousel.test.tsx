@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ProductCarousel } from './ProductCarousel'
-import { getProducts } from '@/lib/products'
+import { getProducts, toHospitalCoverProduct } from '@/lib/products'
 
-const products = getProducts()
+const products = getProducts().map(toHospitalCoverProduct)
 
 describe('ProductCarousel', () => {
   it('renders all 8 product cards', () => {
