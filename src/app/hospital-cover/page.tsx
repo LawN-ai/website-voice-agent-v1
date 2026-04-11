@@ -22,7 +22,11 @@ export default function HospitalCoverPage() {
         </div>
       </div>
 
-      <ProductCarousel products={products} />
+      <ProductCarousel
+        products={products}
+        ariaLabel="Hospital cover products"
+        heading="Choose your hospital cover"
+      />
     </div>
   )
 }

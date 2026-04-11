@@ -6,6 +6,8 @@ import { ProductCard } from './ProductCard'
 
 interface ProductCarouselProps {
   products: CoverProduct[]
+  ariaLabel: string
+  heading: string
 }
 
 interface ArrowButtonProps {
@@ -44,7 +46,7 @@ function getCardWidth(container: HTMLElement): number {
   return firstCard ? firstCard.offsetWidth + GAP_PX : 288
 }
 
-export function ProductCarousel({ products }: ProductCarouselProps) {
+export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(false)
@@ -83,11 +85,11 @@ export function ProductCarousel({ products }: ProductCarouselProps) {
   return (
     <section
       data-component="ProductCarousel"
-      aria-label="Hospital cover products"
+      aria-label={ariaLabel}
       className="py-10 md:py-16 bg-gray-50"
     >
       <div className="max-w-6xl mx-auto px-4">
-        <h2 className="text-2xl font-bold text-gray-900 mb-8">Choose your hospital cover</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-8">{heading}</h2>
         <div className="flex items-start gap-3">
           <ArrowButton direction="prev" onClick={handleScrollPrev} disabled={atStart} />
 
