@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import { getProducts } from '@/lib/products'
+import { getProducts, toHospitalCoverProduct } from '@/lib/products'
 import { ProductCarousel } from '@/components/hospital-cover/ProductCarousel'
 
 export const metadata: Metadata = {
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 }
 
 export default function HospitalCoverPage() {
-  const products = getProducts()
+  const products = getProducts().map(toHospitalCoverProduct)
 
   return (
     <div data-component="HospitalCoverPage">

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { ProductCard } from './ProductCard'
-import { getProducts, toHospitalCoverProduct, slugify } from '@/lib/products'
+import { getProducts, getExtrasProducts, toHospitalCoverProduct, toExtrasCoverProduct, slugify } from '@/lib/products'
 
 const goldProduct = toHospitalCoverProduct(
   getProducts().find(p => p.product_name === 'Gold Comprehensive Hospital')!
@@ -56,7 +56,6 @@ describe('ProductCard', () => {
   })
 
   it('does not render excess line for extras product', () => {
-    const { getExtrasProducts, toExtrasCoverProduct } = require('@/lib/products')
     const extrasProduct = toExtrasCoverProduct(getExtrasProducts()[0])
     render(<ProductCard product={extrasProduct} />)
     expect(screen.queryByText(/excess/i)).not.toBeInTheDocument()
