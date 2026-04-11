@@ -19,7 +19,7 @@ interface ServiceBadgeProps {
 function ServiceBadge({ level }: ServiceBadgeProps) {
   return (
     <span
-      className={`text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${BADGE_CONFIG[level].style}`}
+      className={`text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap w-[80px] text-center flex-shrink-0 ${BADGE_CONFIG[level].style}`}
     >
       {BADGE_CONFIG[level].label}
     </span>
@@ -66,6 +66,17 @@ export function ProductCard({ product }: ProductCardProps) {
         {product.excess && (
           <div className="text-xs opacity-70 mt-0.5">{product.excess} excess</div>
         )}
+      </div>
+
+      {/* Select Button Top */}
+      <div className="px-3 pt-3 pb-2">
+        <Link
+          href={`/${product.cover_type}-cover/${slug}`}
+          aria-label={selectLabel}
+          className="block w-full text-center bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-2.5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
+        >
+          Select
+        </Link>
       </div>
 
       {/* Services */}

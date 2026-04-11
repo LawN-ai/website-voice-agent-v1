@@ -26,7 +26,7 @@ function ServiceRow({ service }: ServiceRowProps) {
     <li className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0 gap-4">
       <span className="text-gray-700">{service.service}</span>
       <span
-        className={`text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap ${BADGE_STYLES[service.cover_level]}`}
+        className={`text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap w-[80px] text-center flex-shrink-0 ${BADGE_STYLES[service.cover_level]}`}
       >
         {BADGE_LABELS[service.cover_level]}
       </span>
