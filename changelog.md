@@ -3,3 +3,4 @@
 - Refactored ProductCard, ProductCarousel, ProductHeader, and ServicesList to use shared CoverProduct interface; updated jest.config.ts moduleNameMapper
 - Created extras-cover listing and detail pages (src/app/extras-cover/page.tsx, src/app/extras-cover/[slug]/page.tsx); updated navigation to /extras-cover
 - Added Select button at top of ProductCard; fixed service badge width to 80px for consistent layout across ProductCard and ServicesList
+- Added data-component attributes to sub-sections in ProductCard, ProductHeader, ServicesList, and Navbar for improved element identification and testability

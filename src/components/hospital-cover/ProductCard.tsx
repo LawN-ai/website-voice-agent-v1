@@ -54,7 +54,7 @@ export function ProductCard({ product }: ProductCardProps) {
       className="flex flex-col w-72 border border-gray-200 rounded-xl overflow-hidden shadow-sm bg-white flex-shrink-0"
     >
       {/* Header */}
-      <div className="bg-gradient-to-br from-[#0057B8] to-[#00A9E0] text-white p-4">
+      <div data-component="ProductCardHeader" className="bg-gradient-to-br from-[#0057B8] to-[#00A9E0] text-white p-4">
         <span className="text-xs font-semibold uppercase tracking-widest opacity-75 bg-white/20 px-2 py-0.5 rounded-full">
           {product.cover_level_label}
         </span>
@@ -69,7 +69,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Select Button Top */}
-      <div className="px-3 pt-3 pb-2">
+      <div data-component="ProductCardSelectButtonTop" className="px-3 pt-3 pb-2">
         <Link
           href={`/${product.cover_type}-cover/${slug}`}
           aria-label={selectLabel}
@@ -80,7 +80,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Services */}
-      <div className="flex-1 px-3 py-2">
+      <div data-component="ProductCardServices" className="flex-1 px-3 py-2">
         <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
           {servicesLabel}
         </p>
@@ -92,7 +92,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Select CTA */}
-      <div className="p-3 pt-0">
+      <div data-component="ProductCardSelectButtonBottom" className="p-3 pt-0">
         <Link
           href={`/${product.cover_type}-cover/${slug}`}
           aria-label={selectLabel}

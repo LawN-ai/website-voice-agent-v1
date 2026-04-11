@@ -37,18 +37,20 @@ function ServiceRow({ service }: ServiceRowProps) {
 export function ServicesList({ product }: ServicesListProps) {
   return (
     <div data-component="ServicesList" className="max-w-3xl mx-auto px-4 py-8">
-      <h2 className="text-xl font-bold text-gray-900 mb-4">What&apos;s covered</h2>
-      <ul className="bg-white border border-gray-200 rounded-xl px-4 mb-8">
+      <h2 data-component="ServicesListHeading" className="text-xl font-bold text-gray-900 mb-4">What&apos;s covered</h2>
+      <ul data-component="ServicesListItems" className="bg-white border border-gray-200 rounded-xl px-4 mb-8">
         {product.services.map(service => (
           <ServiceRow key={service.service} service={service} />
         ))}
       </ul>
-      <Button
-        className="w-full bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-3 text-base min-h-[44px] focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2"
-        aria-label={`Join Now — ${product.product_name}`}
-      >
-        Join Now
-      </Button>
+      <div data-component="ServicesListButton">
+        <Button
+          className="w-full bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-3 text-base min-h-[44px] focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2"
+          aria-label={`Join Now — ${product.product_name}`}
+        >
+          Join Now
+        </Button>
+      </div>
     </div>
   )
 }

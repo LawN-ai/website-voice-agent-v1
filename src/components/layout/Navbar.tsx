@@ -21,6 +21,7 @@ function NavLinks({ onClick }: NavLinksProps) {
           key={link.href}
           href={link.href}
           onClick={onClick}
+          data-component="NavbarLink"
           className="text-white hover:text-blue-200 transition-colors text-sm font-medium focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0057B8] rounded outline-none px-1"
         >
           {link.label}
@@ -80,13 +81,14 @@ export function Navbar() {
       >
         <Link
           href="/"
+          data-component="NavbarBrand"
           className="font-bold text-lg tracking-tight text-white hover:text-blue-200 focus-visible:ring-2 focus-visible:ring-white rounded outline-none"
         >
           Dupa Health Insurance
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-6">
+        <div data-component="NavbarDesktopLinks" className="hidden md:flex items-center gap-6">
           <NavLinks />
         </div>
 
@@ -94,6 +96,7 @@ export function Navbar() {
         <button
           ref={triggerRef}
           type="button"
+          data-component="NavbarHamburgerButton"
           aria-label={getMenuLabel(open)}
           aria-expanded={open}
           aria-controls="mobile-nav-menu"
@@ -106,11 +109,13 @@ export function Navbar() {
 
       {/* Mobile menu overlay */}
       <div
+        data-component="NavbarMobileMenu"
         id="mobile-nav-menu"
         aria-hidden={!open}
         className={`fixed inset-y-0 right-0 z-50 w-64 bg-[#0057B8] shadow-lg flex flex-col transition-transform duration-200 ${open ? 'translate-x-0' : 'translate-x-full'}`}
       >
         <nav
+          data-component="NavbarMobileLinks"
           aria-label="Mobile navigation"
           className="flex flex-col gap-6 mt-16 px-6"
         >
