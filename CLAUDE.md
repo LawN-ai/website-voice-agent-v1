@@ -9,11 +9,11 @@
  - TypeScript
 
 ## Coding Conventions
-- avoid using complex inline type destructuring. Example: const { data }: { data: User[] } = await res.json(); Use readable code instead. Example interface UserResponse { data: User[] }
-const { data } = await res.json() as UserResponse;
-- every component should have an unique data attribute to identify what this component is and trace back to the component file. Example: data-component="webChat" traces back to /components/webChat.ts
-- avoid inline logic inside components, use functions instead
-- avoid large function and logic - use helper functions instead
+- Avoid complex inline type destructuring; extract types into interfaces instead
+- Every component must have a unique `data-component` attribute matching its filename (e.g. `data-component="webChat"` → `/components/webChat.ts`)
+- No inline logic in components; use named functions
+- Keep functions small; extract helpers for large logic blocks
+- Reuse components and functions across pages wherever possible
 
 ## Workflow Control
 
@@ -29,6 +29,23 @@ const { data } = await res.json() as UserResponse;
 3. **Do not assume "yes, continue" unless the user types it.** Silence or no response is not approval.
 
 4. **Warn about context length.** If you estimate the context window is becoming large (e.g. after 3+ major tasks in one session), proactively say so and recommend starting a new conversation.
+
+## Changelog
+- After every feature completion or git commit, update `changelog.md` in the project root
+- If `changelog.md` does not exist, create it first in the same location as the README.md file
+- Add a date header in the format `DD-MMM-YYYY` (e.g. `10-APR-2026`) if it doesn't already exist for today
+- Under the date header, add a concise 1-2 line summary of the changes made
+- Do not duplicate entries — check if the date header already exists before adding it
+- This rule applies to all agents, including subagents
+
+### Format
+```
+10-APR-2026
+- Updated the readme.md with the folder structures
+
+09-APR-2026
+- Added login page with JWT authentication
+```
 
 ## Context Handoff Protocol
 
@@ -76,15 +93,6 @@ e.g. "The auth flow is complete. The dashboard page is scaffolded but the data f
 ---
 🔁 **End of handoff prompt**
 
-## Bash Permissions & Behaviour
-
-### Allowed Without Asking
-Claude has permission to run the following without confirmation:
-- `ls`, `cat`, `find`, `grep` — file inspection
-- `npm run dev / build / lint / typecheck` — standard scripts
-- `git status`, `git log`, `git diff` — read-only git commands
-- `git add`, `git commit` — staging and committing
-
 ### Bash Rules — Follow Strictly
 1. **No compound commands.** Never chain commands with `&&`, `||`, or `;`.  
    ❌ `cd src && grep -r "foo" .`  
@@ -100,3 +108,9 @@ Claude has permission to run the following without confirmation:
 - Never use `cd <path> && git <command>` to run git in another directory
 - Always use `git -C <path> <command>` instead
 - Example: use `git -C "C:\path\to\repo" log --oneline -5` not `cd "C:\path\to\repo" && git log --oneline -5`
+
+## Working Directory
+- You are already running in the correct working directory
+- Never use `cd` to navigate to the project folder
+- Never prefix commands with `cd <project-path> &&`
+- Just run commands directly, e.g. `git log --oneline -5` not `cd <path> && git log --oneline -5`

@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from 'react'
 
 const NAV_LINKS = [
   { label: 'Hospital Cover', href: '/hospital-cover' },
-  { label: 'Extras', href: '/extras' },
+  { label: 'Extras Cover', href: '/extras-cover' },
   { label: 'Contact', href: '/contact' },
 ]
 

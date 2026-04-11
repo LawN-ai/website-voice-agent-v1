@@ -17,7 +17,7 @@ const CATEGORIES: CategoryCard[] = [
   {
     title: 'Extras Cover',
     description: 'Dental, optical, physio and more.',
-    href: '/extras',
+    href: '/extras-cover',
     iconLabel: '🦷',
   },
   {

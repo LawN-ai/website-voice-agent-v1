@@ -1,6 +1,6 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getProductBySlug } from '@/lib/products'
+import { getProductBySlug, toHospitalCoverProduct } from '@/lib/products'
 import { ProductHeader } from '@/components/product/ProductHeader'
 import { ServicesList } from '@/components/product/ServicesList'
 
@@ -26,10 +26,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound()
   }
 
+  const coverProduct = toHospitalCoverProduct(product)
+
   return (
     <div data-component="ProductPage">
-      <ProductHeader product={product} />
-      <ServicesList product={product} />
+      <ProductHeader product={coverProduct} />
+      <ServicesList product={coverProduct} />
     </div>
   )
 }

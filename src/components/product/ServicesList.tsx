@@ -1,24 +1,24 @@
-import { Product, HospitalService } from '@/lib/products'
+import { CoverProduct, CoverService } from '@/lib/products'
 import { Button } from '@/components/ui/button'
 
 interface ServicesListProps {
-  product: Product
+  product: CoverProduct
 }
 
-const BADGE_STYLES: Record<HospitalService['cover_level'], string> = {
+const BADGE_STYLES: Record<CoverService['cover_level'], string> = {
   included: 'bg-[#1a7f4b] text-white',
   restricted: 'bg-[#e07b00] text-white',
   excluded: 'bg-[#c0392b] text-white',
 }
 
-const BADGE_LABELS: Record<HospitalService['cover_level'], string> = {
+const BADGE_LABELS: Record<CoverService['cover_level'], string> = {
   included: 'Included',
   restricted: 'Restricted',
   excluded: 'Excluded',
 }
 
 interface ServiceRowProps {
-  service: HospitalService
+  service: CoverService
 }
 
 function ServiceRow({ service }: ServiceRowProps) {
@@ -39,7 +39,7 @@ export function ServicesList({ product }: ServicesListProps) {
     <div data-component="ServicesList" className="max-w-3xl mx-auto px-4 py-8">
       <h2 className="text-xl font-bold text-gray-900 mb-4">What&apos;s covered</h2>
       <ul className="bg-white border border-gray-200 rounded-xl px-4 mb-8">
-        {product.hospital_services.map(service => (
+        {product.services.map(service => (
           <ServiceRow key={service.service} service={service} />
         ))}
       </ul>

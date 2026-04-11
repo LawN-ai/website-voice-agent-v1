@@ -9,8 +9,10 @@ A server-rendered health insurance marketing website built with Next.js 16, Reac
 ## Features
 
 - **Home page** — hero banner and cover-category navigation cards
-- **Hospital cover listing** — keyboard-navigable, scroll-snapping product carousel
+- **Hospital cover listing** — keyboard-navigable, scroll-snapping product carousel with per-product detail pages
+- **Extras cover listing** — keyboard-navigable, scroll-snapping product carousel with per-product detail pages
 - **Product detail pages** — dynamic `[slug]` routing with per-service coverage badges (Included / Restricted / Excluded)
+- **Shared component interface** — ProductCard, ProductCarousel, ProductHeader, and ServicesList refactored to use unified CoverProduct interface for both hospital and extras products
 - **Responsive layout** — mobile hamburger menu with Escape-key dismissal and focus return
 - **Accessible by default** — skip link, ARIA labels, focus-visible rings, 44 px touch targets
 - **JSON-driven catalogue** — products loaded from `src/data/` with zero external dependencies at runtime
@@ -32,8 +34,11 @@ src/
 ├── app/
 │   ├── page.tsx                     # Home
 │   ├── hospital-cover/
-│   │   ├── page.tsx                 # Product listing
-│   │   └── [slug]/page.tsx          # Product detail
+│   │   ├── page.tsx                 # Hospital listing
+│   │   └── [slug]/page.tsx          # Hospital detail
+│   ├── extras-cover/
+│   │   ├── page.tsx                 # Extras listing
+│   │   └── [slug]/page.tsx          # Extras detail
 │   ├── layout.tsx
 │   └── globals.css
 ├── components/
@@ -42,9 +47,10 @@ src/
 │   ├── hospital-cover/              # ProductCard, ProductCarousel
 │   └── product/                     # ProductHeader, ServicesList
 ├── lib/
-│   └── products.ts                  # getProducts, getProductBySlug, slugify
+│   └── products.ts                  # Product types, adapters, and utilities
 └── data/
-    └── bupa_hospital_cover_products.json
+    ├── bupa_hospital_cover_products.json
+    └── bupa_extras_cover_products.json
 ```
 
 ## Getting Started
@@ -87,7 +93,9 @@ const { data } = res.json() as ProductResponse
 
 ## Adding Products
 
-Products are loaded from `src/data/bupa_hospital_cover_products.json`. Each entry follows this shape:
+### Hospital Cover Products
+
+Hospital cover products are loaded from `src/data/bupa_hospital_cover_products.json`. Each entry follows this shape:
 
 ```json
 {
@@ -102,6 +110,27 @@ Products are loaded from `src/data/bupa_hospital_cover_products.json`. Each entr
   ]
 }
 ```
+
+### Extras Cover Products
+
+Extras cover products are loaded from `src/data/bupa_extras_cover_products.json`. Each entry follows this shape:
+
+```json
+{
+  "product_name": "Basic Wellness",
+  "extras_cover_level": "Basic",
+  "price_per_week": "$15.50",
+  "services": [
+    { "service": "Dental", "cover_level": "included" },
+    { "service": "Optical", "cover_level": "restricted" },
+    { "service": "Physiotherapy", "cover_level": "excluded" }
+  ]
+}
+```
+
+### Shared Product Interface
+
+Both hospital and extras products are transformed into a unified `CoverProduct` interface via adapters (`toHospitalCoverProduct()` and `toExtrasCoverProduct()` in `src/lib/products.ts`). This allows components like ProductCard, ProductCarousel, ProductHeader, and ServicesList to work seamlessly with both product types.
 
 Valid `cover_level` values: `"included"` | `"restricted"` | `"excluded"`.
 
