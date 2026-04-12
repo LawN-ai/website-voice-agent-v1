@@ -1,4 +1,5 @@
 12-APR-2026
+- Enhanced navigate_to_page function in ElevenLabsWidget.tsx with context-aware responses - detects product category pages (/hospital-cover, /extras-cover) and returns suggested_next_action field to prompt LLM to call get_available_products()
 - Added getProductsForAgent() helper function to src/lib/products.ts for LLM consumption - exports ProductForAgent interface and centralizes formatting of hospital and extras products with paths and services
 - Implemented app event listener system for navigation - added AppEventListener component that listens for app:navigate events and triggers router.push() for vendor-agnostic navigation control
 - Fixed ProductCard.test.tsx: updated test queries to handle multiple select links (top and bottom buttons) by using getAllByRole with index
