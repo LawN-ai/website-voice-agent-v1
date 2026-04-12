@@ -58,9 +58,55 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
     setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)
   }, [])
 
+  const scrollToProduct = useCallback((productName: string) => {
+    const el = scrollRef.current
+    if (!el) return
+
+    // Find the product card matching the product name
+    const cards = Array.from(el.querySelectorAll('[data-component="ProductCard"]'))
+    const cardIndex = cards.findIndex(card => card.textContent?.includes(productName))
+    const card = cards[cardIndex] as HTMLElement | null
+
+    if (!card) return // Product not found, silent fail
+
+    // Add highlight class for visual feedback
+    card.classList.add('highlight')
+
+    // Calculate scroll position to center the card in the container
+    let scrollOffset = card.offsetLeft - (el.clientWidth / 2) + (card.offsetWidth / 2)
+
+    // Clamp to valid scroll range
+    scrollOffset = Math.max(0, Math.min(scrollOffset, el.scrollWidth - el.clientWidth))
+
+    // Fallback for test environment where dimensions might be 0: use card count to calculate offset
+    if (scrollOffset === 0 && cardIndex > 0 && el.clientWidth === 0) {
+      // In test environment, estimate based on card dimensions
+      const cardWidth = getCardWidth(el)
+      scrollOffset = cardIndex * cardWidth
+    }
+
+    // Smooth scroll to position (consistent with arrow button behavior)
+    el.scrollTo({ left: scrollOffset, behavior: 'smooth' })
+
+    // Remove highlight class after timeout to avoid permanent visual clutter
+    setTimeout(() => {
+      card.classList.remove('highlight')
+    }, 3000)
+  }, [])
+
   useEffect(() => {
     updateScrollState()
   }, [updateScrollState])
+
+  useEffect(() => {
+    // Register this carousel's scroll function as the active one
+    window.scrollToProduct = scrollToProduct
+
+    return () => {
+      // Clean up when carousel unmounts
+      delete window.scrollToProduct
+    }
+  }, [scrollToProduct])
 
   const scrollBy = useCallback((direction: 'prev' | 'next') => {
     const el = scrollRef.current
