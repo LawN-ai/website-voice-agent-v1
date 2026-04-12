@@ -40,10 +40,17 @@ export function ElevenLabsWidget() {
         },
         get_available_products: async () => {
           return new Promise<string>((resolve) => {
+            let timeoutId: NodeJS.Timeout | null = null
+
             // Set up listener for response event
             const handleProductsReady = (event: Event) => {
               const customEvent = event as CustomEvent
               const { products } = customEvent.detail
+
+              // Clean up timeout if it hasn't fired yet
+              if (timeoutId !== null) {
+                clearTimeout(timeoutId)
+              }
 
               // Clean up listener
               window.removeEventListener('app:products-ready', handleProductsReady)
@@ -66,7 +73,7 @@ export function ElevenLabsWidget() {
             window.dispatchEvent(new CustomEvent('app:get-products'))
 
             // Timeout fallback (5 seconds)
-            setTimeout(() => {
+            timeoutId = setTimeout(() => {
               window.removeEventListener('app:products-ready', handleProductsReady)
               resolve(
                 JSON.stringify({
