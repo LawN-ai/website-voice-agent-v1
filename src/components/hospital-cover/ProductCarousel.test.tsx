@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { fireEvent } from '@testing-library/react'
 import { ProductCarousel } from './ProductCarousel'
 import { getProducts, toHospitalCoverProduct } from '@/lib/products'
@@ -109,8 +109,10 @@ describe('scrollToProduct', () => {
     // Call scrollToProduct function
     window.scrollToProduct?.('Gold Comprehensive Hospital')
 
-    // Verify carousel scrolled (scrollLeft should have changed)
-    expect(scrollContainer.scrollLeft).toBeGreaterThan(initialScrollLeft)
+    // Wait for smooth scroll to complete
+    await waitFor(() => {
+      expect(scrollContainer.scrollLeft).toBeGreaterThan(initialScrollLeft)
+    })
   })
 
   it('should add highlight class to product card when scrolling to it', async () => {
@@ -141,8 +143,10 @@ describe('scrollToProduct', () => {
     // Call scrollToProduct to add highlight
     window.scrollToProduct?.('Gold Comprehensive Hospital')
 
-    // Verify highlight class was added by the function
-    expect(card.classList.contains('highlight')).toBe(true)
+    // Wait for highlight class to be added
+    await waitFor(() => {
+      expect(card.classList.contains('highlight')).toBe(true)
+    })
   })
 
   it('should register scrollToProduct function to window on mount', () => {
