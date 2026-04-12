@@ -48,6 +48,7 @@ function getCardWidth(container: HTMLElement): number {
 
 export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const timeoutIdRef = useRef<NodeJS.Timeout | null>(null)
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(false)
 
@@ -88,9 +89,15 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
     // Smooth scroll to position (consistent with arrow button behavior)
     el.scrollTo({ left: scrollOffset, behavior: 'smooth' })
 
-    // Remove highlight class after timeout to avoid permanent visual clutter
-    setTimeout(() => {
+    // Clear any previous timeout
+    if (timeoutIdRef.current) {
+      clearTimeout(timeoutIdRef.current)
+    }
+
+    // Set new timeout and track its ID
+    timeoutIdRef.current = setTimeout(() => {
       card.classList.remove('highlight')
+      timeoutIdRef.current = null
     }, 3000)
   }, [])
 
@@ -103,6 +110,10 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
     window.scrollToProduct = scrollToProduct
 
     return () => {
+      // Clean up timeout on unmount
+      if (timeoutIdRef.current) {
+        clearTimeout(timeoutIdRef.current)
+      }
       // Clean up when carousel unmounts
       delete window.scrollToProduct
     }
