@@ -66,6 +66,10 @@ describe('ProductCarousel', () => {
 })
 
 describe('scrollToProduct', () => {
+  beforeEach(() => {
+    delete (window as any).scrollToProduct
+  })
+
   it('should scroll to a product by name', async () => {
     const products = [
       {
@@ -96,21 +100,17 @@ describe('scrollToProduct', () => {
       />
     )
 
-    // Get the scroll container
     const scrollContainer = container.querySelector(
       '[aria-label="Scroll through products using arrow keys"]'
     ) as HTMLElement
 
-    // Verify it's not scrolled initially (scrollLeft should be 0 or small)
-    expect(scrollContainer.scrollLeft).toBeLessThan(50)
+    const initialScrollLeft = scrollContainer.scrollLeft
 
-    // Trigger scroll to the second product
-    const carouselSection = container.querySelector('[data-component="ProductCarousel"]')
+    // Call scrollToProduct function
+    window.scrollToProduct?.('Gold Comprehensive Hospital')
 
-    // Access the carousel's internal method via a ref - this test verifies the method exists
-    // We'll test the actual scrolling behavior in the next test
-    const cards = container.querySelectorAll('[data-component="ProductCard"]')
-    expect(cards.length).toBe(2)
+    // Verify carousel scrolled (scrollLeft should have changed)
+    expect(scrollContainer.scrollLeft).toBeGreaterThan(initialScrollLeft)
   })
 
   it('should add highlight class to product card when scrolling to it', async () => {
@@ -122,7 +122,9 @@ describe('scrollToProduct', () => {
         cover_type: 'hospital' as const,
         price_per_week: '$72.58',
         excess: '$750',
-        services: []
+        services: [
+          { service: 'Accommodation', cover_level: 'included' as const }
+        ]
       }
     ]
 
@@ -134,17 +136,13 @@ describe('scrollToProduct', () => {
       />
     )
 
-    // Get the product card
     const card = container.querySelector('[data-component="ProductCard"]') as HTMLElement
-    expect(card).toBeInTheDocument()
 
-    // Manually add highlight class to verify the class works
-    card.classList.add('highlight')
+    // Call scrollToProduct to add highlight
+    window.scrollToProduct?.('Gold Comprehensive Hospital')
+
+    // Verify highlight class was added by the function
     expect(card.classList.contains('highlight')).toBe(true)
-
-    // Remove it
-    card.classList.remove('highlight')
-    expect(card.classList.contains('highlight')).toBe(false)
   })
 
   it('should register scrollToProduct function to window on mount', () => {
