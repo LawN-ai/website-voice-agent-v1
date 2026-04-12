@@ -184,39 +184,87 @@ When agent navigates to `/`, `/about`, detail pages, etc.:
 ## System Architecture
 
 ```
+External LLM Agent (ElevenLabs)
+         │
+         │ Tool calls
+         ▼
 ┌─────────────────────────────────────────────────────────────┐
 │ ElevenLabsWidget (LLM Tool Interface)                        │
 ├─────────────────────────────────────────────────────────────┤
+│ handleCall(event)                                             │
 │                                                               │
 │  navigate_to_page(path)                                      │
-│  ├─ Check if path is product category (/hospital-cover, etc) │
 │  ├─ Dispatch app:navigate event                              │
-│  └─ Return context-aware response                            │
+│  └─ Return context-aware response (synchronous)              │
 │                                                               │
 │  get_available_products()                [NEW]                │
-│  ├─ Fetch products from JSON data                            │
-│  ├─ Construct paths: /{type}-cover/{slug}                   │
-│  └─ Return product list with paths                           │
+│  ├─ Dispatch app:get-products event                          │
+│  ├─ Listen for app:products-ready event (async)              │
+│  ├─ Extract products from event detail                       │
+│  └─ Return product list to LLM (slight delay)                │
 │                                                               │
 └─────────────────────────────────────────────────────────────┘
-         │                                        │
-         │ app:navigate event                     │ Returns products
-         ▼                                        │
-┌──────────────────────────────────┐             │
-│ AppEventListener                  │             │
-├──────────────────────────────────┤             │
-│ Listen for app:navigate events    │             │
-│ Extract path from detail          │             │
-│ Call router.push(path)            │             │
-└──────────────────────────────────┘             │
-         │                                        │
-         │ router.push()                          │
-         ▼                                        │
-     Next.js Router ──────────────► Page loads   │
-                                   (detail page) │
-                                                 │
-                                   ◄─────────────┘
+         │                          ▲
+         │                          │
+    Event dispatch             Event response
+         │                          │
+         ├─ app:navigate ───────────┤
+         │                          │
+         └─ app:get-products        │ app:products-ready
+                    │               │
+                    ▼               │
+┌──────────────────────────────────────────┐
+│ AppEventListener                         │
+├──────────────────────────────────────────┤
+│ Listen for app:navigate                  │
+│ ├─ Extract path                          │
+│ └─ Call router.push(path)                │
+│                                          │
+│ Listen for app:get-products      [NEW]   │
+│ ├─ Fetch products & construct data       │
+│ ├─ Dispatch app:products-ready event     │
+│ └─ (no return value needed)              │
+└──────────────────────────────────────────┘
+         │
+         │ router.push()
+         ▼
+    Next.js Router → Page loads (detail page)
 ```
+
+**Note:** `get_available_products()` is async due to event-driven communication. There is a slight delay (~10-50ms) between tool call and response while events are dispatched and handled. This is acceptable for a prototype.
+
+---
+
+## Event-Driven Data Flow for `get_available_products()`
+
+The tool is async due to event-driven communication between ElevenLabsWidget and AppEventListener.
+
+**Event sequence:**
+```
+1. LLM calls get_available_products() tool
+   ↓
+2. ElevenLabsWidget.handleCall receives the call
+   ↓
+3. Tool handler registers listener for app:products-ready event
+   ↓
+4. Tool handler dispatches app:get-products event
+   ↓
+5. AppEventListener receives app:get-products event
+   ↓
+6. AppEventListener fetches products and dispatches app:products-ready event
+   ↓
+7. ElevenLabsWidget listener receives app:products-ready event
+   ↓
+8. Tool handler resolves promise with products data
+   ↓
+9. Products returned to LLM
+```
+
+**Event names:**
+- `app:get-products` — Request for products (ElevenLabsWidget → AppEventListener)
+- `app:products-ready` — Response with products (AppEventListener → ElevenLabsWidget)
+
+**Timeout:** 5 seconds fallback if response event doesn't arrive
 
 ---
 
@@ -224,12 +272,40 @@ When agent navigates to `/`, `/about`, detail pages, etc.:
 
 ### 1. `src/components/layout/ElevenLabsWidget.tsx`
 
-**Add new tool:**
+**Add new tool (async/event-driven):**
 ```javascript
 get_available_products: async () => {
-  // Import and fetch products
-  // Construct path for each product
-  // Return formatted response
+  return new Promise((resolve) => {
+    // Set up listener for response event
+    const handleProductsReady = (event: Event) => {
+      const customEvent = event as CustomEvent
+      const { products } = customEvent.detail
+      
+      // Clean up listener
+      window.removeEventListener('app:products-ready', handleProductsReady)
+      
+      // Return data to LLM
+      resolve(JSON.stringify({
+        status: "success",
+        products: products
+      }))
+    }
+    
+    // Register listener first
+    window.addEventListener('app:products-ready', handleProductsReady)
+    
+    // Dispatch request event
+    window.dispatchEvent(new CustomEvent('app:get-products'))
+    
+    // Timeout fallback (5 seconds)
+    setTimeout(() => {
+      window.removeEventListener('app:products-ready', handleProductsReady)
+      resolve(JSON.stringify({
+        status: "error",
+        message: "Failed to fetch products (timeout)"
+      }))
+    }, 5000)
+  })
 }
 ```
 
@@ -237,24 +313,40 @@ get_available_products: async () => {
 - Check if destination is `/hospital-cover` or `/extras-cover`
 - Return context-aware message with suggested_next_action
 - Maintain simple success message for other paths
+- (Implementation unchanged from Stage 1)
 
-### 2. `src/lib/products.ts`
+### 2. `src/components/layout/AppEventListener.tsx`
+
+**Add new event listener:**
+```javascript
+const handleGetProducts = () => {
+  // Fetch products from utilities
+  const hospitalProducts = getProducts().map(p => ({...}))
+  const extrasProducts = getExtrasProducts().map(p => ({...}))
+  const allProducts = [...hospitalProducts, ...extrasProducts]
+  
+  // Dispatch response event with products
+  window.dispatchEvent(new CustomEvent('app:products-ready', {
+    detail: { products: allProducts }
+  }))
+}
+
+window.addEventListener('app:get-products', handleGetProducts)
+```
+
+### 3. `src/lib/products.ts`
 
 **Add helper function (optional):**
 ```javascript
 export function getProductsForAgent(): ProductForAgent[] {
   // Combines hospital and extras products
-  // Constructs paths
+  // Constructs paths: /{type}-cover/{slug}
   // Returns formatted data for LLM
+  // Handles both hospital and extras separately
 }
 ```
 
 This keeps the tool logic clean by delegating data preparation to a utility function.
-
-### 3. No changes required to:
-- `AppEventListener.tsx` — Already handles any path
-- Event system — No new events needed
-- Detail pages — No changes needed
 
 ---
 
