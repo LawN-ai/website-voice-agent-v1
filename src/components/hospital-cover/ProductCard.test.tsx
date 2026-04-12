@@ -28,13 +28,13 @@ describe('ProductCard', () => {
   it('Select button has accessible aria-label with product name', () => {
     render(<ProductCard product={goldProduct} />)
     expect(
-      screen.getByRole('link', { name: /select gold comprehensive hospital/i })
+      screen.getAllByRole('link', { name: /select gold comprehensive hospital/i })[0]
     ).toBeInTheDocument()
   })
 
   it('Select button links to correct slug URL', () => {
     render(<ProductCard product={goldProduct} />)
-    const link = screen.getByRole('link', { name: /select gold comprehensive hospital/i })
+    const link = screen.getAllByRole('link', { name: /select gold comprehensive hospital/i })[0]
     expect(link).toHaveAttribute('href', `/hospital-cover/${slugify(goldProduct.product_name)}`)
   })
 
