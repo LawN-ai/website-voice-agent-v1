@@ -1,6 +1,8 @@
 12-APR-2026
+- Task 3 (scroll-to-product): Fixed setTimeout memory leak in ProductCarousel.scrollToProduct - added useRef to track timeout IDs, clear previous timeouts before setting new ones, and clean up on component unmount
 - Stage 2: Implemented dynamic product discovery through event-driven architecture - added get_available_products() LLM tool that dispatches app:get-products events and listens for app:products-ready responses; enhanced navigate_to_page with context-aware detection of category pages (/hospital-cover, /extras-cover) that includes suggested_next_action field; added AppEventListener component for vendor-agnostic navigation control; created getProductsForAgent() helper function for consistent product data formatting for LLM consumption
 - Fixed ProductCard.test.tsx: updated test queries to handle multiple select links (top and bottom buttons) by using getAllByRole with index
+- Task 2 (scroll-to-product): Fixed test quality issues - tests 1 & 2 now actually call window.scrollToProduct() and verify behavior (scrollLeft changed, highlight class added); added beforeEach to isolate window state between tests; added service data to test 2
 - Task 2 (scroll-to-product): Added fireEvent import and 4 failing tests for ProductCarousel.scrollToProduct method; tests verify function registration, cleanup on unmount, scrolling behavior, and highlight class application
 
 11-APR-2026
