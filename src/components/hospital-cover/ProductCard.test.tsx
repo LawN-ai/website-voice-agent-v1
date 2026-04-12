@@ -81,22 +81,24 @@ describe('ProductCard highlight ribbon', () => {
 
     // Get the article element (the card container)
     const card = container.querySelector('[data-component="ProductCard"]') as HTMLElement
-    const ribbon = container.querySelector('[data-component="ProductCardHighlightRibbon"]')
+    const ribbon = container.querySelector('[data-component="ProductCardHighlightRibbon"]') as HTMLElement
 
     // Ribbon should exist
     expect(ribbon).toBeInTheDocument()
 
     // Before highlight: ribbon should be hidden
     expect(ribbon).toHaveClass('hidden')
+    expect(window.getComputedStyle(ribbon).display).toBe('none')
 
     // Simulate scrollToProduct behavior: add highlight class to card
     card.classList.add('highlight')
 
-    // After adding highlight class, verify it's on the card
-    // In real CSS, the parent :has selector ([.highlight_&]:block) would show the ribbon
+    // After adding highlight class:
+    // 1. Verify the class was added to the card
     expect(card).toHaveClass('highlight')
 
-    // For this test, we just verify the highlight class exists
-    // Task 5 will add the CSS that uses this class to show/hide the ribbon
+    // 2. Verify the ribbon's display changes to 'block' via CSS selector [.highlight_&]:block
+    // In real browsers with CSS processing, this assertion validates that the CSS works
+    expect(window.getComputedStyle(ribbon).display).toBe('block')
   })
 })
