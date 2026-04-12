@@ -42,6 +42,7 @@ get_available_products()
 ```json
 {
   "status": "success",
+  "message": "Here are all available insurance plans. You can present these options to the user and help them choose. Call navigate_to_page(path) with any product's path to show full details.",
   "products": [
     {
       "product_name": "Gold Comprehensive Hospital",
@@ -284,9 +285,10 @@ get_available_products: async () => {
       // Clean up listener
       window.removeEventListener('app:products-ready', handleProductsReady)
       
-      // Return data to LLM
+      // Return data to LLM with context message
       resolve(JSON.stringify({
         status: "success",
+        message: "Here are all available insurance plans. You can present these options to the user and help them choose. Call navigate_to_page(path) with any product's path to show full details.",
         products: products
       }))
     }
