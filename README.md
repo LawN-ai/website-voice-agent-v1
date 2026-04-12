@@ -16,6 +16,51 @@ A server-rendered health insurance marketing website built with Next.js 16, Reac
 - **Responsive layout** — mobile hamburger menu with Escape-key dismissal and focus return
 - **Accessible by default** — skip link, ARIA labels, focus-visible rings, 44 px touch targets
 - **JSON-driven catalogue** — products loaded from `src/data/` with zero external dependencies at runtime
+- **AI Agent Integration** — vendor-agnostic event-based system for external LLM/AI agents to trigger in-app navigation and actions via tool calling
+
+## AI Agent Integration
+
+The website includes a vendor-agnostic event system that allows external AI agents (via tool calling) to trigger in-app actions. This is implemented through two complementary components:
+
+### ElevenLabsWidget (`src/components/layout/ElevenLabsWidget.tsx`)
+
+The ElevenLabsWidget provides the interface between an external LLM (in this case, ElevenLabs Convai agent) and the application. It exposes a `navigate_to_page` function that the LLM can call via its tool-calling mechanism:
+
+```typescript
+navigate_to_page: async ({ page }: { page: string }) => {
+  // Dispatches an app:navigate event
+  // Returns success/error response to the LLM
+}
+```
+
+The widget is mounted globally in the root layout, so it's available on every page.
+
+### AppEventListener (`src/components/layout/AppEventListener.tsx`)
+
+The AppEventListener is a client-side component that decouples the tool-calling interface from the actual navigation logic. It listens for application-level events and executes the corresponding actions:
+
+- **Event name:** `app:navigate`
+- **Payload:** `{ detail: { path: string } }`
+- **Action:** Calls `router.push(path)` to navigate the application
+
+**Why separate components?**
+
+By separating the tool interface (ElevenLabsWidget) from the action handler (AppEventListener), the system remains:
+- **Vendor-agnostic** — Replace the widget with any other AI provider; AppEventListener doesn't change
+- **Extensible** — New action types (`app:log`, `app:track`) can be added without modifying existing components
+- **Testable** — Events can be dispatched directly without needing the widget
+
+### How It Works
+
+1. **LLM Agent** calls `navigate_to_page({ page: '/hospital-cover' })` via tool calling
+2. **ElevenLabsWidget** receives the call and dispatches a `CustomEvent('app:navigate', { detail: { path: '/hospital-cover' } })`
+3. **AppEventListener** hears the event and calls `router.push('/hospital-cover')`
+4. **Next.js Router** navigates the application to the target page
+5. **ElevenLabsWidget** returns a success response to the LLM with navigation confirmation
+
+### Stage 2: Dynamic Routes
+
+Future iterations will extend this system to support detail page navigation (`/hospital-cover/[slug]`). The event pattern will accommodate slug parameters without structural changes.
 
 ## Tech Stack
 
