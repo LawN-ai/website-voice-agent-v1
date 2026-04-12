@@ -13,7 +13,10 @@
       "Bash(npx tsc:*)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "Bash(npx jest:*)",
-      "Bash(tee build-output.log)"
+      "Bash(tee build-output.log)",
+      "Bash(taskkill:*)",
+      "Bash(kill:*)",
+      "Bash(pkill:*)"
     ],
     "deny": [
       "Bash(rm -rf:*)"
