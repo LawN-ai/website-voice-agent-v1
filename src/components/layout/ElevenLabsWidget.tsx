@@ -20,21 +20,32 @@ export function ElevenLabsWidget() {
             // Dispatch the app:navigate event
             window.dispatchEvent(
               new CustomEvent('app:navigate', {
-                detail: { path: page }
+                detail: { path: page },
               })
             )
 
-            // Return success response to the LLM
-            return JSON.stringify({
-              status: "success",
+            // Determine if this is a product category page
+            const isProductCategory = page === '/hospital-cover' || page === '/extras-cover'
+
+            // Return context-aware response to the LLM
+            const response: any = {
+              status: 'success',
               current_path: page,
-              page_title: 'Navigation Page',
-              message: `Navigated to ${page} successfully.`
-            })
+              page_title: isProductCategory ? 'Insurance Plans' : 'Navigation Page',
+              message: isProductCategory
+                ? `Navigated to ${page}. Call get_available_products() to see available plans.`
+                : `Navigated to ${page} successfully.`,
+            }
+
+            if (isProductCategory) {
+              response['suggested_next_action'] = 'get_available_products'
+            }
+
+            return JSON.stringify(response)
           } catch (error) {
             return JSON.stringify({
-              status: "error",
-              message: `Failed to navigate to ${page}. An unexpected error occurred.`
+              status: 'error',
+              message: `Failed to navigate to ${page}. An unexpected error occurred.`,
             })
           }
         },
