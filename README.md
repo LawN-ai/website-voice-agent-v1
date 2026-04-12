@@ -16,7 +16,8 @@ A server-rendered health insurance marketing website built with Next.js 16, Reac
 - **Responsive layout** — mobile hamburger menu with Escape-key dismissal and focus return
 - **Accessible by default** — skip link, ARIA labels, focus-visible rings, 44 px touch targets
 - **JSON-driven catalogue** — products loaded from `src/data/` with zero external dependencies at runtime
-- **AI Agent Integration** — vendor-agnostic event-based system for external LLM/AI agents to trigger in-app navigation and actions via tool calling
+- **AI Agent Integration** — vendor-agnostic event-based system for external LLM/AI agents to trigger in-app navigation and product discovery via tool calling
+- **Dynamic Product Navigation** — AI agents can discover available insurance products and navigate to detail pages with context-aware guidance
 
 ## AI Agent Integration
 
@@ -58,9 +59,91 @@ By separating the tool interface (ElevenLabsWidget) from the action handler (App
 4. **Next.js Router** navigates the application to the target page
 5. **ElevenLabsWidget** returns a success response to the LLM with navigation confirmation
 
-### Stage 2: Dynamic Routes
+### Stage 2: Product Discovery and Dynamic Navigation
 
-Future iterations will extend this system to support detail page navigation (`/hospital-cover/[slug]`). The event pattern will accommodate slug parameters without structural changes.
+The system now supports product discovery and detail page navigation for AI agents.
+
+#### New Tool: `get_available_products()`
+
+The LLM can now call `get_available_products()` to discover all available hospital and extras insurance products:
+
+```typescript
+get_available_products: async () => {
+  // Dispatches app:get-products event
+  // Listens for app:products-ready response
+  // Returns product list with full details and paths
+}
+```
+
+**Response format:**
+```json
+{
+  "status": "success",
+  "message": "Here are all available insurance plans...",
+  "products": [
+    {
+      "product_name": "Gold Comprehensive Hospital",
+      "cover_type": "hospital",
+      "cover_level": "Gold",
+      "price_per_week": "$72.58",
+      "excess": "$750",
+      "path": "/hospital-cover/gold-comprehensive-hospital",
+      "services": [
+        { "service": "Accommodation", "cover_level": "included" },
+        // ... all services ...
+      ]
+    }
+    // ... more products ...
+  ]
+}
+```
+
+#### Enhanced Navigation Guidance
+
+When the LLM navigates to a product category page (`/hospital-cover` or `/extras-cover`), the `navigate_to_page` response now includes context-aware guidance:
+
+```json
+{
+  "status": "success",
+  "current_path": "/hospital-cover",
+  "page_title": "Insurance Plans",
+  "message": "Navigated to /hospital-cover. Call get_available_products() to see available plans.",
+  "suggested_next_action": "get_available_products"
+}
+```
+
+This guides the LLM agent on what to do next without requiring explicit prompting.
+
+#### Event-Driven Architecture for Product Discovery
+
+The product discovery system uses event-driven communication:
+
+1. **LLM Agent** calls `get_available_products()` via tool calling
+2. **ElevenLabsWidget** dispatches `CustomEvent('app:get-products')`
+3. **AppEventListener** receives the event, fetches products via `getProductsForAgent()` helper
+4. **AppEventListener** dispatches `CustomEvent('app:products-ready', { detail: { products } })`
+5. **ElevenLabsWidget** receives the response and returns products to the LLM
+6. **LLM Agent** presents product options to the user, then calls `navigate_to_page()` with the selected product's path
+
+#### Product Helper Function
+
+A new `getProductsForAgent()` utility function in `src/lib/products.ts` formats all products for LLM consumption:
+
+```typescript
+export function getProductsForAgent(): ProductForAgent[] {
+  // Returns combined list of hospital and extras products
+  // Each with: name, type, price, excess, path, and full service details
+}
+```
+
+This centralizes the logic for preparing product data for external consumption, ensuring consistent formatting across the application.
+
+#### Detail Page Navigation
+
+Detail pages are now fully navigable via the event system. The LLM can:
+1. Call `get_available_products()` to see available options
+2. Call `navigate_to_page(product.path)` to navigate to detail pages like `/hospital-cover/gold-comprehensive-hospital`
+3. The detail page loads with full product information, including all covered services with their status
 
 ## Tech Stack
 
