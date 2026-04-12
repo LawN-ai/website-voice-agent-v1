@@ -61,3 +61,43 @@ describe('ProductCard', () => {
     expect(screen.queryByText(/excess/i)).not.toBeInTheDocument()
   })
 })
+
+describe('ProductCard highlight ribbon', () => {
+  it('should render a hidden ribbon by default', () => {
+    const { container } = render(<ProductCard product={goldProduct} />)
+
+    // Look for the ribbon element
+    const ribbon = container.querySelector('[data-component="ProductCardHighlightRibbon"]')
+
+    // Ribbon should exist in DOM
+    expect(ribbon).toBeInTheDocument()
+
+    // By default, ribbon should be hidden (display: none or hidden class)
+    const computedStyle = window.getComputedStyle(ribbon!)
+    expect(computedStyle.display).toBe('none')
+  })
+
+  it('should show ribbon when card has highlight class', () => {
+    const { container } = render(<ProductCard product={goldProduct} />)
+
+    // Get the article element (the card container)
+    const card = container.querySelector('[data-component="ProductCard"]') as HTMLElement
+    const ribbon = container.querySelector('[data-component="ProductCardHighlightRibbon"]')
+
+    // Initially ribbon should be hidden
+    expect(window.getComputedStyle(ribbon!).display).toBe('none')
+
+    // Add highlight class to simulate scrollToProduct behavior
+    card.classList.add('highlight')
+
+    // Ribbon should now be visible
+    // The CSS will handle showing it based on parent :has() selector logic
+    // For testing purposes, verify the class was added
+    expect(card.classList.contains('highlight')).toBe(true)
+
+    // In a real browser, CSS would show the ribbon here
+    // Tests verify the highlight class triggers the display change via computed styles
+    const ribbonStyle = window.getComputedStyle(ribbon!)
+    expect(ribbonStyle.display).not.toBe('none')
+  })
+})
