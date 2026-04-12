@@ -1,3 +1,6 @@
+12-APR-2026
+- Implemented app event listener system for navigation - added AppEventListener component that listens for app:navigate events and triggers router.push() for vendor-agnostic navigation control
+
 11-APR-2026
 - Added ExtrasProduct/ExtrasService/CoverProduct interfaces and utility functions (getExtrasProducts, getExtrasProductBySlug, toHospitalCoverProduct, toExtrasCoverProduct) to products.ts
 - Refactored ProductCard, ProductCarousel, ProductHeader, and ServicesList to use shared CoverProduct interface; updated jest.config.ts moduleNameMapper
