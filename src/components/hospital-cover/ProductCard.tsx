@@ -49,58 +49,70 @@ export function ProductCard({ product }: ProductCardProps) {
   const servicesLabel = product.cover_type === 'hospital' ? 'Hospital Services' : 'Extras Services'
 
   return (
-    <article
-      data-component="ProductCard"
-      className="flex flex-col w-72 border border-gray-200 rounded-xl overflow-hidden shadow-sm bg-white flex-shrink-0"
-    >
-      {/* Header */}
-      <div data-component="ProductCardHeader" className="bg-gradient-to-br from-[#0057B8] to-[#00A9E0] text-white p-4">
-        <span className="text-xs font-semibold uppercase tracking-widest opacity-75 bg-white/20 px-2 py-0.5 rounded-full">
-          {product.cover_level_label}
-        </span>
-        <h3 className="font-bold text-base mt-2 mb-3 leading-snug">{product.product_name}</h3>
-        <div className="text-2xl font-extrabold">
-          {product.price_per_week}
-          <span className="text-sm font-normal opacity-80"> /week</span>
+    <div className="relative">
+      <article
+        data-component="ProductCard"
+        className="flex flex-col w-72 border border-gray-200 rounded-xl overflow-hidden shadow-sm bg-white flex-shrink-0"
+      >
+        {/* Header */}
+        <div data-component="ProductCardHeader" className="bg-gradient-to-br from-[#0057B8] to-[#00A9E0] text-white p-4">
+          <span className="text-xs font-semibold uppercase tracking-widest opacity-75 bg-white/20 px-2 py-0.5 rounded-full">
+            {product.cover_level_label}
+          </span>
+          <h3 className="font-bold text-base mt-2 mb-3 leading-snug">{product.product_name}</h3>
+          <div className="text-2xl font-extrabold">
+            {product.price_per_week}
+            <span className="text-sm font-normal opacity-80"> /week</span>
+          </div>
+          {product.excess && (
+            <div className="text-xs opacity-70 mt-0.5">{product.excess} excess</div>
+          )}
         </div>
-        {product.excess && (
-          <div className="text-xs opacity-70 mt-0.5">{product.excess} excess</div>
-        )}
-      </div>
 
-      {/* Select Button Top */}
-      <div data-component="ProductCardSelectButtonTop" className="px-3 pt-3 pb-2">
-        <Link
-          href={`/${product.cover_type}-cover/${slug}`}
-          aria-label={selectLabel}
-          className="block w-full text-center bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-2.5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
-        >
-          Select
-        </Link>
-      </div>
+        {/* Select Button Top */}
+        <div data-component="ProductCardSelectButtonTop" className="px-3 pt-3 pb-2">
+          <Link
+            href={`/${product.cover_type}-cover/${slug}`}
+            aria-label={selectLabel}
+            className="block w-full text-center bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-2.5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
+          >
+            Select
+          </Link>
+        </div>
 
-      {/* Services */}
-      <div data-component="ProductCardServices" className="flex-1 px-3 py-2">
-        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
-          {servicesLabel}
-        </p>
-        <ul>
-          {product.services.map(service => (
-            <ServiceRow key={service.service} service={service} />
-          ))}
-        </ul>
-      </div>
+        {/* Services */}
+        <div data-component="ProductCardServices" className="flex-1 px-3 py-2">
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
+            {servicesLabel}
+          </p>
+          <ul>
+            {product.services.map(service => (
+              <ServiceRow key={service.service} service={service} />
+            ))}
+          </ul>
+        </div>
 
-      {/* Select CTA */}
-      <div data-component="ProductCardSelectButtonBottom" className="p-3 pt-0">
-        <Link
-          href={`/${product.cover_type}-cover/${slug}`}
-          aria-label={selectLabel}
-          className="block w-full text-center bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-2.5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
-        >
-          Select
-        </Link>
+        {/* Select CTA */}
+        <div data-component="ProductCardSelectButtonBottom" className="p-3 pt-0">
+          <Link
+            href={`/${product.cover_type}-cover/${slug}`}
+            aria-label={selectLabel}
+            className="block w-full text-center bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-2.5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
+          >
+            Select
+          </Link>
+        </div>
+      </article>
+
+      {/* Highlight Ribbon */}
+      <div
+        data-component="ProductCardHighlightRibbon"
+        className="absolute -top-1 -right-1 [.highlight_&]:block hidden"
+      >
+        <div className="bg-[#0057B8] text-white text-xs font-bold px-3 py-1 rounded-bl-lg shadow-md">
+          Now showing
+        </div>
       </div>
-    </article>
+    </div>
   )
 }
