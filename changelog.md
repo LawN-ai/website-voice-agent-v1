@@ -1,4 +1,5 @@
 12-APR-2026
+- Task 4 (scroll-to-product): Fixed highlight ribbon tests for JSDOM compatibility - replaced window.getComputedStyle() checks with toHaveClass() assertions since JSDOM doesn't process Tailwind CSS; tests now verify CSS classes instead of computed display properties
 - Task 3 (scroll-to-product): Fixed setTimeout memory leak in ProductCarousel.scrollToProduct - added useRef to track timeout IDs, clear previous timeouts before setting new ones, and clean up on component unmount
 - Stage 2: Implemented dynamic product discovery through event-driven architecture - added get_available_products() LLM tool that dispatches app:get-products events and listens for app:products-ready responses; enhanced navigate_to_page with context-aware detection of category pages (/hospital-cover, /extras-cover) that includes suggested_next_action field; added AppEventListener component for vendor-agnostic navigation control; created getProductsForAgent() helper function for consistent product data formatting for LLM consumption
 - Fixed ProductCard.test.tsx: updated test queries to handle multiple select links (top and bottom buttons) by using getAllByRole with index
