@@ -38,6 +38,45 @@ export function ElevenLabsWidget() {
             })
           }
         },
+        get_available_products: async () => {
+          return new Promise<string>((resolve) => {
+            // Set up listener for response event
+            const handleProductsReady = (event: Event) => {
+              const customEvent = event as CustomEvent
+              const { products } = customEvent.detail
+
+              // Clean up listener
+              window.removeEventListener('app:products-ready', handleProductsReady)
+
+              // Return data to LLM with context message
+              resolve(
+                JSON.stringify({
+                  status: 'success',
+                  message:
+                    "Here are all available insurance plans. You can present these options to the user and help them choose. Call navigate_to_page(path) with any product's path to show full details.",
+                  products: products,
+                })
+              )
+            }
+
+            // Register listener first
+            window.addEventListener('app:products-ready', handleProductsReady)
+
+            // Dispatch request event
+            window.dispatchEvent(new CustomEvent('app:get-products'))
+
+            // Timeout fallback (5 seconds)
+            setTimeout(() => {
+              window.removeEventListener('app:products-ready', handleProductsReady)
+              resolve(
+                JSON.stringify({
+                  status: 'error',
+                  message: 'Failed to fetch products (timeout)',
+                })
+              )
+            }, 5000)
+          })
+        },
       };
     };
 
