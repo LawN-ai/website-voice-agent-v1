@@ -17,6 +17,7 @@ export function ElevenLabsWidget() {
       event.detail.config.clientTools = {
         navigate_to_page: async ({ page }: { page: string }) => {
           try {
+            console.log('Agent tool called: navigate_to_page with', page);
             // Dispatch the app:navigate event
             window.dispatchEvent(
               new CustomEvent('app:navigate', {
@@ -31,9 +32,9 @@ export function ElevenLabsWidget() {
             const response: any = {
               status: 'success',
               current_path: page,
-              page_title: isProductCategory ? 'Insurance Plans' : 'Navigation Page',
+              page_title: isProductCategory ? page : 'Navigation Page',
               message: isProductCategory
-                ? `Navigated to ${page}. Call get_available_products() to see available plans.`
+                ? `Navigated to ${page}. Call get_available_products() to see available product covers.`
                 : `Navigated to ${page} successfully.`,
             }
 
@@ -41,6 +42,7 @@ export function ElevenLabsWidget() {
               response['suggested_next_action'] = 'get_available_products'
             }
 
+            console.log('Agent tool called response: navigate_to_page with', response);
             return JSON.stringify(response)
           } catch (error) {
             return JSON.stringify({
@@ -51,6 +53,7 @@ export function ElevenLabsWidget() {
         },
         get_available_products: async () => {
           return new Promise<string>((resolve) => {
+            console.log('Agent tool called: get_available_products');
             let timeoutId: NodeJS.Timeout | null = null
 
             // Set up listener for response event
@@ -67,6 +70,7 @@ export function ElevenLabsWidget() {
               window.removeEventListener('app:products-ready', handleProductsReady)
 
               // Return data to LLM with context message
+              console.log('Agent tool called response: get_available_products', products);
               resolve(
                 JSON.stringify({
                   status: 'success',
