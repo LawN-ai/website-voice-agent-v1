@@ -50,8 +50,12 @@ get_available_products()
       "price_per_week": "$72.58",
       "excess": "$750",
       "path": "/hospital-cover/gold-comprehensive-hospital",
-      "key_services": ["Accommodation", "Brain and nervous system", "Cancer care"],
-      "service_count": 30
+      "services": [
+        { "service": "Accommodation", "cover_level": "included" },
+        { "service": "Brain and nervous system", "cover_level": "included" },
+        { "service": "Cancer care", "cover_level": "included" },
+        // ... all 30 services ...
+      ]
     },
     {
       "product_name": "Basic Accident Only Hospital",
@@ -60,8 +64,10 @@ get_available_products()
       "price_per_week": "$45.00",
       "excess": "$1000",
       "path": "/hospital-cover/basic-accident-only-hospital",
-      "key_services": ["Accident cover", "Emergency care"],
-      "service_count": 5
+      "services": [
+        { "service": "Accident cover", "cover_level": "included" },
+        { "service": "Emergency care", "cover_level": "included" }
+      ]
     },
     {
       "product_name": "Gold Extras",
@@ -69,8 +75,12 @@ get_available_products()
       "cover_level": "Gold",
       "price_per_week": "$15.99",
       "path": "/extras-cover/gold-extras",
-      "key_services": ["Dental", "Optical", "Physiotherapy"],
-      "service_count": 12
+      "services": [
+        { "service": "Dental", "cover_level": "included" },
+        { "service": "Optical", "cover_level": "included" },
+        { "service": "Physiotherapy", "cover_level": "included" }
+        // ... all services ...
+      ]
     }
     // ... more products ...
   ]
@@ -84,8 +94,7 @@ get_available_products()
 - `price_per_week` — Formatted price (e.g., "$72.58")
 - `excess` — Excess amount (hospital only, omitted for extras)
 - `path` — Full pre-constructed path to detail page (e.g., "/hospital-cover/gold-comprehensive-hospital")
-- `key_services` — Top 3 services for quick preview
-- `service_count` — Total number of covered services
+- `services` — Full list of all covered services with their cover level (included, restricted, or excluded)
 
 **Implementation notes:**
 - Combine both hospital and extras products in one response
