@@ -104,12 +104,12 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       </article>
 
-      {/* Highlight Ribbon */}
+      {/* Highlight Ribbon - shown when parent article has 'highlight' class via CSS rule in globals.css */}
       <div
         data-component="ProductCardHighlightRibbon"
-        className="absolute -top-1 -right-1 [.highlight_&]:block hidden"
+        className="absolute -top-1 -right-1"
       >
-        <div className="bg-[#0057B8] text-white text-xs font-bold px-3 py-1 rounded-bl-lg shadow-md">
+        <div className="bg-[#FF9800] text-white text-xs font-bold px-3 py-1 rounded-bl-lg shadow-md">
           Now showing
         </div>
       </div>

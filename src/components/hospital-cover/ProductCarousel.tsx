@@ -63,18 +63,34 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
     const el = scrollRef.current
     if (!el) return
 
+    // Remove highlight class from all product cards first
+    const allCards = el.querySelectorAll('[data-component="ProductCard"]')
+    allCards.forEach(card => card.classList.remove('highlight'))
+
+    // Clear any previous timeout
+    if (timeoutIdRef.current) {
+      clearTimeout(timeoutIdRef.current)
+      timeoutIdRef.current = null
+    }
+
     // Find the product card matching the product name
-    const cards = Array.from(el.querySelectorAll('[data-component="ProductCard"]'))
-    const cardIndex = cards.findIndex(card => card.textContent?.includes(productName))
-    const card = cards[cardIndex] as HTMLElement | null
+    // Note: ProductCards are wrapped in snap-start divs, so we query for those to get correct offsetLeft
+    const cardWrappers = Array.from(el.querySelectorAll('.snap-start'))
+    const cardIndex = cardWrappers.findIndex(wrapper => {
+      const card = wrapper.querySelector('[data-component="ProductCard"]')
+      return card?.textContent?.includes(productName) ?? false
+    })
 
-    if (!card) return // Product not found, silent fail
+    const cardWrapper = cardWrappers[cardIndex] as HTMLElement | null
+    if (!cardWrapper) return // Product not found, silent fail
 
-    // Add highlight class for visual feedback
+    // Get the ProductCard inside the wrapper and add highlight class
+    const card = cardWrapper.querySelector('[data-component="ProductCard"]') as HTMLElement
     card.classList.add('highlight')
 
     // Calculate scroll position to center the card in the container
-    let scrollOffset = card.offsetLeft - (el.clientWidth / 2) + (card.offsetWidth / 2)
+    // Use cardWrapper's offsetLeft since that's the direct child of the scroll container
+    let scrollOffset = cardWrapper.offsetLeft - (el.clientWidth / 2) + (cardWrapper.offsetWidth / 2)
 
     // Clamp to valid scroll range
     scrollOffset = Math.max(0, Math.min(scrollOffset, el.scrollWidth - el.clientWidth))
@@ -88,17 +104,6 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
 
     // Smooth scroll to position (consistent with arrow button behavior)
     el.scrollTo({ left: scrollOffset, behavior: 'smooth' })
-
-    // Clear any previous timeout
-    if (timeoutIdRef.current) {
-      clearTimeout(timeoutIdRef.current)
-    }
-
-    // Set new timeout and track its ID
-    timeoutIdRef.current = setTimeout(() => {
-      card.classList.remove('highlight')
-      timeoutIdRef.current = null
-    }, 3000)
   }, [])
 
   useEffect(() => {
@@ -154,7 +159,7 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
             ref={scrollRef}
             onScroll={updateScrollState}
             onKeyDown={handleKeyDown}
-            className="flex gap-4 overflow-x-auto scroll-smooth pb-4 flex-1 focus:outline-none [scroll-snap-type:x_mandatory]"
+            className="relative flex gap-4 overflow-x-auto scroll-smooth pb-4 flex-1 focus:outline-none [scroll-snap-type:x_mandatory]"
             tabIndex={0}
             aria-label="Scroll through products using arrow keys"
           >

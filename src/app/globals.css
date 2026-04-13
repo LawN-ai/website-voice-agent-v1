@@ -111,3 +111,14 @@
 .skip-link:focus {
   left: 0;
 }
+
+/* Hide ribbon by default */
+[data-component="ProductCardHighlightRibbon"] {
+  visibility: hidden;
+}
+
+/* Show highlight ribbon when product card has highlight class (ribbon is sibling, not child) */
+article.highlight ~ [data-component="ProductCardHighlightRibbon"] {
+  visibility: visible;
+  display: block;
+}

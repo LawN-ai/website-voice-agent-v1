@@ -1,4 +1,5 @@
 12-APR-2026
+- Completed scroll-to-product feature: ProductCarousel scrolls to selected products with persistent orange highlight ribbon; page-aware product filtering; E2E testing verified
 - Task 4 (scroll-to-product): Enhanced Test 2 with computed style assertions for ribbon visibility - added window.getComputedStyle() checks to verify display property changes from 'none' to 'block' when highlight class is applied; tests fail correctly (expected) until CSS is implemented in Task 5
 - Task 4 (scroll-to-product): Fixed highlight ribbon tests for JSDOM compatibility - replaced window.getComputedStyle() checks with toHaveClass() assertions since JSDOM doesn't process Tailwind CSS; tests now verify CSS classes instead of computed display properties
 - Task 3 (scroll-to-product): Fixed setTimeout memory leak in ProductCarousel.scrollToProduct - added useRef to track timeout IDs, clear previous timeouts before setting new ones, and clean up on component unmount

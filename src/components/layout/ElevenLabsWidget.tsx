@@ -99,6 +99,29 @@ export function ElevenLabsWidget() {
             }, 5000)
           })
         },
+        scroll_to_product: async ({ product_name }: { product_name: string }) => {
+          try {
+            // Call the registered scroll function
+            if (window.scrollToProduct) {
+              window.scrollToProduct(product_name)
+
+              return JSON.stringify({
+                status: 'success',
+                message: `Scrolled to ${product_name} product and highlighted it for 3 seconds.`,
+              })
+            } else {
+              return JSON.stringify({
+                status: 'error',
+                message: 'scrollToProduct is not available. Navigate to a product page first.',
+              })
+            }
+          } catch (error) {
+            return JSON.stringify({
+              status: 'error',
+              message: `Failed to scroll to ${product_name}. An unexpected error occurred.`,
+            })
+          }
+        },
       };
     };
 

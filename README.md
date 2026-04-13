@@ -18,10 +18,76 @@ A server-rendered health insurance marketing website built with Next.js 16, Reac
 - **JSON-driven catalogue** — products loaded from `src/data/` with zero external dependencies at runtime
 - **AI Agent Integration** — vendor-agnostic event-based system for external LLM/AI agents to trigger in-app navigation and product discovery via tool calling
 - **Dynamic Product Navigation** — AI agents can discover available insurance products and navigate to detail pages with context-aware guidance
+- **Agent-Driven Product Scrolling** — AI agents can scroll the product carousel to specific products with persistent visual highlight (orange ribbon) for user attention
 
 ## AI Agent Integration
 
-The website includes a vendor-agnostic event system that allows external AI agents (via tool calling) to trigger in-app actions. This is implemented through two complementary components:
+### Integration Architecture: ElevenLabs Tool Calling → Custom Events
+
+The website uses a bridge pattern to connect ElevenLabs Convai agent tool calls to in-app UI behaviors via a custom event system. This decouples the agent interface from application logic, enabling seamless integration while maintaining vendor agnosticism.
+
+#### How ElevenLabs Tool Calling Works
+
+ElevenLabs Convai agents can call **tools** (functions) during conversations. When an agent calls a tool, the corresponding handler function you've registered in the widget is invoked. This allows the agent to interact with your application's UI and state.
+
+#### Custom Event Bridge Pattern
+
+Instead of directly modifying the DOM or calling React methods, our `ElevenLabsWidget` uses a **custom event bridge** to communicate with the application:
+
+**Flow:**
+
+```
+ElevenLabs Agent Tool Call
+    ↓
+ElevenLabsWidget handler receives call
+    ↓
+Dispatches CustomEvent('app:action-name')
+    ↓
+AppEventListener listens for event
+    ↓
+Executes actual UI behavior
+    ↓
+Returns response to agent
+```
+
+**Why this pattern?**
+
+1. **Vendor-agnostic** — The UI logic (AppEventListener) doesn't know about ElevenLabs. Swap in a different AI provider by replacing just the widget.
+2. **Extensible** — New tools can be added to ElevenLabs without changing the event system or UI components.
+3. **Testable** — Events can be dispatched directly in tests without needing the widget or agent.
+4. **Decoupled** — The widget is a thin translation layer; the real logic lives in the application event handlers.
+
+#### Example: Scroll-to-Product Integration
+
+Here's how a single agent tool call flows through the system:
+
+1. **Agent prompts user:** "Which product would you like to see?"
+2. **User responds:** "Show me the Gold plan"
+3. **Agent calls tool:** `scroll_to_product({ product_name: 'Gold Comprehensive Hospital' })`
+4. **ElevenLabsWidget handler** receives the call and directly invokes:
+   ```javascript
+   window.scrollToProduct('Gold Comprehensive Hospital')
+   ```
+5. **ProductCarousel** (which registered the function) receives the call:
+   - Finds the product card matching that name
+   - Scrolls the carousel to center it
+   - Adds the `highlight` class to the product card
+6. **CSS rule** makes the orange highlight ribbon visible
+7. **Highlight persists** until the user scrolls to a different product (which removes and re-applies the class)
+8. **ElevenLabsWidget returns success** to the agent
+9. **Agent confirms** to user: "I've scrolled to the Gold plan so you can see the details."
+
+#### Implementing New Tools
+
+To add a new ElevenLabs tool, define the handler in `ElevenLabsWidget.tsx` and add it to `event.detail.config.clientTools`. Each tool should:
+
+1. Accept parameters from the agent call
+2. Execute the necessary action (directly or via event dispatch)
+3. Return a JSON response to the agent with status and message
+
+See `src/components/layout/ElevenLabsWidget.tsx` for reference implementations of `navigate_to_page`, `get_available_products`, and `scroll_to_product`.
+
+The system includes a vendor-agnostic event system that allows external AI agents (via tool calling) to trigger in-app actions. This is implemented through two complementary components:
 
 ### ElevenLabsWidget (`src/components/layout/ElevenLabsWidget.tsx`)
 

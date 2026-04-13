@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { getProductsForAgent } from '@/lib/products'
 
 export function AppEventListener() {
   const router = useRouter()
+  const pathname = usePathname()
 
   useEffect(() => {
     const handleNavigate = (event: Event) => {
@@ -21,10 +22,22 @@ export function AppEventListener() {
 
     const handleGetProducts = () => {
       try {
-        const products = getProductsForAgent()
+        const allProducts = getProductsForAgent()
+
+        // Filter products based on current page
+        const filteredProducts = allProducts.filter(product => {
+          if (pathname.includes('/hospital-cover')) {
+            return product.cover_type === 'hospital'
+          } else if (pathname.includes('/extras-cover')) {
+            return product.cover_type === 'extras'
+          }
+          // If not on a product page, return all products
+          return true
+        })
+
         window.dispatchEvent(
           new CustomEvent('app:products-ready', {
-            detail: { products },
+            detail: { products: filteredProducts },
           })
         )
       } catch (error) {
@@ -44,7 +57,7 @@ export function AppEventListener() {
       window.removeEventListener('app:navigate', handleNavigate)
       window.removeEventListener('app:get-products', handleGetProducts)
     }
-  }, [router])
+  }, [router, pathname])
 
   return <div data-component="appEventListener" style={{ display: 'none' }} />
 }
