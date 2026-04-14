@@ -45,24 +45,20 @@ export function useVoiceSession({
           case 'response.created':
             setStatus('thinking')
             break
-          case 'response.output_audio.delta':
+          case 'output_audio_buffer.started':
             setStatus('speaking')
             break
+          case 'output_audio_buffer.stopped':
           case 'response.done':
             setStatus('idle')
             break
           case 'response.output_audio_transcript.delta':
-            onAppendAssistantDelta(msg.response_id as string, msg.delta as string)
+            onAppendAssistantDelta(msg.item_id as string, msg.delta as string)
             break
           case 'response.output_audio_transcript.done':
-            onFinaliseAssistantMessage(msg.response_id as string)
+            onFinaliseAssistantMessage(msg.item_id as string)
             break
           case 'conversation.item.input_audio_transcription.completed':
-            // ⚠️ UNCONFIRMED EVENT — verify at runtime.
-            // Step 1: Add a catch-all logger ABOVE this switch to print every event type:
-            //   console.log('[oai-event]', msg.type, msg)
-            // If this event fires: user speech bubbles will appear. Check msg keys match item_id/transcript.
-            // If this event never fires: user speech bubbles will be silent — audio still works.
             onAddUserMessage(msg.item_id as string, msg.transcript as string)
             break
         }
@@ -103,9 +99,8 @@ export function useVoiceSession({
           type: 'session.update',
           session: {
             instructions: getSystemPrompt(),
-            audio: {
-              input: { turn_detection: { type: 'semantic_vad' } },
-            },
+            turn_detection: { type: 'semantic_vad' },
+            input_audio_transcription: { model: 'whisper-1' },
           },
         }))
         setIsConnected(true)
