@@ -50,13 +50,16 @@ ENABLE_OPENAI_VOICE_AGENT=true
 
 # OpenAI API key — server-side only, never exposed to browser
 OPENAI_API_KEY=sk-...
+
+# OpenAI Realtime model — update here to switch model without touching code
+OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview-2024-12-17
 ```
 
 Save to `.env.example`.
 
 - [ ] **Step 3: Create .env.local with your real values**
 
-Copy `.env.example` to `.env.local` and fill in your real `OPENAI_API_KEY`. Set `ENABLE_OPENAI_VOICE_AGENT=true`.
+Copy `.env.example` to `.env.local` and fill in your real `OPENAI_API_KEY`. Set `ENABLE_OPENAI_VOICE_AGENT=true`. Keep `OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview-2024-12-17` unless you want to test a different model.
 
 - [ ] **Step 4: Commit .env.example**
 
@@ -170,9 +173,14 @@ import { POST } from './route'
 const originalFetch = global.fetch
 
 describe('POST /api/openai-ephemeral-token', () => {
+  beforeEach(() => {
+    process.env.OPENAI_REALTIME_MODEL = 'gpt-4o-realtime-preview-2024-12-17'
+  })
+
   afterEach(() => {
     global.fetch = originalFetch
     delete process.env.OPENAI_API_KEY
+    delete process.env.OPENAI_REALTIME_MODEL
   })
 
   it('returns 500 when OPENAI_API_KEY is not set', async () => {
@@ -181,6 +189,30 @@ describe('POST /api/openai-ephemeral-token', () => {
     expect(response.status).toBe(500)
     const body = await response.json()
     expect(body.error).toBe('OPENAI_API_KEY not configured')
+  })
+
+  it('returns 500 when OPENAI_REALTIME_MODEL is not set', async () => {
+    process.env.OPENAI_API_KEY = 'test-key'
+    delete process.env.OPENAI_REALTIME_MODEL
+    const response = await POST()
+    expect(response.status).toBe(500)
+    const body = await response.json()
+    expect(body.error).toBe('OPENAI_REALTIME_MODEL not configured')
+  })
+
+  it('passes the model from env to the OpenAI sessions API', async () => {
+    process.env.OPENAI_API_KEY = 'test-key'
+    process.env.OPENAI_REALTIME_MODEL = 'gpt-4o-realtime-preview-2024-12-17'
+    const mockFetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ client_secret: { value: 'ek_test_123' }, id: 'sess_abc' }),
+    } as unknown as Response)
+    global.fetch = mockFetch
+
+    await POST()
+
+    const body = JSON.parse(mockFetch.mock.calls[0][1].body as string)
+    expect(body.model).toBe('gpt-4o-realtime-preview-2024-12-17')
   })
 
   it('returns session data on success', async () => {
@@ -229,6 +261,11 @@ export async function POST(): Promise<Response> {
     return Response.json({ error: 'OPENAI_API_KEY not configured' }, { status: 500 })
   }
 
+  const model = process.env.OPENAI_REALTIME_MODEL
+  if (!model) {
+    return Response.json({ error: 'OPENAI_REALTIME_MODEL not configured' }, { status: 500 })
+  }
+
   const upstream = await fetch('https://api.openai.com/v1/realtime/sessions', {
     method: 'POST',
     headers: {
@@ -236,7 +273,7 @@ export async function POST(): Promise<Response> {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'gpt-4o-realtime-preview-2024-12-17',
+      model,
       voice: 'marin',
     }),
   })
@@ -481,8 +518,9 @@ export function useVoiceSession({
       // 1. Get ephemeral token from our server-side route
       const tokenRes = await fetch('/api/openai-ephemeral-token', { method: 'POST' })
       if (!tokenRes.ok) throw new Error('Failed to get ephemeral token')
-      const sessionData = await tokenRes.json() as { client_secret: { value: string } }
+      const sessionData = await tokenRes.json() as { client_secret: { value: string }; model: string }
       const ephemeralKey = sessionData.client_secret.value
+      const model = sessionData.model
 
       // 2. Request microphone access
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -524,7 +562,7 @@ export function useVoiceSession({
       await pc.setLocalDescription(offer)
 
       const sdpRes = await fetch(
-        'https://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview-2024-12-17',
+        `https://api.openai.com/v1/realtime?model=${model}`,
         {
           method: 'POST',
           headers: {

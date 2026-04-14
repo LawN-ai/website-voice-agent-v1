@@ -22,6 +22,7 @@ Both voice widgets are controlled by server-side environment variables (no `NEXT
 ENABLE_ELEVENLABS_WIDGET=true
 ENABLE_OPENAI_VOICE_AGENT=true
 OPENAI_API_KEY=sk-...
+OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview-2024-12-17
 ```
 
 When `ENABLE_OPENAI_VOICE_AGENT` is `false`, the component is not mounted — no JavaScript loaded, no API calls made. `OPENAI_API_KEY` is server-side only and never reaches the browser.
