@@ -1,14 +1,22 @@
 // src/components/OpenAIRealTimeVoiceAgent/index.test.tsx
+const mockStartSession = jest.fn()
+const mockEndSession = jest.fn()
+
 jest.mock('./useVoiceSession', () => ({
   useVoiceSession: () => ({
     isConnected: false,
-    status: 'idle',
+    status: 'idle' as const,
     error: null,
-    startSession: jest.fn(),
-    endSession: jest.fn(),
+    startSession: mockStartSession,
+    endSession: mockEndSession,
     sendTextMessage: jest.fn(),
   }),
 }))
+
+beforeEach(() => {
+  mockStartSession.mockClear()
+  mockEndSession.mockClear()
+})
 
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -70,5 +78,13 @@ describe('OpenAIRealTimeVoiceAgent', () => {
     render(<OpenAIRealTimeVoiceAgent />)
     await user.click(screen.getByRole('button', { name: /open ai assistant/i }))
     expect(screen.getByRole('button', { name: /send message/i })).toBeDisabled()
+  })
+
+  it('calls startSession when voice toggle is clicked', async () => {
+    const user = userEvent.setup()
+    render(<OpenAIRealTimeVoiceAgent />)
+    await user.click(screen.getByRole('button', { name: /open ai assistant/i }))
+    await user.click(screen.getByRole('button', { name: /turn on voice/i }))
+    expect(mockStartSession).toHaveBeenCalledTimes(1)
   })
 })

@@ -52,7 +52,6 @@ function StatusIndicator({ status }: StatusIndicatorProps) {
 
 export function OpenAIRealTimeVoiceAgent() {
   const [isPanelOpen, setIsPanelOpen] = useState(false)
-  const [isVoiceOn, setIsVoiceOn] = useState(false)
   const [textInput, setTextInput] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -72,14 +71,12 @@ export function OpenAIRealTimeVoiceAgent() {
   }, [messages])
 
   const handleVoiceToggle = useCallback(async () => {
-    if (isVoiceOn) {
+    if (isConnected) {
       endSession()
-      setIsVoiceOn(false)
     } else {
       await startSession()
-      setIsVoiceOn(true)
     }
-  }, [isVoiceOn, startSession, endSession])
+  }, [isConnected, startSession, endSession])
 
   const handleSendText = useCallback(() => {
     const trimmed = textInput.trim()
@@ -114,8 +111,7 @@ export function OpenAIRealTimeVoiceAgent() {
   return (
     <div
       data-component="OpenAIRealTimeVoiceAgent"
-      className="fixed bottom-6 right-6 z-50 w-[300px] max-sm:w-[calc(100vw-24px)] max-sm:right-3 bg-[#111827] border border-[#374151] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
-      style={{ height: '420px' }}
+      className="fixed bottom-6 right-6 z-50 w-[300px] h-[420px] max-sm:w-[calc(100vw-24px)] max-sm:right-3 bg-[#111827] border border-[#374151] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#374151] flex-shrink-0">
@@ -154,15 +150,15 @@ export function OpenAIRealTimeVoiceAgent() {
       <div className="border-t border-[#374151] p-3 flex flex-col gap-2 flex-shrink-0">
         <button
           onClick={handleVoiceToggle}
-          aria-label={isVoiceOn ? 'Turn off voice' : 'Turn on voice'}
+          aria-label={isConnected ? 'Turn off voice' : 'Turn on voice'}
           className={`flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg transition-colors ${
-            isVoiceOn
+            isConnected
               ? 'bg-[#f59e0b] text-[#111827]'
               : 'bg-[#1f2937] text-[#9ca3af] hover:text-[#f9fafb]'
           }`}
         >
-          {isVoiceOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
-          {isVoiceOn ? 'Voice On' : 'Voice Off'}
+          {isConnected ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+          {isConnected ? 'Voice On' : 'Voice Off'}
         </button>
 
         <div className="flex gap-2">
