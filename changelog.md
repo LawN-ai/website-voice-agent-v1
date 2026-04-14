@@ -1,4 +1,5 @@
 14-APR-2026
+- Task 5 (useTranscript Hook): Implemented TDD hook with 6 unit tests; manages conversation transcript state with addUserMessage, appendAssistantDelta, clear, and finaliseAssistantMessage methods; accumulates assistant deltas into single messages
 - Task 4 (Ephemeral Token API Route): Implemented POST /api/openai-ephemeral-token route using TDD; calls OpenAI realtime/client_secrets endpoint server-side to generate ephemeral session tokens; all 5 tests passing
 
 12-APR-2026
