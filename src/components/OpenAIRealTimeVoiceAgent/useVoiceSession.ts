@@ -99,8 +99,12 @@ export function useVoiceSession({
           type: 'session.update',
           session: {
             instructions: getSystemPrompt(),
-            turn_detection: { type: 'semantic_vad' },
-            input_audio_transcription: { model: 'whisper-1' },
+            audio: {
+              input: {
+                turn_detection: { type: 'semantic_vad' },
+                transcription: { model: 'gpt-4o-transcribe', language: 'en' },
+              },
+            },
           },
         }))
         setIsConnected(true)
