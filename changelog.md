@@ -1,4 +1,7 @@
 15-APR-2026
+- Task 9 (Documentation): Updated changelog and README to document OpenAIRealTimeVoiceAgent component, required environment variables, feature control via env flags, and WebRTC/microphone permission notes
+- Quality fix (OpenAIRealTimeVoiceAgent): Removed duplicate isVoiceOn state; isConnected is now single source of truth for voice toggle; replaced inline style with Tailwind h-[420px]; added startSession call assertion test (9 tests passing)
+- Task 7 (OpenAIRealTimeVoiceAgent UI): Implemented floating voice chat widget component with collapsed icon and expanded panel states; includes voice toggle, transcript display, text input, and status indicator; 8 unit tests passing
 - Task 6 (useVoiceSession Hook): Implemented WebRTC peer connection hook for OpenAI Realtime Voice Agent; manages RTC connection lifecycle, audio stream handling, data channel messaging, and status transitions; includes error handling and cleanup on session end
 
 14-APR-2026

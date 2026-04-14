@@ -211,6 +211,46 @@ Detail pages are now fully navigable via the event system. The LLM can:
 2. Call `navigate_to_page(product.path)` to navigate to detail pages like `/hospital-cover/gold-comprehensive-hospital`
 3. The detail page loads with full product information, including all covered services with their status
 
+### OpenAI Realtime Voice Agent Integration
+
+The website includes a second voice integration: the **OpenAI Realtime Voice Agent**, a floating voice chat widget that uses the OpenAI Realtime API for near-real-time conversation over WebRTC.
+
+#### OpenAIRealTimeVoiceAgent Component
+
+Located at `src/components/layout/OpenAIRealTimeVoiceAgent.tsx`, this component provides:
+
+- **Floating widget** — near-black/amber UI with a floating voice icon
+- **Collapsible chat panel** — expands to show conversation transcript and text input
+- **Real-time voice conversation** — bidirectional audio via WebRTC
+- **Transcript display** — shows user and assistant messages during conversation
+- **Status indicators** — displays connection state and activity status
+- **Environment-gated** — can be independently enabled/disabled via the `ENABLE_OPENAI_VOICE_AGENT` flag
+
+#### Required Environment Variables
+
+To enable the OpenAI Realtime Voice Agent, configure these in `.env.local`:
+
+```env
+OPENAI_API_KEY=sk-...                           # Your OpenAI API key
+OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview   # Model identifier for Realtime API
+ENABLE_OPENAI_VOICE_AGENT=true                  # Feature flag to enable/disable the widget
+```
+
+#### Enabling/Disabling Voice Agents
+
+Both voice integrations can be controlled independently via environment flags:
+
+| Widget | Environment Variable | Status |
+|---|---|---|
+| ElevenLabs Convai | `ENABLE_ELEVENLABS_VOICE_AGENT` | Existing integration |
+| OpenAI Realtime | `ENABLE_OPENAI_VOICE_AGENT` | New integration |
+
+Set either or both flags to `true` to enable the corresponding widget.
+
+#### WebRTC and Microphone Permissions
+
+The OpenAI Realtime Voice Agent uses **WebRTC** for real-time audio streaming. Users will be prompted to grant **microphone permission** when the widget is first accessed. The browser handles permission management; permissions can be modified in browser settings.
+
 ## Tech Stack
 
 | Layer | Choice |
