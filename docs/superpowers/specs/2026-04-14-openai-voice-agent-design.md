@@ -185,3 +185,58 @@ Tools defined as part of `session.update` sent at connection time.
 - Unit tests for `getSystemPrompt.ts`
 - Integration/manual testing for WebRTC flow (WebRTC cannot be meaningfully unit-tested in JSDOM)
 - Visual QA: mobile screen widths, collapse/expand, voice toggle states
+
+---
+
+## Reference: OpenAI Realtime Conversations Guide
+
+Source: https://developers.openai.com/api/docs/guides/realtime-conversations
+
+Key concepts and known issues to consult when debugging voice, transcript, or quality problems:
+
+### Session Architecture
+A Realtime session consists of three components:
+- **Session object** — controls model, voice, and configuration (updated via `session.update`)
+- **Conversation** — the ordered list of user and model items
+- **Responses** — model-generated content added to the conversation
+
+Maximum session duration is **60 minutes**. Most session properties can be updated mid-session except the output voice — once the model generates its first audio response, the voice cannot be changed.
+
+### Recommended Voices
+For optimal audio quality use **`marin`** or **`cedar`**. Other options: alloy, ash, ballad, coral, echo, sage, shimmer, verse.
+
+### Text Interaction Pattern
+1. Send `conversation.item.create` to add a user message
+2. Send `response.create` to trigger the model
+3. Server emits `response.output_text.delta` during generation
+4. Server emits `response.done` when complete
+
+### Voice Activity Detection (VAD)
+VAD is enabled by default — the model auto-detects when the user stops speaking and generates a response. To implement push-to-talk (disable VAD):
+- Set VAD mode off in `session.update`
+- Manually send `input_audio_buffer.commit` when the user finishes speaking
+- Then send `response.create` to trigger the model
+
+**Ghost transcript fix:** Ghost transcripts (transcript appearing without real speech) are often caused by VAD being too sensitive. Tuning VAD threshold in `session.update` or switching to push-to-talk can resolve this.
+
+### Transcript Events (for `useTranscript.ts`)
+
+| Event | Use |
+|---|---|
+| `response.audio_transcript.delta` | Stream agent words in real-time |
+| `response.audio_transcript.done` | Finalise the agent's completed turn |
+| `conversation.item.input_audio_transcription.completed` | Finalised user speech turn |
+| `response.output_text.delta` | Text-mode response streaming |
+| `response.done` | Full response complete, contains final output |
+
+### Out-of-Band Responses
+Setting `conversation: "none"` in `response.create` generates a response outside the main conversation state. Useful for internal reasoning or metadata — the response won't appear in the transcript.
+
+### Audio Buffer (WebSocket only)
+WebSocket implementations require manual audio chunk management via `input_audio_buffer.append` (base64-encoded PCM, max 15 MB per chunk). WebRTC handles this automatically via the browser's media pipeline — no manual buffering needed.
+
+### Known Quality Issues & Mitigations
+- **Ghost transcripts** — VAD triggering on background noise; tune VAD sensitivity or use push-to-talk
+- **Echo / feedback** — ensure `<audio>` playback element is not feeding back into the microphone input; use headphones or system echo cancellation
+- **Choppy audio** — ICE candidate negotiation delay; ensure STUN servers are reachable and connection state is `connected` before sending audio
+- **Transcript lag** — `response.audio_transcript.delta` events stream incrementally; accumulate deltas client-side rather than waiting for `done`
