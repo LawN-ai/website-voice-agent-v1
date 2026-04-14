@@ -1096,7 +1096,10 @@ Start the dev server (`npm run dev`) and verify the following:
 - [ ] If it does NOT appear: check console for any related event (e.g. `conversation.item.created`, `conversation.item.done`) that carries transcript text — update the `case` in `useVoiceSession.ts` to match
 
 **If no event carries user transcript text at all — fallback plan:**
-1. Add a new API route `src/app/api/openai-transcribe/route.ts` that accepts a WAV/PCM audio blob and calls OpenAI's transcription API (`gpt-4o-mini-transcribe` or `whisper-1`)
-2. In `useVoiceSession.ts`, after VAD fires `input_audio_buffer.speech_stopped`, collect the recorded audio chunks from the mic stream and POST them to `/api/openai-transcribe`
-3. On response, call `onAddUserMessage` with the returned transcript text
-4. This is a separate task — only implement if Step 3 above confirms the event never fires
+
+⚠️ Do NOT guess the implementation. Before writing any code:
+1. Read the latest OpenAI audio transcription documentation to find the correct API method, endpoint, request format, and supported models (e.g. search "OpenAI audio transcription API" on https://developers.openai.com or use WebSearch)
+2. Once the correct approach is confirmed from the docs, create a new Next.js API route (e.g. `src/app/api/openai-user-transcribe/route.ts`) that accepts the mic audio and calls the OpenAI transcription API server-side
+3. In `useVoiceSession.ts`, after VAD fires `input_audio_buffer.speech_stopped`, collect recorded audio chunks from the mic stream and POST them to that route
+4. On response, call `onAddUserMessage` with the returned transcript text
+5. This is a separate task — only implement after runtime QA confirms the event never fires
