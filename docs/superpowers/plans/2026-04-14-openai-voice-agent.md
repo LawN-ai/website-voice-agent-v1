@@ -518,9 +518,8 @@ export function useVoiceSession({
       // 1. Get ephemeral token from our server-side route
       const tokenRes = await fetch('/api/openai-ephemeral-token', { method: 'POST' })
       if (!tokenRes.ok) throw new Error('Failed to get ephemeral token')
-      const sessionData = await tokenRes.json() as { client_secret: { value: string }; model: string }
+      const sessionData = await tokenRes.json() as { client_secret: { value: string } }
       const ephemeralKey = sessionData.client_secret.value
-      const model = sessionData.model
 
       // 2. Request microphone access
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -562,7 +561,7 @@ export function useVoiceSession({
       await pc.setLocalDescription(offer)
 
       const sdpRes = await fetch(
-        `https://api.openai.com/v1/realtime?model=${model}`,
+        'https://api.openai.com/v1/realtime/calls',
         {
           method: 'POST',
           headers: {
