@@ -10,6 +10,20 @@
 
 ---
 
+## Troubleshooting Strategy
+
+If implementation hits an unexpected API error, wrong event name, or changed endpoint during coding:
+
+1. **WebSearch** — search `"OpenAI Realtime API WebRTC [specific topic] site:platform.openai.com OR site:developers.openai.com"` for the latest docs
+2. **Re-fetch the guides** — the guides provided by the user are the authoritative source:
+   - `https://developers.openai.com/api/docs/guides/realtime-webrtc`
+   - `https://developers.openai.com/api/docs/guides/realtime-conversations`
+   - `https://developers.openai.com/api/docs/guides/realtime`
+3. **context7 MCP** — if available, use it to pull the latest OpenAI SDK/API reference
+4. **Never assume** — do not use training data for API endpoint URLs, event names, or request body shapes. Always verify against the guides above first.
+
+---
+
 ## File Map
 
 | File | Action | Purpose |
@@ -52,14 +66,14 @@ ENABLE_OPENAI_VOICE_AGENT=true
 OPENAI_API_KEY=sk-...
 
 # OpenAI Realtime model — update here to switch model without touching code
-OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview-2024-12-17
+OPENAI_REALTIME_MODEL=gpt-realtime-1.5
 ```
 
 Save to `.env.example`.
 
 - [ ] **Step 3: Create .env.local with your real values**
 
-Copy `.env.example` to `.env.local` and fill in your real `OPENAI_API_KEY`. Set `ENABLE_OPENAI_VOICE_AGENT=true`. Keep `OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview-2024-12-17` unless you want to test a different model.
+Copy `.env.example` to `.env.local` and fill in your real `OPENAI_API_KEY`. Set `ENABLE_OPENAI_VOICE_AGENT=true`. Keep `OPENAI_REALTIME_MODEL=gpt-realtime-1.5` unless you want to test a different model.
 
 - [ ] **Step 4: Commit .env.example**
 
@@ -162,7 +176,7 @@ git commit -m "feat: add getSystemPrompt for OpenAI voice agent"
 - Create: `src/app/api/openai-ephemeral-token/route.ts`
 - Create: `src/app/api/openai-ephemeral-token/route.test.ts`
 
-The route calls `POST https://api.openai.com/v1/realtime/sessions` with the server-side `OPENAI_API_KEY`. It returns the full session object (including `client_secret.value` — the ephemeral key the browser uses for WebRTC authentication).
+The route calls `POST https://api.openai.com/v1/realtime/client_secrets` with the server-side `OPENAI_API_KEY`. The response contains `value` — the ephemeral key the browser uses for WebRTC authentication. Source: https://developers.openai.com/api/docs/guides/realtime-webrtc
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -174,7 +188,7 @@ const originalFetch = global.fetch
 
 describe('POST /api/openai-ephemeral-token', () => {
   beforeEach(() => {
-    process.env.OPENAI_REALTIME_MODEL = 'gpt-4o-realtime-preview-2024-12-17'
+    process.env.OPENAI_REALTIME_MODEL = 'gpt-realtime-1.5'
   })
 
   afterEach(() => {
@@ -200,32 +214,33 @@ describe('POST /api/openai-ephemeral-token', () => {
     expect(body.error).toBe('OPENAI_REALTIME_MODEL not configured')
   })
 
-  it('passes the model from env to the OpenAI sessions API', async () => {
+  it('passes the model from env nested inside session body', async () => {
     process.env.OPENAI_API_KEY = 'test-key'
-    process.env.OPENAI_REALTIME_MODEL = 'gpt-4o-realtime-preview-2024-12-17'
+    process.env.OPENAI_REALTIME_MODEL = 'gpt-realtime-1.5'
     const mockFetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ client_secret: { value: 'ek_test_123' }, id: 'sess_abc' }),
+      json: async () => ({ value: 'ek_test_123' }),
     } as unknown as Response)
     global.fetch = mockFetch
 
     await POST()
 
     const body = JSON.parse(mockFetch.mock.calls[0][1].body as string)
-    expect(body.model).toBe('gpt-4o-realtime-preview-2024-12-17')
+    expect(body.session.model).toBe('gpt-realtime-1.5')
+    expect(body.session.type).toBe('realtime')
   })
 
-  it('returns session data on success', async () => {
+  it('returns the ephemeral token value on success', async () => {
     process.env.OPENAI_API_KEY = 'test-key'
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ client_secret: { value: 'ek_test_123' }, id: 'sess_abc' }),
+      json: async () => ({ value: 'ek_test_123' }),
     } as unknown as Response)
 
     const response = await POST()
     expect(response.status).toBe(200)
     const body = await response.json()
-    expect(body.client_secret.value).toBe('ek_test_123')
+    expect(body.value).toBe('ek_test_123')
   })
 
   it('returns the upstream error status when OpenAI call fails', async () => {
@@ -266,15 +281,20 @@ export async function POST(): Promise<Response> {
     return Response.json({ error: 'OPENAI_REALTIME_MODEL not configured' }, { status: 500 })
   }
 
-  const upstream = await fetch('https://api.openai.com/v1/realtime/sessions', {
+  // Endpoint and request body verified against:
+  // https://developers.openai.com/api/docs/guides/realtime-webrtc
+  const upstream = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model,
-      voice: 'marin',
+      session: {
+        type: 'realtime',
+        model,
+        audio: { output: { voice: 'marin' } },
+      },
     }),
   })
 
@@ -482,26 +502,35 @@ export function useVoiceSession({
     (event: MessageEvent) => {
       try {
         const msg = JSON.parse(event.data as string)
+        // Event names verified against:
+        // https://developers.openai.com/api/docs/guides/realtime-conversations
         switch (msg.type) {
           case 'input_audio_buffer.speech_started':
+            // VAD detected user started speaking
             setStatus('listening')
             break
           case 'response.created':
             setStatus('thinking')
             break
-          case 'response.audio.delta':
+          case 'response.output_audio.delta':
+            // Agent is streaming audio — confirmed event name
             setStatus('speaking')
             break
           case 'response.done':
             setStatus('idle')
             break
-          case 'response.audio_transcript.delta':
+          case 'response.output_audio_transcript.delta':
+            // Assistant speech transcript streaming — confirmed event name
             onAppendAssistantDelta(msg.response_id as string, msg.delta as string)
             break
-          case 'response.audio_transcript.done':
+          case 'response.output_audio_transcript.done':
+            // Assistant speech transcript complete — confirmed event name
             onFinaliseAssistantMessage(msg.response_id as string)
             break
           case 'conversation.item.input_audio_transcription.completed':
+            // User speech transcript — event name not explicitly listed in docs;
+            // verify at runtime. If missing, user bubbles won't appear but audio still works.
+            // If this fires, payload fields may differ — check msg keys in console.
             onAddUserMessage(msg.item_id as string, msg.transcript as string)
             break
         }
@@ -518,8 +547,9 @@ export function useVoiceSession({
       // 1. Get ephemeral token from our server-side route
       const tokenRes = await fetch('/api/openai-ephemeral-token', { method: 'POST' })
       if (!tokenRes.ok) throw new Error('Failed to get ephemeral token')
-      const sessionData = await tokenRes.json() as { client_secret: { value: string } }
-      const ephemeralKey = sessionData.client_secret.value
+      // Response shape: { value: "ek_..." } — verified against realtime-webrtc guide
+      const sessionData = await tokenRes.json() as { value: string }
+      const ephemeralKey = sessionData.value
 
       // 2. Request microphone access
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -544,12 +574,18 @@ export function useVoiceSession({
       dataChannelRef.current = dc
       dc.onmessage = handleDataChannelMessage
       dc.onopen = () => {
-        // Send system prompt + enable input transcription as soon as the channel opens
+        // session.update structure verified against:
+        // https://developers.openai.com/api/docs/guides/realtime-conversations
+        // Note: in WebRTC mode the audio format is handled by the browser — no need to set audio.input.format
+        // Note: user speech transcription config is unconfirmed — log all dc messages at runtime
+        // to discover the correct config if user bubbles are missing.
         dc.send(JSON.stringify({
           type: 'session.update',
           session: {
             instructions: getSystemPrompt(),
-            input_audio_transcription: { model: 'whisper-1' },
+            audio: {
+              input: { turn_detection: { type: 'semantic_vad' } },
+            },
           },
         }))
         setIsConnected(true)
