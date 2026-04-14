@@ -528,9 +528,17 @@ export function useVoiceSession({
             onFinaliseAssistantMessage(msg.response_id as string)
             break
           case 'conversation.item.input_audio_transcription.completed':
-            // User speech transcript — event name not explicitly listed in docs;
-            // verify at runtime. If missing, user bubbles won't appear but audio still works.
-            // If this fires, payload fields may differ — check msg keys in console.
+            // ⚠️ UNCONFIRMED EVENT — verify at runtime.
+            // Step 1: Add a catch-all logger ABOVE this switch to print every event type:
+            //   console.log('[oai-event]', msg.type, msg)
+            // If this event fires: user speech bubbles will appear. Check msg keys match item_id/transcript.
+            // If this event never fires: user speech bubbles will be silent — audio still works.
+            //
+            // FALLBACK (if event never fires):
+            // Capture the raw audio from the microphone stream and send it to a separate
+            // transcription API call (e.g. POST /api/openai-transcribe using gpt-4o-mini-transcribe
+            // or whisper-1). This would be a separate Task added after Phase 1 QA confirms the issue.
+            // Do NOT implement the fallback upfront — verify the event first.
             onAddUserMessage(msg.item_id as string, msg.transcript as string)
             break
         }
@@ -1079,3 +1087,16 @@ Start the dev server (`npm run dev`) and verify the following:
 - [ ] Typing and pressing Enter sends a message and clears the input
 - [ ] On a small screen (< 640px), the panel expands to near-full width
 - [ ] Both `ENABLE_ELEVENLABS_WIDGET=true` and `ENABLE_OPENAI_VOICE_AGENT=true` can be active simultaneously without conflict
+
+### User Speech Transcript Verification
+
+- [ ] After voice is toggled ON, open browser DevTools console
+- [ ] Speak a sentence — confirm `[oai-event] conversation.item.input_audio_transcription.completed` appears in console
+- [ ] If it appears: user speech bubbles should render. Done.
+- [ ] If it does NOT appear: check console for any related event (e.g. `conversation.item.created`, `conversation.item.done`) that carries transcript text — update the `case` in `useVoiceSession.ts` to match
+
+**If no event carries user transcript text at all — fallback plan:**
+1. Add a new API route `src/app/api/openai-transcribe/route.ts` that accepts a WAV/PCM audio blob and calls OpenAI's transcription API (`gpt-4o-mini-transcribe` or `whisper-1`)
+2. In `useVoiceSession.ts`, after VAD fires `input_audio_buffer.speech_stopped`, collect the recorded audio chunks from the mic stream and POST them to `/api/openai-transcribe`
+3. On response, call `onAddUserMessage` with the returned transcript text
+4. This is a separate task — only implement if Step 3 above confirms the event never fires
