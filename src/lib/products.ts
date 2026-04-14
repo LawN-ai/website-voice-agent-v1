@@ -83,3 +83,45 @@ export function toExtrasCoverProduct(p: ExtrasProduct): CoverProduct {
     cover_type: 'extras',
   }
 }
+
+export interface ProductForAgent {
+  product_name: string
+  cover_type: 'hospital' | 'extras'
+  cover_level: string
+  price_per_week: string
+  excess?: string
+  path: string
+  services: Array<{
+    service: string
+    cover_level: 'included' | 'restricted' | 'excluded'
+  }>
+}
+
+export function getProductsForAgent(): ProductForAgent[] {
+  const hospitalProducts = getProducts().map(p => {
+    const slug = slugify(p.product_name)
+    return {
+      product_name: p.product_name,
+      cover_type: 'hospital' as const,
+      cover_level: p.hospital_cover_level,
+      price_per_week: p.price_per_week,
+      excess: p.excess,
+      path: `/hospital-cover/${slug}`,
+      services: p.hospital_services,
+    }
+  })
+
+  const extrasProducts = getExtrasProducts().map(p => {
+    const slug = slugify(p.product_name)
+    return {
+      product_name: p.product_name,
+      cover_type: 'extras' as const,
+      cover_level: p.extras_cover_level,
+      price_per_week: p.price_per_week,
+      path: `/extras-cover/${slug}`,
+      services: p.extras_services,
+    }
+  })
+
+  return [...hospitalProducts, ...extrasProducts]
+}

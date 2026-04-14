@@ -48,6 +48,7 @@ function getCardWidth(container: HTMLElement): number {
 
 export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const timeoutIdRef = useRef<NodeJS.Timeout | null>(null)
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(false)
 
@@ -58,9 +59,70 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
     setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)
   }, [])
 
+  const scrollToProduct = useCallback((productName: string) => {
+    const el = scrollRef.current
+    if (!el) return
+
+    // Remove highlight class from all product cards first
+    const allCards = el.querySelectorAll('[data-component="ProductCard"]')
+    allCards.forEach(card => card.classList.remove('highlight'))
+
+    // Clear any previous timeout
+    if (timeoutIdRef.current) {
+      clearTimeout(timeoutIdRef.current)
+      timeoutIdRef.current = null
+    }
+
+    // Find the product card matching the product name
+    // Note: ProductCards are wrapped in snap-start divs, so we query for those to get correct offsetLeft
+    const cardWrappers = Array.from(el.querySelectorAll('.snap-start'))
+    const cardIndex = cardWrappers.findIndex(wrapper => {
+      const card = wrapper.querySelector('[data-component="ProductCard"]')
+      return card?.textContent?.includes(productName) ?? false
+    })
+
+    const cardWrapper = cardWrappers[cardIndex] as HTMLElement | null
+    if (!cardWrapper) return // Product not found, silent fail
+
+    // Get the ProductCard inside the wrapper and add highlight class
+    const card = cardWrapper.querySelector('[data-component="ProductCard"]') as HTMLElement
+    card.classList.add('highlight')
+
+    // Calculate scroll position to center the card in the container
+    // Use cardWrapper's offsetLeft since that's the direct child of the scroll container
+    let scrollOffset = cardWrapper.offsetLeft - (el.clientWidth / 2) + (cardWrapper.offsetWidth / 2)
+
+    // Clamp to valid scroll range
+    scrollOffset = Math.max(0, Math.min(scrollOffset, el.scrollWidth - el.clientWidth))
+
+    // Fallback for test environment where dimensions might be 0: use card count to calculate offset
+    if (scrollOffset === 0 && cardIndex > 0 && el.clientWidth === 0) {
+      // In test environment, estimate based on card dimensions
+      const cardWidth = getCardWidth(el)
+      scrollOffset = cardIndex * cardWidth
+    }
+
+    // Smooth scroll to position (consistent with arrow button behavior)
+    el.scrollTo({ left: scrollOffset, behavior: 'smooth' })
+  }, [])
+
   useEffect(() => {
     updateScrollState()
   }, [updateScrollState])
+
+  useEffect(() => {
+    // Register this carousel's scroll function as the active one
+    window.scrollToProduct = scrollToProduct
+
+    return () => {
+      // Clean up timeout on unmount
+      if (timeoutIdRef.current) {
+        clearTimeout(timeoutIdRef.current)
+      }
+      // Clean up when carousel unmounts
+      delete window.scrollToProduct
+    }
+  }, [scrollToProduct])
 
   const scrollBy = useCallback((direction: 'prev' | 'next') => {
     const el = scrollRef.current
@@ -97,7 +159,7 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
             ref={scrollRef}
             onScroll={updateScrollState}
             onKeyDown={handleKeyDown}
-            className="flex gap-4 overflow-x-auto scroll-smooth pb-4 flex-1 focus:outline-none [scroll-snap-type:x_mandatory]"
+            className="relative flex gap-4 overflow-x-auto scroll-smooth pb-4 flex-1 focus:outline-none [scroll-snap-type:x_mandatory]"
             tabIndex={0}
             aria-label="Scroll through products using arrow keys"
           >

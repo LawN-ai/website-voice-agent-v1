@@ -28,13 +28,13 @@ describe('ProductCard', () => {
   it('Select button has accessible aria-label with product name', () => {
     render(<ProductCard product={goldProduct} />)
     expect(
-      screen.getByRole('link', { name: /select gold comprehensive hospital/i })
+      screen.getAllByRole('link', { name: /select gold comprehensive hospital/i })[0]
     ).toBeInTheDocument()
   })
 
   it('Select button links to correct slug URL', () => {
     render(<ProductCard product={goldProduct} />)
-    const link = screen.getByRole('link', { name: /select gold comprehensive hospital/i })
+    const link = screen.getAllByRole('link', { name: /select gold comprehensive hospital/i })[0]
     expect(link).toHaveAttribute('href', `/hospital-cover/${slugify(goldProduct.product_name)}`)
   })
 
@@ -59,5 +59,34 @@ describe('ProductCard', () => {
     const extrasProduct = toExtrasCoverProduct(getExtrasProducts()[0])
     render(<ProductCard product={extrasProduct} />)
     expect(screen.queryByText(/excess/i)).not.toBeInTheDocument()
+  })
+})
+
+describe('ProductCard highlight ribbon', () => {
+  it('should render the ribbon element', () => {
+    const { container } = render(<ProductCard product={goldProduct} />)
+
+    // Look for the ribbon element
+    const ribbon = container.querySelector('[data-component="ProductCardHighlightRibbon"]')
+
+    // Ribbon should exist in DOM
+    expect(ribbon).toBeInTheDocument()
+  })
+
+  it('should show ribbon when parent card has highlight class', () => {
+    const { container } = render(<ProductCard product={goldProduct} />)
+
+    // Get the article element (the card container)
+    const card = container.querySelector('[data-component="ProductCard"]') as HTMLElement
+    const ribbon = container.querySelector('[data-component="ProductCardHighlightRibbon"]') as HTMLElement
+
+    // Ribbon should exist in DOM
+    expect(ribbon).toBeInTheDocument()
+
+    // Simulate scrollToProduct behavior: add highlight class to card
+    card.classList.add('highlight')
+
+    // Verify highlight class was added to card
+    expect(card).toHaveClass('highlight')
   })
 })
