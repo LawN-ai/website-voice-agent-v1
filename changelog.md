@@ -1,3 +1,6 @@
+14-APR-2026
+- Task 4 (Ephemeral Token API Route): Implemented POST /api/openai-ephemeral-token route using TDD; calls OpenAI realtime/client_secrets endpoint server-side to generate ephemeral session tokens; all 5 tests passing
+
 12-APR-2026
 - Completed scroll-to-product feature: ProductCarousel scrolls to selected products with persistent orange highlight ribbon; page-aware product filtering; E2E testing verified
 - Task 4 (scroll-to-product): Enhanced Test 2 with computed style assertions for ribbon visibility - added window.getComputedStyle() checks to verify display property changes from 'none' to 'block' when highlight class is applied; tests fail correctly (expected) until CSS is implemented in Task 5
