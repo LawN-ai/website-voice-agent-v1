@@ -113,7 +113,7 @@ describe('executeToolCall - get_available_products', () => {
 
 describe('executeToolCall - scroll_to_product', () => {
   afterEach(() => {
-    delete window.scrollToProduct
+    window.scrollToProduct = undefined
   })
 
   it('calls window.scrollToProduct with the product name and returns success', async () => {
@@ -131,5 +131,21 @@ describe('executeToolCall - scroll_to_product', () => {
     )
     expect(result.status).toBe('error')
     expect(result.message).toContain('Navigate to a product page first')
+  })
+
+  it('returns error when product_name is whitespace only', async () => {
+    const result = JSON.parse(
+      await executeToolCall('scroll_to_product', { product_name: '   ' })
+    )
+    expect(result.status).toBe('error')
+    expect(result.message).toContain('Invalid or missing product_name')
+  })
+
+  it('returns error when product_name is not a string', async () => {
+    const result = JSON.parse(
+      await executeToolCall('scroll_to_product', { product_name: 42 })
+    )
+    expect(result.status).toBe('error')
+    expect(result.message).toContain('Invalid or missing product_name')
   })
 })
