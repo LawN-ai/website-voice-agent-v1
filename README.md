@@ -13,7 +13,7 @@ A server-rendered health insurance marketing website built with Next.js 16, Reac
 - **Extras cover listing** — keyboard-navigable, scroll-snapping product carousel with per-product detail pages
 - **Product detail pages** — dynamic `[slug]` routing with per-service coverage badges (Included / Restricted / Excluded)
 - **Shared component interface** — ProductCard, ProductCarousel, ProductHeader, and ServicesList refactored to use unified CoverProduct interface for both hospital and extras products
-- **Responsive layout** — mobile hamburger menu with Escape-key dismissal and focus return
+- **Responsive layout** — mobile hamburger menu with slide-out panel, X close button, Escape-key dismissal, and focus management
 - **Accessible by default** — skip link, ARIA labels, focus-visible rings, 44 px touch targets
 - **JSON-driven catalogue** — products loaded from `src/data/` with zero external dependencies at runtime
 - **AI Agent Integration** — vendor-agnostic event-based system for external LLM/AI agents to trigger in-app navigation and product discovery via tool calling
@@ -213,43 +213,133 @@ Detail pages are now fully navigable via the event system. The LLM can:
 
 ### OpenAI Realtime Voice Agent Integration
 
-The website includes a second voice integration: the **OpenAI Realtime Voice Agent**, a floating voice chat widget that uses the OpenAI Realtime API for near-real-time conversation over WebRTC.
+The website includes a second voice integration: the **OpenAI Realtime Voice Agent**, a floating voice chat widget that uses the OpenAI Realtime API for near-real-time speech-to-speech conversation over WebRTC.
 
-#### OpenAIRealTimeVoiceAgent Component
+#### Component Overview
 
-Located at `src/components/layout/OpenAIRealTimeVoiceAgent.tsx`, this component provides:
+Located at `src/components/OpenAIRealTimeVoiceAgent/`, the integration is split across four files:
 
-- **Floating widget** — near-black/amber UI with a floating voice icon
-- **Collapsible chat panel** — expands to show conversation transcript and text input
-- **Real-time voice conversation** — bidirectional audio via WebRTC
-- **Transcript display** — shows user and assistant messages during conversation
-- **Status indicators** — displays connection state and activity status
-- **Environment-gated** — can be independently enabled/disabled via the `ENABLE_OPENAI_VOICE_AGENT` flag
+| File | Purpose |
+|---|---|
+| `index.tsx` | Floating UI widget — collapsed icon and expanded chat panel |
+| `useVoiceSession.ts` | WebRTC session lifecycle, data channel event handling |
+| `useTranscript.ts` | Conversation transcript state management |
+| `types.ts` | Shared types (`AgentStatus`, `TranscriptMessage`) |
+
+**UI features:**
+- Floating amber/dark icon fixed above the footer — expands into a chat panel
+- Real-time voice conversation with bidirectional audio via WebRTC
+- Conversation transcript showing both user and assistant messages
+- Status indicator: Listening / Thinking / Speaking
+- Text input fallback for typed messages
+- User message placeholder bubble appears immediately on speech commit, fills in when transcription completes
+
+#### How It Works
+
+**Connection flow:**
+
+```
+1. POST /api/openai-ephemeral-token
+       ↓ calls OpenAI /v1/realtime/client_secrets
+       ↓ returns short-lived ephemeral key
+
+2. Browser creates RTCPeerConnection
+       ↓ getUserMedia() — captures mic audio
+       ↓ createDataChannel('oai-events') — for sending/receiving JSON events
+
+3. SDP offer → POST https://api.openai.com/v1/realtime/calls
+       ↓ returns SDP answer
+       ↓ WebRTC connection established
+
+4. dc.onopen → send session.update to configure the session
+
+5. Audio flows bidirectionally over the RTC connection
+   Events flow over the data channel (JSON messages)
+```
+
+**Data channel events handled:**
+
+| Event | Action |
+|---|---|
+| `input_audio_buffer.committed` | Show placeholder user bubble immediately |
+| `input_audio_buffer.speech_started` | Set status → Listening |
+| `response.created` | Set status → Thinking |
+| `output_audio_buffer.started` | Set status → Speaking |
+| `output_audio_buffer.stopped` / `response.done` | Set status → Idle |
+| `response.output_audio_transcript.delta` | Append to assistant bubble |
+| `response.output_audio_transcript.done` | Finalise assistant bubble |
+| `conversation.item.input_audio_transcription.completed` | Fill in user placeholder bubble |
+
+#### Critical: session.update Schema for WebRTC Calls API
+
+The `/v1/realtime/calls` (WebRTC) endpoint has a **different session schema** from the standard WebSocket realtime API. Getting this wrong causes a silent `invalid_request_error` that prevents transcription from ever being configured.
+
+The correct `session.update` payload:
+
+```json
+{
+  "type": "session.update",
+  "session": {
+    "type": "realtime",
+    "instructions": "...",
+    "audio": {
+      "input": {
+        "turn_detection": { "type": "semantic_vad" },
+        "transcription": { "model": "whisper-1" }
+      }
+    }
+  }
+}
+```
+
+**Key requirements:**
+- `session.type: "realtime"` is **required** in every `session.update` — omitting it returns `missing_required_parameter`
+- `turn_detection` and `transcription` are nested under `session.audio.input`, **not** top-level session fields
+- `transcription.model` must be `"whisper-1"` (or another supported model — see guide)
+
+**What does NOT work (common mistakes):**
+```json
+// ❌ Missing session.type
+{ "session": { "instructions": "...", "turn_detection": {...} } }
+
+// ❌ Wrong field nesting (standard WebSocket API shape, not WebRTC)
+{ "session": { "type": "realtime", "input_audio_transcription": { "model": "whisper-1" } } }
+
+// ❌ Wrong transcription nesting
+{ "session": { "type": "realtime", "audio": { "input": { "input_audio_transcription": {...} } } } }
+```
+
+#### Transcript Timing
+
+OpenAI sends `conversation.item.input_audio_transcription.completed` **asynchronously** — it typically arrives after the assistant has already started or finished responding. Without handling this, the user's message bubble appears below the assistant's reply, which looks wrong.
+
+**Fix:** On `input_audio_buffer.committed`, immediately insert a pending user bubble (animated dots) with the `item_id`. When `.completed` arrives, find that bubble by `item_id` and replace the dots with the actual transcript text.
 
 #### Required Environment Variables
 
-To enable the OpenAI Realtime Voice Agent, configure these in `.env.local`:
-
 ```env
 OPENAI_API_KEY=sk-...                           # Your OpenAI API key
-OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview   # Model identifier for Realtime API
-ENABLE_OPENAI_VOICE_AGENT=true                  # Feature flag to enable/disable the widget
+OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview   # Model for the Realtime API session
+ENABLE_OPENAI_VOICE_AGENT=true                  # Feature flag to enable the widget
 ```
 
 #### Enabling/Disabling Voice Agents
 
-Both voice integrations can be controlled independently via environment flags:
+Both voice integrations can be controlled independently:
 
-| Widget | Environment Variable | Status |
-|---|---|---|
-| ElevenLabs Convai | `ENABLE_ELEVENLABS_VOICE_AGENT` | Existing integration |
-| OpenAI Realtime | `ENABLE_OPENAI_VOICE_AGENT` | New integration |
-
-Set either or both flags to `true` to enable the corresponding widget.
+| Widget | Environment Variable |
+|---|---|
+| ElevenLabs Convai | `ENABLE_ELEVENLABS_VOICE_AGENT` |
+| OpenAI Realtime | `ENABLE_OPENAI_VOICE_AGENT` |
 
 #### WebRTC and Microphone Permissions
 
-The OpenAI Realtime Voice Agent uses **WebRTC** for real-time audio streaming. Users will be prompted to grant **microphone permission** when the widget is first accessed. The browser handles permission management; permissions can be modified in browser settings.
+The agent uses WebRTC for audio streaming. Users are prompted for microphone permission when starting a session. Permissions can be managed in browser settings.
+
+#### Reference Guides
+
+- [OpenAI Realtime Conversations Guide](https://developers.openai.com/api/docs/guides/realtime-conversations) — session setup, event schema, turn detection
+- [OpenAI Realtime Transcription Guide](https://developers.openai.com/api/docs/guides/realtime-transcription) — configuring input audio transcription, supported models, delta vs completed events
 
 ## Tech Stack
 
