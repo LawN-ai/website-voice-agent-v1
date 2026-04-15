@@ -71,7 +71,28 @@ function handleNavigatePage(args: Record<string, unknown>): string {
 }
 
 function handleGetAvailableProducts(): Promise<string> {
-  return Promise.resolve(JSON.stringify({ status: 'error', message: 'Not implemented' }))
+  return new Promise<string>((resolve) => {
+    let timeoutId: ReturnType<typeof setTimeout> | null = null
+
+    const onProductsReady = (event: Event) => {
+      if (timeoutId !== null) clearTimeout(timeoutId)
+      window.removeEventListener('app:products-ready', onProductsReady)
+      const { products } = (event as CustomEvent).detail
+      resolve(JSON.stringify({
+        status: 'success',
+        message: "Here are all available insurance plans. You can present these options to the user and help them choose. Call navigate_to_page(path) with any product's path to show full details.",
+        products,
+      }))
+    }
+
+    window.addEventListener('app:products-ready', onProductsReady)
+    window.dispatchEvent(new CustomEvent('app:get-products'))
+
+    timeoutId = setTimeout(() => {
+      window.removeEventListener('app:products-ready', onProductsReady)
+      resolve(JSON.stringify({ status: 'error', message: 'Failed to fetch products (timeout)' }))
+    }, 5000)
+  })
 }
 
 function handleScrollToProduct(_args: Record<string, unknown>): string {

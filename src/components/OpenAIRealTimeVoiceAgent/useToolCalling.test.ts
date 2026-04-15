@@ -61,3 +61,36 @@ describe('executeToolCall - navigate_to_page', () => {
     expect(result.suggested_next_action).toBeUndefined()
   })
 })
+
+describe('executeToolCall - get_available_products', () => {
+  it('dispatches app:get-products and resolves with products on app:products-ready', async () => {
+    const products = [{ product_name: 'Bronze Hospital', cover_type: 'hospital' }]
+
+    // Simulate AppEventListener: respond to app:get-products with app:products-ready
+    const handleGetProducts = () => {
+      window.dispatchEvent(new CustomEvent('app:products-ready', { detail: { products } }))
+    }
+    window.addEventListener('app:get-products', handleGetProducts)
+
+    const result = JSON.parse(await executeToolCall('get_available_products', {}))
+
+    window.removeEventListener('app:get-products', handleGetProducts)
+
+    expect(result.status).toBe('success')
+    expect(result.products).toEqual(products)
+  })
+
+  it('returns error status on timeout when app:products-ready never fires', async () => {
+    jest.useFakeTimers()
+    // No handler registered — app:products-ready never fires
+
+    const promise = executeToolCall('get_available_products', {})
+    jest.advanceTimersByTime(6000)
+    const result = JSON.parse(await promise)
+
+    expect(result.status).toBe('error')
+    expect(result.message).toContain('timeout')
+
+    jest.useRealTimers()
+  })
+})
