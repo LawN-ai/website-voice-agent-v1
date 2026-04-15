@@ -1,4 +1,9 @@
 15-APR-2026
+- Phase 2 complete: Added tool calling to OpenAI Realtime Voice Agent — navigate_to_page, get_available_products, scroll_to_product — with full XML system prompt, 16 unit tests, and graceful error recovery on malformed tool arguments
+- Fix (useVoiceSession): Wrapped handleFunctionCall body in try/catch to prevent unhandled Promise rejections from JSON.parse failures; narrowed output type cast in response.done to two focused interfaces; added deps comment
+- Task 6 (useVoiceSession): Wired tool calling — imports toolDefinitions/executeToolCall, adds handleFunctionCall callback, splits response.done to handle function_call outputs, and injects tools into session.update payload
+
+
 - Task 2 (useToolCalling): Implemented navigate_to_page tool executor using TDD; dispatches app:navigate events, returns success responses with context-aware suggested_next_action hints for product category pages; 9 tests passing
 - Docs: Updated README project structure with all component files; consolidated all environment variables into one section; corrected ENABLE_ELEVENLABS_WIDGET flag name
 - Docs: Expanded README with detailed OpenAI Realtime Voice Agent section covering architecture, correct session.update schema, transcript timing fix, and reference guides
