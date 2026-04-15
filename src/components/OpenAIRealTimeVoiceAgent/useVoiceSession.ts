@@ -5,6 +5,9 @@ import type { AgentStatus } from './types'
 import { getSystemPrompt } from './getSystemPrompt'
 import { toolDefinitions, executeToolCall } from './useToolCalling'
 
+interface OutputItem { type: string }
+interface FunctionCallItem { type: 'function_call'; name: string; arguments: string; call_id: string }
+
 interface UseVoiceSessionProps {
   onAddUserPlaceholder: (id: string) => void
   onAddUserMessage: (id: string, text: string) => void
@@ -57,6 +60,18 @@ export function useVoiceSession({
         }))
         dc.send(JSON.stringify({ type: 'response.create' }))
       } catch {
+        const dc = dataChannelRef.current
+        if (dc && dc.readyState === 'open') {
+          dc.send(JSON.stringify({
+            type: 'conversation.item.create',
+            item: {
+              type: 'function_call_output',
+              call_id: call.call_id,
+              output: JSON.stringify({ status: 'error', message: 'Invalid tool arguments.' }),
+            },
+          }))
+          dc.send(JSON.stringify({ type: 'response.create' }))
+        }
         setStatus('idle')
       }
     },
@@ -85,8 +100,6 @@ export function useVoiceSession({
             setStatus('idle')
             break
           case 'response.done': {
-            interface OutputItem { type: string }
-            interface FunctionCallItem { type: 'function_call'; name: string; arguments: string; call_id: string }
             const output = (msg.response?.output ?? []) as OutputItem[]
             const functionCall = output.find(o => o.type === 'function_call') as FunctionCallItem | undefined
             if (functionCall) {
