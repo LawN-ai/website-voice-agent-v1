@@ -51,24 +51,23 @@ export const toolDefinitions: ToolDefinition[] = [
 ]
 
 function handleNavigatePage(args: Record<string, unknown>): string {
-  const page = args.page as string
-  try {
-    window.dispatchEvent(new CustomEvent('app:navigate', { detail: { path: page } }))
-    const isProductCategory = page === '/hospital-cover' || page === '/extras-cover'
-    const response: Record<string, unknown> = {
-      status: 'success',
-      current_path: page,
-      message: isProductCategory
-        ? `Navigated to ${page}. Call get_available_products() to see available product covers.`
-        : `Navigated to ${page} successfully.`,
-    }
-    if (isProductCategory) {
-      response.suggested_next_action = 'get_available_products'
-    }
-    return JSON.stringify(response)
-  } catch {
-    return JSON.stringify({ status: 'error', message: `Failed to navigate to ${page}.` })
+  const page = args.page
+  if (typeof page !== 'string' || page.trim() === '') {
+    return JSON.stringify({ status: 'error', message: 'Invalid or missing page argument.' })
   }
+  window.dispatchEvent(new CustomEvent('app:navigate', { detail: { path: page } }))
+  const isProductCategory = page === '/hospital-cover' || page === '/extras-cover'
+  const response: Record<string, unknown> = {
+    status: 'success',
+    current_path: page,
+    message: isProductCategory
+      ? `Navigated to ${page}. Call get_available_products() to see available product covers.`
+      : `Navigated to ${page} successfully.`,
+  }
+  if (isProductCategory) {
+    response.suggested_next_action = 'get_available_products'
+  }
+  return JSON.stringify(response)
 }
 
 function handleGetAvailableProducts(): Promise<string> {
