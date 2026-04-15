@@ -1,4 +1,5 @@
 15-APR-2026
+- Docs: Updated README project structure with all component files; consolidated all environment variables into one section; corrected ENABLE_ELEVENLABS_WIDGET flag name
 - Docs: Expanded README with detailed OpenAI Realtime Voice Agent section covering architecture, correct session.update schema, transcript timing fix, and reference guides
 - Fix (Navbar): Added X close button to mobile slide-out menu with auto-focus on open; added inert attribute when closed to prevent invisible tab stops
 - Fix (OpenAIRealTimeVoiceAgent): Raised floating button and panel above footer (bottom-24)

@@ -315,23 +315,6 @@ OpenAI sends `conversation.item.input_audio_transcription.completed` **asynchron
 
 **Fix:** On `input_audio_buffer.committed`, immediately insert a pending user bubble (animated dots) with the `item_id`. When `.completed` arrives, find that bubble by `item_id` and replace the dots with the actual transcript text.
 
-#### Required Environment Variables
-
-```env
-OPENAI_API_KEY=sk-...                           # Your OpenAI API key
-OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview   # Model for the Realtime API session
-ENABLE_OPENAI_VOICE_AGENT=true                  # Feature flag to enable the widget
-```
-
-#### Enabling/Disabling Voice Agents
-
-Both voice integrations can be controlled independently:
-
-| Widget | Environment Variable |
-|---|---|
-| ElevenLabs Convai | `ENABLE_ELEVENLABS_VOICE_AGENT` |
-| OpenAI Realtime | `ENABLE_OPENAI_VOICE_AGENT` |
-
 #### WebRTC and Microphone Permissions
 
 The agent uses WebRTC for audio streaming. Users are prompted for microphone permission when starting a session. Permissions can be managed in browser settings.
@@ -356,26 +339,62 @@ The agent uses WebRTC for audio streaming. Users are prompted for microphone per
 ```
 src/
 ├── app/
-│   ├── page.tsx                     # Home
+│   ├── page.tsx                          # Home
 │   ├── hospital-cover/
-│   │   ├── page.tsx                 # Hospital listing
-│   │   └── [slug]/page.tsx          # Hospital detail
+│   │   ├── page.tsx                      # Hospital listing
+│   │   └── [slug]/page.tsx               # Hospital detail
 │   ├── extras-cover/
-│   │   ├── page.tsx                 # Extras listing
-│   │   └── [slug]/page.tsx          # Extras detail
+│   │   ├── page.tsx                      # Extras listing
+│   │   └── [slug]/page.tsx               # Extras detail
+│   ├── api/
+│   │   └── openai-ephemeral-token/
+│   │       └── route.ts                  # Server-side ephemeral token endpoint
 │   ├── layout.tsx
 │   └── globals.css
 ├── components/
-│   ├── layout/                      # Navbar, Footer
-│   ├── home/                        # HeroBanner, CategoryCards
-│   ├── hospital-cover/              # ProductCard, ProductCarousel
-│   └── product/                     # ProductHeader, ServicesList
+│   ├── layout/
+│   │   ├── Navbar.tsx                    # Responsive nav with mobile slide-out menu
+│   │   ├── Footer.tsx
+│   │   ├── AppEventListener.tsx          # Handles app:* custom events from AI agents
+│   │   └── ElevenLabsWidget.tsx          # ElevenLabs Convai voice widget + tool bridge
+│   ├── OpenAIRealTimeVoiceAgent/
+│   │   ├── index.tsx                     # Floating chat UI (collapsed icon + panel)
+│   │   ├── useVoiceSession.ts            # WebRTC session lifecycle and event handling
+│   │   ├── useTranscript.ts              # Conversation transcript state
+│   │   ├── getSystemPrompt.ts            # Agent system prompt
+│   │   └── types.ts                      # AgentStatus, TranscriptMessage
+│   ├── home/
+│   │   ├── HeroBanner.tsx
+│   │   └── CategoryCards.tsx
+│   ├── hospital-cover/
+│   │   ├── ProductCard.tsx
+│   │   └── ProductCarousel.tsx
+│   ├── product/
+│   │   ├── ProductHeader.tsx
+│   │   └── ServicesList.tsx
+│   └── ui/                               # shadcn/ui primitives
 ├── lib/
-│   └── products.ts                  # Product types, adapters, and utilities
+│   └── products.ts                       # Product types, adapters, and utilities
 └── data/
     ├── bupa_hospital_cover_products.json
     └── bupa_extras_cover_products.json
 ```
+
+## Environment Variables
+
+Create a `.env.local` file at the project root. All variables are optional depending on which features you want enabled.
+
+```env
+# OpenAI Realtime Voice Agent
+OPENAI_API_KEY=sk-...                           # Your OpenAI API key
+OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview   # Realtime API model identifier
+
+# Feature flags — set to "true" to enable each widget
+ENABLE_OPENAI_VOICE_AGENT=true                  # OpenAI Realtime floating voice widget
+ENABLE_ELEVENLABS_WIDGET=true                   # ElevenLabs Convai voice widget
+```
+
+Both voice widgets are **disabled by default** and can be enabled independently.
 
 ## Getting Started
 
