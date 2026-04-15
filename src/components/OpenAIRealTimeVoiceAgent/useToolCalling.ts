@@ -50,6 +50,44 @@ export const toolDefinitions: ToolDefinition[] = [
   },
 ]
 
-export function executeToolCall(_name: string, _args: Record<string, unknown>): Promise<string> {
+function handleNavigatePage(args: Record<string, unknown>): string {
+  const page = args.page as string
+  try {
+    window.dispatchEvent(new CustomEvent('app:navigate', { detail: { path: page } }))
+    const isProductCategory = page === '/hospital-cover' || page === '/extras-cover'
+    const response: Record<string, unknown> = {
+      status: 'success',
+      current_path: page,
+      message: isProductCategory
+        ? `Navigated to ${page}. Call get_available_products() to see available product covers.`
+        : `Navigated to ${page} successfully.`,
+    }
+    if (isProductCategory) {
+      response.suggested_next_action = 'get_available_products'
+    }
+    return JSON.stringify(response)
+  } catch {
+    return JSON.stringify({ status: 'error', message: `Failed to navigate to ${page}.` })
+  }
+}
+
+function handleGetAvailableProducts(): Promise<string> {
   return Promise.resolve(JSON.stringify({ status: 'error', message: 'Not implemented' }))
+}
+
+function handleScrollToProduct(_args: Record<string, unknown>): string {
+  return JSON.stringify({ status: 'error', message: 'Not implemented' })
+}
+
+export function executeToolCall(name: string, args: Record<string, unknown>): Promise<string> {
+  switch (name) {
+    case 'navigate_to_page':
+      return Promise.resolve(handleNavigatePage(args))
+    case 'get_available_products':
+      return handleGetAvailableProducts()
+    case 'scroll_to_product':
+      return Promise.resolve(handleScrollToProduct(args))
+    default:
+      return Promise.resolve(JSON.stringify({ status: 'error', message: `Unknown tool: ${name}` }))
+  }
 }

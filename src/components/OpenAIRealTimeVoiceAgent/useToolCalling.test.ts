@@ -26,3 +26,39 @@ describe('toolDefinitions', () => {
     expect(tool!.parameters.required).toContain('product_name')
   })
 })
+
+describe('executeToolCall - navigate_to_page', () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it('dispatches app:navigate event with the correct path', async () => {
+    const dispatchSpy = jest.spyOn(window, 'dispatchEvent')
+    await executeToolCall('navigate_to_page', { page: '/hospital-cover' })
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'app:navigate' })
+    )
+  })
+
+  it('returns success status', async () => {
+    jest.spyOn(window, 'dispatchEvent')
+    const result = JSON.parse(await executeToolCall('navigate_to_page', { page: '/hospital-cover' }))
+    expect(result.status).toBe('success')
+  })
+
+  it('suggests get_available_products for /hospital-cover', async () => {
+    jest.spyOn(window, 'dispatchEvent')
+    const result = JSON.parse(await executeToolCall('navigate_to_page', { page: '/hospital-cover' }))
+    expect(result.suggested_next_action).toBe('get_available_products')
+  })
+
+  it('suggests get_available_products for /extras-cover', async () => {
+    jest.spyOn(window, 'dispatchEvent')
+    const result = JSON.parse(await executeToolCall('navigate_to_page', { page: '/extras-cover' }))
+    expect(result.suggested_next_action).toBe('get_available_products')
+  })
+
+  it('does not suggest get_available_products for other pages', async () => {
+    jest.spyOn(window, 'dispatchEvent')
+    const result = JSON.parse(await executeToolCall('navigate_to_page', { page: '/about' }))
+    expect(result.suggested_next_action).toBeUndefined()
+  })
+})
