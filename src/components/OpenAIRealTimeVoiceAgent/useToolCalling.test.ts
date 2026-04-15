@@ -63,6 +63,10 @@ describe('executeToolCall - navigate_to_page', () => {
 })
 
 describe('executeToolCall - get_available_products', () => {
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
   it('dispatches app:get-products and resolves with products on app:products-ready', async () => {
     const products = [{ product_name: 'Bronze Hospital', cover_type: 'hospital' }]
 
@@ -90,7 +94,19 @@ describe('executeToolCall - get_available_products', () => {
 
     expect(result.status).toBe('error')
     expect(result.message).toContain('timeout')
+  })
 
-    jest.useRealTimers()
+  it('returns error when app:products-ready fires without detail', async () => {
+    const handleGetProducts = () => {
+      window.dispatchEvent(new Event('app:products-ready'))
+    }
+    window.addEventListener('app:get-products', handleGetProducts)
+
+    const result = JSON.parse(await executeToolCall('get_available_products', {}))
+
+    window.removeEventListener('app:get-products', handleGetProducts)
+
+    expect(result.status).toBe('error')
+    expect(result.message).toContain('missing detail')
   })
 })

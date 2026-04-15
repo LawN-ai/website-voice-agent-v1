@@ -77,7 +77,12 @@ function handleGetAvailableProducts(): Promise<string> {
     const onProductsReady = (event: Event) => {
       if (timeoutId !== null) clearTimeout(timeoutId)
       window.removeEventListener('app:products-ready', onProductsReady)
-      const { products } = (event as CustomEvent).detail
+      const detail = (event as CustomEvent).detail
+      if (!detail) {
+        resolve(JSON.stringify({ status: 'error', message: 'Invalid products-ready event: missing detail' }))
+        return
+      }
+      const { products } = detail
       resolve(JSON.stringify({
         status: 'success',
         message: "Here are all available insurance plans. You can present these options to the user and help them choose. Call navigate_to_page(path) with any product's path to show full details.",
