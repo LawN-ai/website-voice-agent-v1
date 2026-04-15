@@ -16,6 +16,7 @@ describe('toolDefinitions', () => {
     const tool = toolDefinitions.find(t => t.name === 'get_available_products')
     expect(tool).toBeDefined()
     expect(tool!.type).toBe('function')
+    expect(tool!.parameters.properties).toEqual({})
   })
 
   it('has scroll_to_product with required product_name parameter', () => {

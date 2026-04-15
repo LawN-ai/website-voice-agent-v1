@@ -1,5 +1,5 @@
 interface ToolParameter {
-  type: string
+  type: 'string' | 'number' | 'boolean' | 'object' | 'array' | 'null'
   description?: string
 }
 
