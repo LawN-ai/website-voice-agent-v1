@@ -1,0 +1,55 @@
+interface ToolParameter {
+  type: string
+  description?: string
+}
+
+interface ToolDefinition {
+  type: 'function'
+  name: string
+  description: string
+  parameters: {
+    type: 'object'
+    properties: Record<string, ToolParameter>
+    required?: string[]
+  }
+}
+
+export const toolDefinitions: ToolDefinition[] = [
+  {
+    type: 'function',
+    name: 'navigate_to_page',
+    description: 'Navigate the user to a page on the website.',
+    parameters: {
+      type: 'object',
+      properties: {
+        page: { type: 'string', description: 'The path to navigate to (e.g. /hospital-cover)' },
+      },
+      required: ['page'],
+    },
+  },
+  {
+    type: 'function',
+    name: 'get_available_products',
+    description: 'Get the list of available insurance products on the current page.',
+    parameters: {
+      type: 'object',
+      properties: {},
+    },
+  },
+  {
+    type: 'function',
+    name: 'scroll_to_product',
+    description: 'Scroll to and highlight a specific product on the current page.',
+    parameters: {
+      type: 'object',
+      properties: {
+        product_name: { type: 'string', description: 'The exact product name to scroll to.' },
+      },
+      required: ['product_name'],
+    },
+  },
+]
+
+export function executeToolCall(_name: string, _args: Record<string, unknown>): Promise<string> {
+  return Promise.resolve(JSON.stringify({ status: 'error', message: 'Not implemented' }))
+}
