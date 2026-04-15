@@ -40,19 +40,27 @@ export function useVoiceSession({
   const handleFunctionCall = useCallback(
     async (call: { name: string; arguments: string; call_id: string }) => {
       const dc = dataChannelRef.current
-      if (!dc || dc.readyState !== 'open') return
-      const args = JSON.parse(call.arguments ?? '{}') as Record<string, unknown>
-      const result = await executeToolCall(call.name, args)
-      dc.send(JSON.stringify({
-        type: 'conversation.item.create',
-        item: {
-          type: 'function_call_output',
-          call_id: call.call_id,
-          output: result,
-        },
-      }))
-      dc.send(JSON.stringify({ type: 'response.create' }))
+      if (!dc || dc.readyState !== 'open') {
+        setStatus('idle')
+        return
+      }
+      try {
+        const args = JSON.parse(call.arguments ?? '{}') as Record<string, unknown>
+        const result = await executeToolCall(call.name, args)
+        dc.send(JSON.stringify({
+          type: 'conversation.item.create',
+          item: {
+            type: 'function_call_output',
+            call_id: call.call_id,
+            output: result,
+          },
+        }))
+        dc.send(JSON.stringify({ type: 'response.create' }))
+      } catch {
+        setStatus('idle')
+      }
     },
+    // deps: [] — dataChannelRef read via .current at call time; executeToolCall is module-stable
     []
   )
 
@@ -77,9 +85,12 @@ export function useVoiceSession({
             setStatus('idle')
             break
           case 'response.done': {
-            const output = (msg.response?.output ?? []) as Array<{ type: string; name: string; arguments: string; call_id: string }>
-            const functionCall = output.find(o => o.type === 'function_call')
+            interface OutputItem { type: string }
+            interface FunctionCallItem { type: 'function_call'; name: string; arguments: string; call_id: string }
+            const output = (msg.response?.output ?? []) as OutputItem[]
+            const functionCall = output.find(o => o.type === 'function_call') as FunctionCallItem | undefined
             if (functionCall) {
+              // Fire-and-forget: MessageEvent handlers cannot be async; status is managed inside handleFunctionCall
               handleFunctionCall(functionCall)
             } else {
               setStatus('idle')
