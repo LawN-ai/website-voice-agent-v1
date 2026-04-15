@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback } from 'react'
 import type { AgentStatus } from './types'
 import { getSystemPrompt } from './getSystemPrompt'
+import { toolDefinitions, executeToolCall } from './useToolCalling'
 
 interface UseVoiceSessionProps {
   onAddUserPlaceholder: (id: string) => void
@@ -36,6 +37,25 @@ export function useVoiceSession({
   const dataChannelRef = useRef<RTCDataChannel | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
+  const handleFunctionCall = useCallback(
+    async (call: { name: string; arguments: string; call_id: string }) => {
+      const dc = dataChannelRef.current
+      if (!dc || dc.readyState !== 'open') return
+      const args = JSON.parse(call.arguments ?? '{}') as Record<string, unknown>
+      const result = await executeToolCall(call.name, args)
+      dc.send(JSON.stringify({
+        type: 'conversation.item.create',
+        item: {
+          type: 'function_call_output',
+          call_id: call.call_id,
+          output: result,
+        },
+      }))
+      dc.send(JSON.stringify({ type: 'response.create' }))
+    },
+    []
+  )
+
   const handleDataChannelMessage = useCallback(
     (event: MessageEvent) => {
       try {
@@ -54,9 +74,18 @@ export function useVoiceSession({
             setStatus('speaking')
             break
           case 'output_audio_buffer.stopped':
-          case 'response.done':
             setStatus('idle')
             break
+          case 'response.done': {
+            const output = (msg.response?.output ?? []) as Array<{ type: string; name: string; arguments: string; call_id: string }>
+            const functionCall = output.find(o => o.type === 'function_call')
+            if (functionCall) {
+              handleFunctionCall(functionCall)
+            } else {
+              setStatus('idle')
+            }
+            break
+          }
           case 'response.output_audio_transcript.delta':
             onAppendAssistantDelta(msg.item_id as string, msg.delta as string)
             break
@@ -71,7 +100,7 @@ export function useVoiceSession({
         // Ignore malformed events
       }
     },
-    [onAddUserPlaceholder, onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage]
+    [onAddUserPlaceholder, onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage, handleFunctionCall]
   )
 
   const startSession = useCallback(async () => {
@@ -105,6 +134,7 @@ export function useVoiceSession({
           session: {
             type: 'realtime',
             instructions: getSystemPrompt(),
+            tools: toolDefinitions,
             audio: {
               input: {
                 turn_detection: { type: 'semantic_vad' },
