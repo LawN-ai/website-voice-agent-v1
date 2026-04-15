@@ -110,7 +110,7 @@ export function OpenAIRealTimeVoiceAgent() {
         data-component="OpenAIRealTimeVoiceAgent"
         onClick={() => setIsPanelOpen(true)}
         aria-label="Open AI assistant"
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-[#111827] border-2 border-[#f59e0b] flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
+        className="fixed bottom-24 right-6 z-50 w-14 h-14 rounded-full bg-[#111827] border-2 border-[#f59e0b] flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
       >
         <Bot className="w-6 h-6 text-[#f9fafb]" />
       </button>
@@ -120,7 +120,7 @@ export function OpenAIRealTimeVoiceAgent() {
   return (
     <div
       data-component="OpenAIRealTimeVoiceAgent"
-      className="fixed bottom-6 right-6 z-50 w-[300px] h-[420px] max-sm:w-[calc(100vw-24px)] max-sm:right-3 bg-[#111827] border border-[#374151] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+      className="fixed bottom-24 right-6 z-50 w-[300px] h-[420px] max-sm:w-[calc(100vw-24px)] max-sm:right-3 bg-[#111827] border border-[#374151] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#374151] flex-shrink-0">

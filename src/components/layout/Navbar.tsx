@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 
 const NAV_LINKS = [
   { label: 'Hospital Cover', href: '/hospital-cover' },
@@ -28,6 +28,15 @@ function NavLinks({ onClick }: NavLinksProps) {
         </Link>
       ))}
     </>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <line x1="2" y1="2" x2="18" y2="18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <line x1="18" y1="2" x2="2" y2="18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
   )
 }
 
@@ -60,10 +69,20 @@ function getMenuLabel(isOpen: boolean): string {
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+
+  const handleClose = useCallback(() => {
+    setOpen(false)
+    triggerRef.current?.focus()
+  }, [])
 
   function handleMenuToggle() {
     setOpen(prev => !prev)
   }
+
+  useEffect(() => {
+    if (open) closeButtonRef.current?.focus()
+  }, [open])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -112,14 +131,27 @@ export function Navbar() {
         data-component="NavbarMobileMenu"
         id="mobile-nav-menu"
         aria-hidden={!open}
+        inert={!open}
         className={`fixed inset-y-0 right-0 z-50 w-64 bg-[#0057B8] shadow-lg flex flex-col transition-transform duration-200 ${open ? 'translate-x-0' : 'translate-x-full'}`}
       >
+        <div className="flex justify-end px-4 py-4">
+          <button
+            ref={closeButtonRef}
+            type="button"
+            data-component="NavbarMobileCloseButton"
+            aria-label="Close menu"
+            onClick={handleClose}
+            className="inline-flex items-center justify-center size-8 rounded-lg text-white hover:bg-[#004a9e] focus-visible:ring-2 focus-visible:ring-white outline-none"
+          >
+            <CloseIcon />
+          </button>
+        </div>
         <nav
           data-component="NavbarMobileLinks"
           aria-label="Mobile navigation"
-          className="flex flex-col gap-6 mt-16 px-6"
+          className="flex flex-col gap-6 px-6"
         >
-          <NavLinks onClick={() => setOpen(false)} />
+          <NavLinks onClick={handleClose} />
         </nav>
       </div>
     </header>

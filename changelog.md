@@ -1,4 +1,6 @@
 15-APR-2026
+- Fix (Navbar): Added X close button to mobile slide-out menu with auto-focus on open; added inert attribute when closed to prevent invisible tab stops
+- Fix (OpenAIRealTimeVoiceAgent): Raised floating button and panel above footer (bottom-24)
 - Fix (OpenAIRealTimeVoiceAgent): Corrected session.update schema for WebRTC calls API — added required session.type and moved turn_detection/transcription under audio.input; user speech transcripts now appear correctly in chat
 - Fix (OpenAIRealTimeVoiceAgent): User transcript bubble now appears immediately as a placeholder (bouncing dots) on speech commit, then fills in with text when transcription completes — resolves ordering issue where agent reply appeared before user message
 - Task 9 (Documentation): Updated changelog and README to document OpenAIRealTimeVoiceAgent component, required environment variables, feature control via env flags, and WebRTC/microphone permission notes
