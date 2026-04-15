@@ -110,3 +110,26 @@ describe('executeToolCall - get_available_products', () => {
     expect(result.message).toContain('missing detail')
   })
 })
+
+describe('executeToolCall - scroll_to_product', () => {
+  afterEach(() => {
+    delete window.scrollToProduct
+  })
+
+  it('calls window.scrollToProduct with the product name and returns success', async () => {
+    window.scrollToProduct = jest.fn()
+    const result = JSON.parse(
+      await executeToolCall('scroll_to_product', { product_name: 'Bronze Hospital' })
+    )
+    expect(window.scrollToProduct).toHaveBeenCalledWith('Bronze Hospital')
+    expect(result.status).toBe('success')
+  })
+
+  it('returns error when window.scrollToProduct is not defined', async () => {
+    const result = JSON.parse(
+      await executeToolCall('scroll_to_product', { product_name: 'Bronze Hospital' })
+    )
+    expect(result.status).toBe('error')
+    expect(result.message).toContain('Navigate to a product page first')
+  })
+})

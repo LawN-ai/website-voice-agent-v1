@@ -100,8 +100,22 @@ function handleGetAvailableProducts(): Promise<string> {
   })
 }
 
-function handleScrollToProduct(_args: Record<string, unknown>): string {
-  return JSON.stringify({ status: 'error', message: 'Not implemented' })
+function handleScrollToProduct(args: Record<string, unknown>): string {
+  const product_name = args.product_name
+  if (typeof product_name !== 'string' || product_name.trim() === '') {
+    return JSON.stringify({ status: 'error', message: 'Invalid or missing product_name argument.' })
+  }
+  if (window.scrollToProduct) {
+    window.scrollToProduct(product_name)
+    return JSON.stringify({
+      status: 'success',
+      message: `Scrolled to ${product_name} product and highlighted it for 3 seconds.`,
+    })
+  }
+  return JSON.stringify({
+    status: 'error',
+    message: 'scrollToProduct is not available. Navigate to a product page first.',
+  })
 }
 
 export function executeToolCall(name: string, args: Record<string, unknown>): Promise<string> {
