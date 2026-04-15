@@ -1,4 +1,5 @@
 15-APR-2026
+- Task 2 (useToolCalling): Implemented navigate_to_page tool executor using TDD; dispatches app:navigate events, returns success responses with context-aware suggested_next_action hints for product category pages; 9 tests passing
 - Docs: Updated README project structure with all component files; consolidated all environment variables into one section; corrected ENABLE_ELEVENLABS_WIDGET flag name
 - Docs: Expanded README with detailed OpenAI Realtime Voice Agent section covering architecture, correct session.update schema, transcript timing fix, and reference guides
 - Fix (Navbar): Added X close button to mobile slide-out menu with auto-focus on open; added inert attribute when closed to prevent invisible tab stops
