@@ -29,7 +29,15 @@ function MessageBubble({ message }: MessageBubbleProps) {
           isUser ? 'bg-[#374151] text-[#f9fafb]' : 'bg-[#1f2937] text-[#f3f4f6]'
         }`}
       >
-        {message.text}
+        {message.pending ? (
+          <span className="flex gap-1 items-center h-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce [animation-delay:0ms]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce [animation-delay:150ms]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-current animate-bounce [animation-delay:300ms]" />
+          </span>
+        ) : (
+          message.text
+        )}
       </div>
     </div>
   )
@@ -55,11 +63,12 @@ export function OpenAIRealTimeVoiceAgent() {
   const [textInput, setTextInput] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const { messages, addUserMessage, appendAssistantDelta, finaliseAssistantMessage, clear } =
+  const { messages, addUserPlaceholder, addUserMessage, appendAssistantDelta, finaliseAssistantMessage, clear } =
     useTranscript()
 
   const { isConnected, status, error, startSession, endSession, sendTextMessage } =
     useVoiceSession({
+      onAddUserPlaceholder: addUserPlaceholder,
       onAddUserMessage: addUserMessage,
       onAppendAssistantDelta: appendAssistantDelta,
       onFinaliseAssistantMessage: finaliseAssistantMessage,

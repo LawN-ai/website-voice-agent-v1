@@ -5,6 +5,7 @@ import type { AgentStatus } from './types'
 import { getSystemPrompt } from './getSystemPrompt'
 
 interface UseVoiceSessionProps {
+  onAddUserPlaceholder: (id: string) => void
   onAddUserMessage: (id: string, text: string) => void
   onAppendAssistantDelta: (id: string, delta: string) => void
   onFinaliseAssistantMessage: (id: string) => void
@@ -21,6 +22,7 @@ interface UseVoiceSessionReturn {
 }
 
 export function useVoiceSession({
+  onAddUserPlaceholder,
   onAddUserMessage,
   onAppendAssistantDelta,
   onFinaliseAssistantMessage,
@@ -39,6 +41,9 @@ export function useVoiceSession({
       try {
         const msg = JSON.parse(event.data as string)
         switch (msg.type) {
+          case 'input_audio_buffer.committed':
+            onAddUserPlaceholder(msg.item_id as string)
+            break
           case 'input_audio_buffer.speech_started':
             setStatus('listening')
             break
@@ -66,7 +71,7 @@ export function useVoiceSession({
         // Ignore malformed events
       }
     },
-    [onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage]
+    [onAddUserPlaceholder, onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage]
   )
 
   const startSession = useCallback(async () => {
@@ -98,11 +103,12 @@ export function useVoiceSession({
         dc.send(JSON.stringify({
           type: 'session.update',
           session: {
+            type: 'realtime',
             instructions: getSystemPrompt(),
             audio: {
               input: {
                 turn_detection: { type: 'semantic_vad' },
-                transcription: { model: 'gpt-4o-transcribe', language: 'en' },
+                transcription: { model: 'whisper-1' },
               },
             },
           },

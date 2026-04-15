@@ -3,6 +3,7 @@ import type { TranscriptMessage } from './types'
 
 interface UseTranscriptReturn {
   messages: TranscriptMessage[]
+  addUserPlaceholder: (id: string) => void
   addUserMessage: (id: string, text: string) => void
   appendAssistantDelta: (id: string, delta: string) => void
   finaliseAssistantMessage: (id: string) => void
@@ -12,8 +13,18 @@ interface UseTranscriptReturn {
 export function useTranscript(): UseTranscriptReturn {
   const [messages, setMessages] = useState<TranscriptMessage[]>([])
 
+  const addUserPlaceholder = useCallback((id: string) => {
+    setMessages(prev => [...prev, { id, role: 'user', text: '', pending: true }])
+  }, [])
+
   const addUserMessage = useCallback((id: string, text: string) => {
-    setMessages(prev => [...prev, { id, role: 'user', text }])
+    setMessages(prev => {
+      const exists = prev.some(m => m.id === id)
+      if (exists) {
+        return prev.map(m => m.id === id ? { ...m, text, pending: false } : m)
+      }
+      return [...prev, { id, role: 'user', text }]
+    })
   }, [])
 
   const appendAssistantDelta = useCallback((id: string, delta: string) => {
@@ -30,5 +41,5 @@ export function useTranscript(): UseTranscriptReturn {
 
   const clear = useCallback(() => { setMessages([]) }, [])
 
-  return { messages, addUserMessage, appendAssistantDelta, finaliseAssistantMessage, clear }
+  return { messages, addUserPlaceholder, addUserMessage, appendAssistantDelta, finaliseAssistantMessage, clear }
 }

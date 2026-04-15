@@ -1,4 +1,6 @@
 15-APR-2026
+- Fix (OpenAIRealTimeVoiceAgent): Corrected session.update schema for WebRTC calls API — added required session.type and moved turn_detection/transcription under audio.input; user speech transcripts now appear correctly in chat
+- Fix (OpenAIRealTimeVoiceAgent): User transcript bubble now appears immediately as a placeholder (bouncing dots) on speech commit, then fills in with text when transcription completes — resolves ordering issue where agent reply appeared before user message
 - Task 9 (Documentation): Updated changelog and README to document OpenAIRealTimeVoiceAgent component, required environment variables, feature control via env flags, and WebRTC/microphone permission notes
 - Quality fix (OpenAIRealTimeVoiceAgent): Removed duplicate isVoiceOn state; isConnected is now single source of truth for voice toggle; replaced inline style with Tailwind h-[420px]; added startSession call assertion test (9 tests passing)
 - Task 7 (OpenAIRealTimeVoiceAgent UI): Implemented floating voice chat widget component with collapsed icon and expanded panel states; includes voice toggle, transcript display, text input, and status indicator; 8 unit tests passing

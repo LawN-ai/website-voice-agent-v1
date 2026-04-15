@@ -4,4 +4,5 @@ export interface TranscriptMessage {
   id: string
   role: 'user' | 'assistant'
   text: string
+  pending?: boolean
 }
