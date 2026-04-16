@@ -161,8 +161,8 @@ export function useVoiceSession({
             tools: toolDefinitions,
             audio: {
               input: {
-                turn_detection: { type: 'semantic_vad' },
-                transcription: { model: 'whisper-1' },
+                turn_detection: { type: 'semantic_vad', eagerness: 'low' },
+                transcription: { model: 'gpt-4o-transcribe' },
               },
             },
           },
