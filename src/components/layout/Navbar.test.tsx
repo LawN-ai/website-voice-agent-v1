@@ -5,7 +5,7 @@ import { Navbar } from './Navbar'
 describe('Navbar', () => {
   it('renders the brand name', () => {
     render(<Navbar />)
-    expect(screen.getByText('Dupa Health Insurance')).toBeInTheDocument()
+    expect(screen.getByText('ABC Health Insurance')).toBeInTheDocument()
   })
 
   it('renders the Hospital Cover link', () => {

@@ -27,9 +27,9 @@ const CATEGORIES: CategoryCard[] = [
     iconLabel: '📋',
   },
   {
-    title: 'Why Dupa?',
+    title: 'Why ABC?',
     description: 'Our promise to members — great care, fair price.',
-    href: '/why-dupa',
+    href: '/why-ABC',
     iconLabel: '❤️',
   },
 ]

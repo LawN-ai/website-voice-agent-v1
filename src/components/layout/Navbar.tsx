@@ -103,7 +103,7 @@ export function Navbar() {
           data-component="NavbarBrand"
           className="font-bold text-lg tracking-tight text-white hover:text-blue-200 focus-visible:ring-2 focus-visible:ring-white rounded outline-none"
         >
-          Dupa Health Insurance
+          ABC Health Insurance
         </Link>
 
         {/* Desktop links */}

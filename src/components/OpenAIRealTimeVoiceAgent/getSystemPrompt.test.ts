@@ -6,7 +6,7 @@ describe('getSystemPrompt', () => {
     expect(getSystemPrompt().length).toBeGreaterThan(0)
   })
 
-  it('mentions Dupa Health Insurance', () => {
-    expect(getSystemPrompt()).toContain('Dupa Health Insurance')
+  it('mentions ABC Health Insurance', () => {
+    expect(getSystemPrompt()).toContain('ABC Health Insurance')
   })
 })

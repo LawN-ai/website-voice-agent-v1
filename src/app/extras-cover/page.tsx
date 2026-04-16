@@ -3,7 +3,7 @@ import { getExtrasProducts, toExtrasCoverProduct } from '@/lib/products'
 import { ProductCarousel } from '@/components/hospital-cover/ProductCarousel'
 
 export const metadata: Metadata = {
-  title: 'Extras Cover | Dupa Health Insurance',
+  title: 'Extras Cover | ABC Health Insurance',
   description: 'Discover our extras cover plans with dental, optical, physiotherapy and more — find the perfect level of cover for you.',
 }
 

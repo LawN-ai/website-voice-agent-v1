@@ -13,7 +13,7 @@ const geistSans = Geist({
 })
 
 export const metadata: Metadata = {
-  title: 'Dupa Health Insurance',
+  title: 'ABC Health Insurance',
   description: 'Quality health cover for every stage of life',
 }
 

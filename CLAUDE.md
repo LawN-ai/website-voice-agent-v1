@@ -10,7 +10,7 @@
 
 ## Coding Conventions
 - Avoid complex inline type destructuring; extract types into interfaces instead
-- Every component must have a unique `data-component` attribute matching its filename (e.g. `data-component="webChat"` → `/components/webChat.ts`)
+- Every component and sub-components must have a unique `data-component` attribute matching its filename (e.g. `data-component="webChat"` → `/components/webChat.ts`)
 - No inline logic in components; use named functions
 - Keep functions small; extract helpers for large logic blocks
 - Reuse components and functions across pages wherever possible
@@ -114,3 +114,39 @@ e.g. "The auth flow is complete. The dashboard page is scaffolded but the data f
 - Never use `cd` to navigate to the project folder
 - Never prefix commands with `cd <project-path> &&`
 - Just run commands directly, e.g. `git log --oneline -5` not `cd <path> && git log --oneline -5`
+
+## README.md and Completion of Feature
+- when a feature or major change is completed, update the README.md and keep it in sync with the latest changes
+
+## Andrej Karpathy Guideline
+### 1. Think Before Coding
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+### 2. Simplicity First
+**Minimum code that solves the problem. Nothing speculative.**
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+### 3. Surgical Changes
+**Touch only what you must. Clean up only your own mess.**
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request. 
