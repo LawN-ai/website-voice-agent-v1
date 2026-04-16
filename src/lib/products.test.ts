@@ -10,15 +10,15 @@ import {
 
 describe('slugify', () => {
   it('converts product name to kebab-case', () => {
-    expect(slugify('Gold Comprehensive Hospital')).toBe('gold-comprehensive-hospital')
+    expect(slugify('Gold Comprehensive')).toBe('gold-comprehensive')
   })
 
   it('handles names with special characters', () => {
-    expect(slugify('Basic Accident Only Hospital')).toBe('basic-accident-only-hospital')
+    expect(slugify('Basic Accident Only')).toBe('basic-accident-only')
   })
 
   it('handles names with Plus', () => {
-    expect(slugify('Bronze Plus Select Hospital')).toBe('bronze-plus-select-hospital')
+    expect(slugify('Bronze Plus Select')).toBe('bronze-plus-select')
   })
 })
 
@@ -42,8 +42,8 @@ describe('getProducts', () => {
 
 describe('getProductBySlug', () => {
   it('finds the correct product by slug', () => {
-    const product = getProductBySlug('gold-comprehensive-hospital')
-    expect(product?.product_name).toBe('Gold Comprehensive Hospital')
+    const product = getProductBySlug('gold-comprehensive')
+    expect(product?.product_name).toBe('Gold Comprehensive')
   })
 
   it('returns undefined for unknown slug', () => {

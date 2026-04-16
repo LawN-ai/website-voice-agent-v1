@@ -34,6 +34,6 @@ describe('Navbar', () => {
     render(<Navbar />)
     const btn = screen.getByRole('button', { name: /open menu/i })
     await user.click(btn)
-    expect(screen.getByRole('button', { name: /close menu/i })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /close menu/i })).toHaveLength(2)
   })
 })

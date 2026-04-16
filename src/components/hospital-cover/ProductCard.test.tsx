@@ -3,16 +3,16 @@ import { ProductCard } from './ProductCard'
 import { getProducts, getExtrasProducts, toHospitalCoverProduct, toExtrasCoverProduct, slugify } from '@/lib/products'
 
 const goldProduct = toHospitalCoverProduct(
-  getProducts().find(p => p.product_name === 'Gold Comprehensive Hospital')!
+  getProducts().find(p => p.product_name === 'Gold Comprehensive')!
 )
 const basicProduct = toHospitalCoverProduct(
-  getProducts().find(p => p.product_name === 'Basic Accident Only Hospital')!
+  getProducts().find(p => p.product_name === 'Basic Accident Only')!
 )
 
 describe('ProductCard', () => {
   it('renders the product name', () => {
     render(<ProductCard product={goldProduct} />)
-    expect(screen.getByText('Gold Comprehensive Hospital')).toBeInTheDocument()
+    expect(screen.getByText('Gold Comprehensive')).toBeInTheDocument()
   })
 
   it('renders the price', () => {
@@ -28,13 +28,13 @@ describe('ProductCard', () => {
   it('Select button has accessible aria-label with product name', () => {
     render(<ProductCard product={goldProduct} />)
     expect(
-      screen.getAllByRole('link', { name: /select gold comprehensive hospital/i })[0]
+      screen.getAllByRole('link', { name: /select gold comprehensive/i })[0]
     ).toBeInTheDocument()
   })
 
   it('Select button links to correct slug URL', () => {
     render(<ProductCard product={goldProduct} />)
-    const link = screen.getAllByRole('link', { name: /select gold comprehensive hospital/i })[0]
+    const link = screen.getAllByRole('link', { name: /select gold comprehensive/i })[0]
     expect(link).toHaveAttribute('href', `/hospital-cover/${slugify(goldProduct.product_name)}`)
   })
 
