@@ -1,4 +1,4 @@
-# Dupa Health Insurance — Website
+# Mock Health Insurance Website with Voice Agent(s)
 
 A server-rendered health insurance marketing website built with Next.js 16, React 19, and Tailwind CSS v4. The site presents hospital cover products with a scrollable carousel and per-product detail pages, all driven from a local JSON catalogue.
 
