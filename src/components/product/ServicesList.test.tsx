@@ -3,10 +3,10 @@ import { ServicesList } from './ServicesList'
 import { getProducts, getExtrasProducts, toHospitalCoverProduct, toExtrasCoverProduct } from '@/lib/products'
 
 const goldProduct = toHospitalCoverProduct(
-  getProducts().find(p => p.product_name === 'Gold Comprehensive Hospital')!
+  getProducts().find(p => p.product_name === 'Gold Comprehensive')!
 )
 const basicProduct = toHospitalCoverProduct(
-  getProducts().find(p => p.product_name === 'Basic Accident Only Hospital')!
+  getProducts().find(p => p.product_name === 'Basic Accident Only')!
 )
 const extrasProduct = toExtrasCoverProduct(
   getExtrasProducts().find(p => p.product_name === 'Extras Saver')!
@@ -31,7 +31,7 @@ describe('ServicesList', () => {
 
   it('renders Join Now button with correct aria-label for hospital product', () => {
     render(<ServicesList product={goldProduct} />)
-    expect(screen.getByRole('button', { name: /join now — gold comprehensive hospital/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /join now — gold comprehensive/i })).toBeInTheDocument()
   })
 
   it('renders 27 services for extras product', () => {

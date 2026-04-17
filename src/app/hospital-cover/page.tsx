@@ -3,7 +3,7 @@ import { getProducts, toHospitalCoverProduct } from '@/lib/products'
 import { ProductCarousel } from '@/components/hospital-cover/ProductCarousel'
 
 export const metadata: Metadata = {
-  title: 'Hospital Cover | Dupa Health Insurance',
+  title: 'Hospital Cover | ABC Health Insurance',
   description: 'Choose from our range of hospital cover plans — from Basic to Gold.',
 }
 

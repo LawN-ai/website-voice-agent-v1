@@ -3,13 +3,13 @@ import { ProductHeader } from './ProductHeader'
 import { getProducts, getExtrasProducts, toHospitalCoverProduct, toExtrasCoverProduct } from '@/lib/products'
 
 const product = toHospitalCoverProduct(
-  getProducts().find(p => p.product_name === 'Gold Comprehensive Hospital')!
+  getProducts().find(p => p.product_name === 'Gold Comprehensive')!
 )
 
 describe('ProductHeader', () => {
   it('renders the product name as a heading', () => {
     render(<ProductHeader product={product} />)
-    expect(screen.getByRole('heading', { name: /gold comprehensive hospital/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /gold comprehensive/i })).toBeInTheDocument()
   })
 
   it('renders the price', () => {
@@ -35,7 +35,7 @@ describe('ProductHeader', () => {
   it('renders Join Now button with accessible aria-label', () => {
     render(<ProductHeader product={product} />)
     expect(
-      screen.getByRole('button', { name: /join now — gold comprehensive hospital/i })
+      screen.getByRole('button', { name: /join now — gold comprehensive/i })
     ).toBeInTheDocument()
   })
 

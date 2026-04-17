@@ -1,4 +1,4 @@
-# Dupa Health Insurance — Website
+# Mock Health Insurance Website with Voice Agent(s)
 
 A server-rendered health insurance marketing website built with Next.js 16, React 19, and Tailwind CSS v4. The site presents hospital cover products with a scrollable carousel and per-product detail pages, all driven from a local JSON catalogue.
 
@@ -13,7 +13,7 @@ A server-rendered health insurance marketing website built with Next.js 16, Reac
 - **Extras cover listing** — keyboard-navigable, scroll-snapping product carousel with per-product detail pages
 - **Product detail pages** — dynamic `[slug]` routing with per-service coverage badges (Included / Restricted / Excluded)
 - **Shared component interface** — ProductCard, ProductCarousel, ProductHeader, and ServicesList refactored to use unified CoverProduct interface for both hospital and extras products
-- **Responsive layout** — mobile hamburger menu with Escape-key dismissal and focus return
+- **Responsive layout** — mobile hamburger menu with slide-out panel, X close button, Escape-key dismissal, and focus management
 - **Accessible by default** — skip link, ARIA labels, focus-visible rings, 44 px touch targets
 - **JSON-driven catalogue** — products loaded from `src/data/` with zero external dependencies at runtime
 - **AI Agent Integration** — vendor-agnostic event-based system for external LLM/AI agents to trigger in-app navigation and product discovery via tool calling
@@ -211,6 +211,119 @@ Detail pages are now fully navigable via the event system. The LLM can:
 2. Call `navigate_to_page(product.path)` to navigate to detail pages like `/hospital-cover/gold-comprehensive-hospital`
 3. The detail page loads with full product information, including all covered services with their status
 
+### OpenAI Realtime Voice Agent Integration
+
+The website includes a second voice integration: the **OpenAI Realtime Voice Agent**, a floating voice chat widget that uses the OpenAI Realtime API for near-real-time speech-to-speech conversation over WebRTC.
+
+#### Component Overview
+
+Located at `src/components/OpenAIRealTimeVoiceAgent/`, the integration is split across four files:
+
+| File | Purpose |
+|---|---|
+| `index.tsx` | Floating UI widget — collapsed icon and expanded chat panel |
+| `useVoiceSession.ts` | WebRTC session lifecycle, data channel event handling |
+| `useTranscript.ts` | Conversation transcript state management |
+| `types.ts` | Shared types (`AgentStatus`, `TranscriptMessage`) |
+
+**UI features:**
+- Floating amber/dark icon fixed above the footer — expands into a chat panel
+- Real-time voice conversation with bidirectional audio via WebRTC
+- Conversation transcript showing both user and assistant messages
+- Status indicator: Listening / Thinking / Speaking
+- Text input fallback for typed messages
+- User message placeholder bubble appears immediately on speech commit, fills in when transcription completes
+
+#### How It Works
+
+**Connection flow:**
+
+```
+1. POST /api/openai-ephemeral-token
+       ↓ calls OpenAI /v1/realtime/client_secrets
+       ↓ returns short-lived ephemeral key
+
+2. Browser creates RTCPeerConnection
+       ↓ getUserMedia() — captures mic audio
+       ↓ createDataChannel('oai-events') — for sending/receiving JSON events
+
+3. SDP offer → POST https://api.openai.com/v1/realtime/calls
+       ↓ returns SDP answer
+       ↓ WebRTC connection established
+
+4. dc.onopen → send session.update to configure the session
+
+5. Audio flows bidirectionally over the RTC connection
+   Events flow over the data channel (JSON messages)
+```
+
+**Data channel events handled:**
+
+| Event | Action |
+|---|---|
+| `input_audio_buffer.committed` | Show placeholder user bubble immediately |
+| `input_audio_buffer.speech_started` | Set status → Listening |
+| `response.created` | Set status → Thinking |
+| `output_audio_buffer.started` | Set status → Speaking |
+| `output_audio_buffer.stopped` / `response.done` | Set status → Idle |
+| `response.output_audio_transcript.delta` | Append to assistant bubble |
+| `response.output_audio_transcript.done` | Finalise assistant bubble |
+| `conversation.item.input_audio_transcription.completed` | Fill in user placeholder bubble |
+
+#### Critical: session.update Schema for WebRTC Calls API
+
+The `/v1/realtime/calls` (WebRTC) endpoint has a **different session schema** from the standard WebSocket realtime API. Getting this wrong causes a silent `invalid_request_error` that prevents transcription from ever being configured.
+
+The correct `session.update` payload:
+
+```json
+{
+  "type": "session.update",
+  "session": {
+    "type": "realtime",
+    "instructions": "...",
+    "audio": {
+      "input": {
+        "turn_detection": { "type": "semantic_vad" },
+        "transcription": { "model": "whisper-1" }
+      }
+    }
+  }
+}
+```
+
+**Key requirements:**
+- `session.type: "realtime"` is **required** in every `session.update` — omitting it returns `missing_required_parameter`
+- `turn_detection` and `transcription` are nested under `session.audio.input`, **not** top-level session fields
+- `transcription.model` must be `"whisper-1"` (or another supported model — see guide)
+
+**What does NOT work (common mistakes):**
+```json
+// ❌ Missing session.type
+{ "session": { "instructions": "...", "turn_detection": {...} } }
+
+// ❌ Wrong field nesting (standard WebSocket API shape, not WebRTC)
+{ "session": { "type": "realtime", "input_audio_transcription": { "model": "whisper-1" } } }
+
+// ❌ Wrong transcription nesting
+{ "session": { "type": "realtime", "audio": { "input": { "input_audio_transcription": {...} } } } }
+```
+
+#### Transcript Timing
+
+OpenAI sends `conversation.item.input_audio_transcription.completed` **asynchronously** — it typically arrives after the assistant has already started or finished responding. Without handling this, the user's message bubble appears below the assistant's reply, which looks wrong.
+
+**Fix:** On `input_audio_buffer.committed`, immediately insert a pending user bubble (animated dots) with the `item_id`. When `.completed` arrives, find that bubble by `item_id` and replace the dots with the actual transcript text.
+
+#### WebRTC and Microphone Permissions
+
+The agent uses WebRTC for audio streaming. Users are prompted for microphone permission when starting a session. Permissions can be managed in browser settings.
+
+#### Reference Guides
+
+- [OpenAI Realtime Conversations Guide](https://developers.openai.com/api/docs/guides/realtime-conversations) — session setup, event schema, turn detection
+- [OpenAI Realtime Transcription Guide](https://developers.openai.com/api/docs/guides/realtime-transcription) — configuring input audio transcription, supported models, delta vs completed events
+
 ## Tech Stack
 
 | Layer | Choice |
@@ -226,26 +339,62 @@ Detail pages are now fully navigable via the event system. The LLM can:
 ```
 src/
 ├── app/
-│   ├── page.tsx                     # Home
+│   ├── page.tsx                          # Home
 │   ├── hospital-cover/
-│   │   ├── page.tsx                 # Hospital listing
-│   │   └── [slug]/page.tsx          # Hospital detail
+│   │   ├── page.tsx                      # Hospital listing
+│   │   └── [slug]/page.tsx               # Hospital detail
 │   ├── extras-cover/
-│   │   ├── page.tsx                 # Extras listing
-│   │   └── [slug]/page.tsx          # Extras detail
+│   │   ├── page.tsx                      # Extras listing
+│   │   └── [slug]/page.tsx               # Extras detail
+│   ├── api/
+│   │   └── openai-ephemeral-token/
+│   │       └── route.ts                  # Server-side ephemeral token endpoint
 │   ├── layout.tsx
 │   └── globals.css
 ├── components/
-│   ├── layout/                      # Navbar, Footer
-│   ├── home/                        # HeroBanner, CategoryCards
-│   ├── hospital-cover/              # ProductCard, ProductCarousel
-│   └── product/                     # ProductHeader, ServicesList
+│   ├── layout/
+│   │   ├── Navbar.tsx                    # Responsive nav with mobile slide-out menu
+│   │   ├── Footer.tsx
+│   │   ├── AppEventListener.tsx          # Handles app:* custom events from AI agents
+│   │   └── ElevenLabsWidget.tsx          # ElevenLabs Convai voice widget + tool bridge
+│   ├── OpenAIRealTimeVoiceAgent/
+│   │   ├── index.tsx                     # Floating chat UI (collapsed icon + panel)
+│   │   ├── useVoiceSession.ts            # WebRTC session lifecycle and event handling
+│   │   ├── useTranscript.ts              # Conversation transcript state
+│   │   ├── getSystemPrompt.ts            # Agent system prompt
+│   │   └── types.ts                      # AgentStatus, TranscriptMessage
+│   ├── home/
+│   │   ├── HeroBanner.tsx
+│   │   └── CategoryCards.tsx
+│   ├── hospital-cover/
+│   │   ├── ProductCard.tsx
+│   │   └── ProductCarousel.tsx
+│   ├── product/
+│   │   ├── ProductHeader.tsx
+│   │   └── ServicesList.tsx
+│   └── ui/                               # shadcn/ui primitives
 ├── lib/
-│   └── products.ts                  # Product types, adapters, and utilities
+│   └── products.ts                       # Product types, adapters, and utilities
 └── data/
     ├── bupa_hospital_cover_products.json
     └── bupa_extras_cover_products.json
 ```
+
+## Environment Variables
+
+Create a `.env.local` file at the project root. All variables are optional depending on which features you want enabled.
+
+```env
+# OpenAI Realtime Voice Agent
+OPENAI_API_KEY=sk-...                           # Your OpenAI API key
+OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview   # Realtime API model identifier
+
+# Feature flags — set to "true" to enable each widget
+ENABLE_OPENAI_VOICE_AGENT=true                  # OpenAI Realtime floating voice widget
+ENABLE_ELEVENLABS_WIDGET=true                   # ElevenLabs Convai voice widget
+```
+
+Both voice widgets are **disabled by default** and can be enabled independently.
 
 ## Getting Started
 

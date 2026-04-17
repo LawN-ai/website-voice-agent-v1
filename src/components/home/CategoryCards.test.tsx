@@ -17,6 +17,6 @@ describe('CategoryCards', () => {
     expect(screen.getByText('Hospital Cover')).toBeInTheDocument()
     expect(screen.getByText('Extras Cover')).toBeInTheDocument()
     expect(screen.getByText('Combined Cover')).toBeInTheDocument()
-    expect(screen.getByText('Why Dupa?')).toBeInTheDocument()
+    expect(screen.getByText('Why ABC?')).toBeInTheDocument()
   })
 })

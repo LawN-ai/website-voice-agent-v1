@@ -1,3 +1,25 @@
+15-APR-2026
+- Phase 2 complete: Added tool calling to OpenAI Realtime Voice Agent — navigate_to_page, get_available_products, scroll_to_product — with full XML system prompt, 16 unit tests, and graceful error recovery on malformed tool arguments
+- Fix (useVoiceSession): Wrapped handleFunctionCall body in try/catch to prevent unhandled Promise rejections from JSON.parse failures; narrowed output type cast in response.done to two focused interfaces; added deps comment
+- Task 6 (useVoiceSession): Wired tool calling — imports toolDefinitions/executeToolCall, adds handleFunctionCall callback, splits response.done to handle function_call outputs, and injects tools into session.update payload
+
+
+- Task 2 (useToolCalling): Implemented navigate_to_page tool executor using TDD; dispatches app:navigate events, returns success responses with context-aware suggested_next_action hints for product category pages; 9 tests passing
+- Docs: Updated README project structure with all component files; consolidated all environment variables into one section; corrected ENABLE_ELEVENLABS_WIDGET flag name
+- Docs: Expanded README with detailed OpenAI Realtime Voice Agent section covering architecture, correct session.update schema, transcript timing fix, and reference guides
+- Fix (Navbar): Added X close button to mobile slide-out menu with auto-focus on open; added inert attribute when closed to prevent invisible tab stops
+- Fix (OpenAIRealTimeVoiceAgent): Raised floating button and panel above footer (bottom-24)
+- Fix (OpenAIRealTimeVoiceAgent): Corrected session.update schema for WebRTC calls API — added required session.type and moved turn_detection/transcription under audio.input; user speech transcripts now appear correctly in chat
+- Fix (OpenAIRealTimeVoiceAgent): User transcript bubble now appears immediately as a placeholder (bouncing dots) on speech commit, then fills in with text when transcription completes — resolves ordering issue where agent reply appeared before user message
+- Task 9 (Documentation): Updated changelog and README to document OpenAIRealTimeVoiceAgent component, required environment variables, feature control via env flags, and WebRTC/microphone permission notes
+- Quality fix (OpenAIRealTimeVoiceAgent): Removed duplicate isVoiceOn state; isConnected is now single source of truth for voice toggle; replaced inline style with Tailwind h-[420px]; added startSession call assertion test (9 tests passing)
+- Task 7 (OpenAIRealTimeVoiceAgent UI): Implemented floating voice chat widget component with collapsed icon and expanded panel states; includes voice toggle, transcript display, text input, and status indicator; 8 unit tests passing
+- Task 6 (useVoiceSession Hook): Implemented WebRTC peer connection hook for OpenAI Realtime Voice Agent; manages RTC connection lifecycle, audio stream handling, data channel messaging, and status transitions; includes error handling and cleanup on session end
+
+14-APR-2026
+- Task 5 (useTranscript Hook): Implemented TDD hook with 6 unit tests; manages conversation transcript state with addUserMessage, appendAssistantDelta, clear, and finaliseAssistantMessage methods; accumulates assistant deltas into single messages
+- Task 4 (Ephemeral Token API Route): Implemented POST /api/openai-ephemeral-token route using TDD; calls OpenAI realtime/client_secrets endpoint server-side to generate ephemeral session tokens; all 5 tests passing
+
 12-APR-2026
 - Completed scroll-to-product feature: ProductCarousel scrolls to selected products with persistent orange highlight ribbon; page-aware product filtering; E2E testing verified
 - Task 4 (scroll-to-product): Enhanced Test 2 with computed style assertions for ribbon visibility - added window.getComputedStyle() checks to verify display property changes from 'none' to 'block' when highlight class is applied; tests fail correctly (expected) until CSS is implemented in Task 5

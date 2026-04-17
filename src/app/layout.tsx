@@ -5,6 +5,7 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { AppEventListener } from '@/components/layout/AppEventListener'
 import { ElevenLabsWidget } from '@/components/layout/ElevenLabsWidget'
+import { OpenAIRealTimeVoiceAgent } from '@/components/OpenAIRealTimeVoiceAgent'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -12,7 +13,7 @@ const geistSans = Geist({
 })
 
 export const metadata: Metadata = {
-  title: 'Dupa Health Insurance',
+  title: 'ABC Health Insurance',
   description: 'Quality health cover for every stage of life',
 }
 
@@ -32,7 +33,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
           {children}
         </main>
         <Footer />
-        <ElevenLabsWidget />
+        {process.env.ENABLE_ELEVENLABS_WIDGET === 'true' && <ElevenLabsWidget />}
+        {process.env.ENABLE_OPENAI_VOICE_AGENT === 'true' && <OpenAIRealTimeVoiceAgent />}
         <AppEventListener />
       </body>
     </html>

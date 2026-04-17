@@ -1,6 +1,6 @@
 [
   {
-    "product_name": "Basic Accident Only Hospital",
+    "product_name": "Basic Accident Only",
     "hospital_cover_level": "Basic",
     "price_per_week": "$19.20",
     "excess": "$750",
@@ -38,7 +38,7 @@
     ]
   },
   {
-    "product_name": "Basic Plus Starter Hospital",
+    "product_name": "Basic Plus Starter",
     "hospital_cover_level": "Basic Plus",
     "price_per_week": "$20.83",
     "excess": "$750",
@@ -76,7 +76,7 @@
     ]
   },
   {
-    "product_name": "Bronze Hospital",
+    "product_name": "Bronze Basic",
     "hospital_cover_level": "Bronze",
     "price_per_week": "$21.89",
     "excess": "$750",
@@ -114,7 +114,7 @@
     ]
   },
   {
-    "product_name": "Bronze Plus Select Hospital",
+    "product_name": "Bronze Plus Select",
     "hospital_cover_level": "Bronze Plus",
     "price_per_week": "$23.11",
     "excess": "$750",
@@ -152,7 +152,7 @@
     ]
   },
   {
-    "product_name": "Bronze Plus Advantage Hospital",
+    "product_name": "Bronze Plus Advantage",
     "hospital_cover_level": "Bronze Plus",
     "price_per_week": "$25.12",
     "excess": "$750",
@@ -190,7 +190,7 @@
     ]
   },
   {
-    "product_name": "Silver Plus Classic Hospital",
+    "product_name": "Silver Plus Classic",
     "hospital_cover_level": "Silver Plus",
     "price_per_week": "$28.00",
     "excess": "$750",
@@ -228,7 +228,7 @@
     ]
   },
   {
-    "product_name": "Silver Plus Advanced Hospital",
+    "product_name": "Silver Plus Advanced",
     "hospital_cover_level": "Silver Plus",
     "price_per_week": "$44.28",
     "excess": "$750",
@@ -266,7 +266,7 @@
     ]
   },
   {
-    "product_name": "Gold Comprehensive Hospital",
+    "product_name": "Gold Comprehensive",
     "hospital_cover_level": "Gold",
     "price_per_week": "$72.58",
     "excess": "$750",
