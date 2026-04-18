@@ -1,4 +1,8 @@
 18-APR-2026
+- Task 4 (Gemini Live Voice Agent): Implemented useToolCalling module with Gemini functionDeclarations format — three tools (navigate_to_page, get_available_products, scroll_to_product) with DOM event dispatching; all 16 tests passing
+- Task 3 (Gemini Live Voice Agent): Created foundational files for GeminiLiveVoiceAgent component — types.ts (AgentStatus, TranscriptMessage), useTranscript hook with message state management, getSystemPrompt with ABC Health Insurance assistant configuration; all 10 tests passing
+- Task 2 (Gemini Live Voice Agent): Added server-side ephemeral token API route at /api/gemini-ephemeral-token using TDD; mints single-use tokens via @google/genai authTokens.create with 30-min expiry; 5 tests pass
+- Task 1 (Gemini Live Voice Agent): Installed @google/genai SDK and added ENABLE_GEMINI_VOICE_AGENT, GEMINI_API_KEY, GEMINI_LIVE_MODEL env vars to .env.example and .env.local; all 112 tests pass
 - Design update (Safe theme): Applied Linear/Vercel-inspired redesign to home, hospital cover, and product detail pages — new typography (Inter Tight + Inter), off-white palette (#FAFAF7), soft green accent, hairline borders, sticky nav with blur, hero art card, clean product cards with updated badge pills; all 112 tests pass
 - added scroll buttons to top of carousel
 
