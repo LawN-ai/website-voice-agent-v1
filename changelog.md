@@ -1,4 +1,5 @@
 18-APR-2026
+- Added GeminiLiveVoiceAgent: independent Gemini Live API voice agent with mic toggle, transcript, text input, tool calling, and PCM audio playback via AudioContext
 - Task 7 (Gemini Live Voice Agent): Implemented GeminiLiveVoiceAgent floating UI panel — green accent (oklch(0.58 0.12 155)), Sparkles icon, collapsible panel with transcript, voice toggle, text input/send; all 9 tests passing
 - Fixed 4 TypeScript type errors in useGeminiLiveSession: responseModalities cast to Modality, toolDefinitions cast as any, onmessage typed as LiveServerMessage, onerror typed as ErrorEvent; all 7 tests pass, tsc --noEmit clean
 - Task 6 (Gemini Live Voice Agent): Implemented useGeminiLiveSession hook — fetches ephemeral token, requests mic via getUserMedia, connects to Gemini Live via @google/genai, pipes 16kHz PCM audio, handles model audio/transcriptions/tool calls; exposes startSession, endSession, sendTextMessage; all 7 tests passing
