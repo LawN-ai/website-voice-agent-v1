@@ -24,7 +24,7 @@ function ArrowButton({ direction, onClick, disabled }: ArrowButtonProps) {
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm text-[#0057B8] hover:bg-[#EAF4FB] disabled:opacity-30 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none flex-shrink-0 self-center"
+      className="hidden md:grid place-items-center w-10 h-10 rounded-full bg-white border border-[#E8E8E0] text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FAFAF7] hover:border-[#0A0A0A] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-[#0A0A0A] disabled:hover:border-[#E8E8E0] transition-colors focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 outline-none flex-shrink-0 self-center"
     >
       {direction === 'prev' ? (
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -148,26 +148,32 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
     <section
       data-component="ProductCarousel"
       aria-label={ariaLabel}
-      className="py-10 md:py-16 bg-gray-50"
+      className="py-16 md:py-[72px] bg-[#FAFAF7]"
     >
-      <div className="max-w-6xl mx-auto px-4">
-        <h2 className="text-2xl font-bold text-gray-900 mb-8">{heading}</h2>
-        <div className="flex items-start gap-3">
+      <div className="max-w-[1180px] mx-auto px-7">
+        <div className="flex justify-between items-center mb-8 gap-6 flex-wrap">
+          <h2 className="font-display font-semibold text-[28px] tracking-[-0.025em] text-[#0A0A0A] m-0">
+            {heading}
+          </h2>
+        </div>
+        <div className="flex items-center gap-4">
           <ArrowButton direction="prev" onClick={handleScrollPrev} disabled={atStart} />
 
           <div
             ref={scrollRef}
             onScroll={updateScrollState}
             onKeyDown={handleKeyDown}
-            className="relative flex gap-4 overflow-x-auto scroll-smooth pb-4 flex-1 focus:outline-none [scroll-snap-type:x_mandatory]"
+            className="overflow-x-auto overflow-y-hidden scroll-smooth flex-1 min-w-0 border border-[#E8E8E0] rounded-[14px] bg-white focus:outline-none [scroll-snap-type:x_mandatory] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             tabIndex={0}
             aria-label="Scroll through products using arrow keys"
           >
-            {products.map(product => (
-              <div key={slugify(product.product_name)} className="snap-start">
-                <ProductCard product={product} />
-              </div>
-            ))}
+            <div className="flex gap-4 p-1 w-max items-stretch">
+              {products.map(product => (
+                <div key={slugify(product.product_name)} className="snap-start h-full">
+                  <ProductCard product={product} />
+                </div>
+              ))}
+            </div>
           </div>
 
           <ArrowButton direction="next" onClick={handleScrollNext} disabled={atEnd} />

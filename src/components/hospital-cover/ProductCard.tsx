@@ -2,14 +2,27 @@ import Link from 'next/link'
 import { CoverProduct, CoverService, slugify } from '@/lib/products'
 
 interface BadgeConfig {
-  style: string
+  bg: string
+  color: string
   label: string
 }
 
 const BADGE_CONFIG: Record<CoverService['cover_level'], BadgeConfig> = {
-  included: { style: 'bg-[#1a7f4b] text-white', label: 'Included' },
-  restricted: { style: 'bg-[#e07b00] text-white', label: 'Restricted' },
-  excluded: { style: 'bg-[#c0392b] text-white', label: 'Excluded' },
+  included: {
+    bg: 'oklch(0.94 0.05 155)',
+    color: 'oklch(0.38 0.09 155)',
+    label: 'Included',
+  },
+  restricted: {
+    bg: 'oklch(0.95 0.05 75)',
+    color: 'oklch(0.45 0.10 70)',
+    label: 'Restricted',
+  },
+  excluded: {
+    bg: '#F3F3EE',
+    color: '#8F8F87',
+    label: 'Excluded',
+  },
 }
 
 interface ServiceBadgeProps {
@@ -17,11 +30,13 @@ interface ServiceBadgeProps {
 }
 
 function ServiceBadge({ level }: ServiceBadgeProps) {
+  const cfg = BADGE_CONFIG[level]
   return (
     <span
-      className={`text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap w-[80px] text-center flex-shrink-0 ${BADGE_CONFIG[level].style}`}
+      className="inline-flex items-center justify-center text-xs font-medium w-[76px] py-1 rounded-full whitespace-nowrap flex-shrink-0"
+      style={{ background: cfg.bg, color: cfg.color }}
     >
-      {BADGE_CONFIG[level].label}
+      {cfg.label}
     </span>
   )
 }
@@ -32,8 +47,8 @@ interface ServiceRowProps {
 
 function ServiceRow({ service }: ServiceRowProps) {
   return (
-    <li className="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0 gap-2">
-      <span className="text-sm text-gray-700">{service.service}</span>
+    <li className="grid grid-cols-[1fr_auto] gap-3 items-center py-2.5 border-t border-[#E8E8E0] text-[13px]">
+      <span className="text-[#0A0A0A]">{service.service}</span>
       <ServiceBadge level={service.cover_level} />
     </li>
   )
@@ -52,37 +67,39 @@ export function ProductCard({ product }: ProductCardProps) {
     <div className="relative">
       <article
         data-component="ProductCard"
-        className="flex flex-col w-72 border border-gray-200 rounded-xl overflow-hidden shadow-sm bg-white flex-shrink-0"
+        className="flex flex-col w-[84vw] md:w-[300px] h-full border border-[#E8E8E0] rounded-[14px] overflow-hidden bg-white flex-shrink-0 hover:border-[#0A0A0A] hover:-translate-y-0.5 transition-all duration-200"
       >
         {/* Header */}
-        <div data-component="ProductCardHeader" className="bg-gradient-to-br from-[#0057B8] to-[#00A9E0] text-white p-4">
-          <span className="text-xs font-semibold uppercase tracking-widest opacity-75 bg-white/20 px-2 py-0.5 rounded-full">
+        <div data-component="ProductCardHeader" className="px-6 pt-7 pb-6 border-b border-[#E8E8E0] flex flex-col gap-1">
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8F8F87] mb-2">
             {product.cover_level_label}
           </span>
-          <h3 className="font-bold text-base mt-2 mb-3 leading-snug">{product.product_name}</h3>
-          <div className="text-2xl font-extrabold">
+          <h3 className="font-display font-semibold text-[20px] tracking-[-0.02em] text-[#0A0A0A] m-0 mb-4">
+            {product.product_name}
+          </h3>
+          <div className="font-display font-semibold text-[42px] tracking-[-0.03em] leading-none flex items-baseline gap-1">
             {product.price_per_week}
-            <span className="text-sm font-normal opacity-80"> /week</span>
+            <small className="text-[13px] text-[#5A5A55] font-medium tracking-normal">/week</small>
           </div>
           {product.excess && (
-            <div className="text-xs opacity-70 mt-0.5">{product.excess} excess</div>
+            <div className="text-[13px] text-[#5A5A55] mt-1">{product.excess} excess</div>
           )}
         </div>
 
         {/* Select Button Top */}
-        <div data-component="ProductCardSelectButtonTop" className="px-3 pt-3 pb-2">
+        <div data-component="ProductCardSelectButtonTop" className="px-6 pt-5 pb-0">
           <Link
             href={`/${product.cover_type}-cover/${slug}`}
             aria-label={selectLabel}
-            className="block w-full text-center bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-2.5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
+            className="block w-full text-center bg-[#0A0A0A] hover:opacity-90 text-[#FAFAF7] font-medium text-[13px] py-3 rounded-[10px] transition-opacity focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
           >
             Select
           </Link>
         </div>
 
         {/* Services */}
-        <div data-component="ProductCardServices" className="flex-1 px-3 py-2">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
+        <div data-component="ProductCardServices" className="flex-1 px-6 pt-5">
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5A5A55] mb-2">
             {servicesLabel}
           </p>
           <ul>
@@ -92,19 +109,19 @@ export function ProductCard({ product }: ProductCardProps) {
           </ul>
         </div>
 
-        {/* Select CTA */}
-        <div data-component="ProductCardSelectButtonBottom" className="p-3 pt-0">
+        {/* Select CTA Bottom */}
+        <div data-component="ProductCardSelectButtonBottom" className="px-6 py-6 border-t border-[#E8E8E0] mt-5">
           <Link
             href={`/${product.cover_type}-cover/${slug}`}
             aria-label={selectLabel}
-            className="block w-full text-center bg-[#0057B8] hover:bg-[#004a9e] text-white font-semibold py-2.5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-[#0057B8] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
+            className="block w-full text-center bg-[#0A0A0A] hover:opacity-90 text-[#FAFAF7] font-medium text-[13px] py-3 rounded-[10px] transition-opacity focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 outline-none min-h-[44px] flex items-center justify-center"
           >
-            Select
+            Select {product.cover_level_label}
           </Link>
         </div>
       </article>
 
-      {/* Highlight Ribbon - shown when parent article has 'highlight' class via CSS rule in globals.css */}
+      {/* Highlight Ribbon */}
       <div
         data-component="ProductCardHighlightRibbon"
         className="absolute -top-1 -right-1"
