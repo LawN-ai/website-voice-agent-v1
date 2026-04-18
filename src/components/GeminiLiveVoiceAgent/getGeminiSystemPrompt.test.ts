@@ -1,4 +1,4 @@
-import { getSystemPrompt } from './getSystemPrompt'
+import { getSystemPrompt } from './getGeminiSystemPrompt'
 
 describe('getSystemPrompt', () => {
   it('returns a non-empty string', () => {

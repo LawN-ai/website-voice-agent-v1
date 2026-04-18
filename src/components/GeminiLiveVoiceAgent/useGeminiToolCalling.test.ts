@@ -1,4 +1,4 @@
-import { toolDefinitions, executeToolCall } from './useToolCalling'
+import { toolDefinitions, executeToolCall } from './useGeminiToolCalling'
 
 describe('toolDefinitions', () => {
   it('contains exactly three tools', () => {

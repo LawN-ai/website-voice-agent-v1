@@ -4,8 +4,8 @@ import { useState, useRef, useCallback } from 'react'
 import { GoogleGenAI } from '@google/genai'
 import type { Modality, LiveServerMessage } from '@google/genai'
 import type { AgentStatus } from './types'
-import { getSystemPrompt } from './getSystemPrompt'
-import { toolDefinitions, executeToolCall } from './useToolCalling'
+import { getSystemPrompt } from './getGeminiSystemPrompt'
+import { toolDefinitions, executeToolCall } from './useGeminiToolCalling'
 import { useAudioQueue } from './useAudioQueue'
 
 interface UseGeminiLiveSessionProps {
@@ -131,7 +131,7 @@ export function useGeminiLiveSession({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       micStreamRef.current = stream
 
-      const ai = new GoogleGenAI({ apiKey: tokenData.name })
+      const ai = new GoogleGenAI({ apiKey: tokenData.name, httpOptions: { apiVersion: 'v1alpha' } })
       const session = await ai.live.connect({
         model: tokenData.model,
         config: {
