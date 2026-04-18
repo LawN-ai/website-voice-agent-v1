@@ -155,6 +155,10 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
           <h2 className="font-display font-semibold text-[28px] tracking-[-0.025em] text-[#0A0A0A] m-0">
             {heading}
           </h2>
+          <div className="hidden md:flex gap-2">
+            <ArrowButton direction="prev" onClick={handleScrollPrev} disabled={atStart} />
+            <ArrowButton direction="next" onClick={handleScrollNext} disabled={atEnd} />
+          </div>
         </div>
         <div className="flex items-center gap-4">
           <ArrowButton direction="prev" onClick={handleScrollPrev} disabled={atStart} />

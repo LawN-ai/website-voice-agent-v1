@@ -1,5 +1,4 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import { fireEvent } from '@testing-library/react'
 import { ProductCarousel } from './ProductCarousel'
 import { getProducts, toHospitalCoverProduct } from '@/lib/products'
 
@@ -38,8 +37,8 @@ describe('ProductCarousel', () => {
         heading="Choose your hospital cover"
       />
     )
-    expect(screen.getByRole('button', { name: /previous product/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /next product/i })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /previous product/i })[0]).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /next product/i })[0]).toBeInTheDocument()
   })
 
   it('previous button is disabled at the start', () => {
@@ -50,7 +49,7 @@ describe('ProductCarousel', () => {
         heading="Choose your hospital cover"
       />
     )
-    expect(screen.getByRole('button', { name: /previous product/i })).toBeDisabled()
+    expect(screen.getAllByRole('button', { name: /previous product/i })[0]).toBeDisabled()
   })
 
   it('renders the heading', () => {
