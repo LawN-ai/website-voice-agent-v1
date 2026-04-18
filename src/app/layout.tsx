@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/Footer'
 import { AppEventListener } from '@/components/layout/AppEventListener'
 import { ElevenLabsWidget } from '@/components/layout/ElevenLabsWidget'
 import { OpenAIRealTimeVoiceAgent } from '@/components/OpenAIRealTimeVoiceAgent'
+import { GeminiLiveVoiceAgent } from '@/components/GeminiLiveVoiceAgent'
 
 const inter = Inter({
   variable: '--font-inter',
@@ -44,9 +45,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
           {children}
         </main>
         <Footer />
+        <AppEventListener />
         {process.env.ENABLE_ELEVENLABS_WIDGET === 'true' && <ElevenLabsWidget />}
         {process.env.ENABLE_OPENAI_VOICE_AGENT === 'true' && <OpenAIRealTimeVoiceAgent />}
-        <AppEventListener />
+        {process.env.ENABLE_GEMINI_VOICE_AGENT === 'true' && <GeminiLiveVoiceAgent />}
       </body>
     </html>
   )

@@ -1,4 +1,13 @@
 18-APR-2026
+- Added GeminiLiveVoiceAgent: independent Gemini Live API voice agent with mic toggle, transcript, text input, tool calling, and PCM audio playback via AudioContext
+- Task 7 (Gemini Live Voice Agent): Implemented GeminiLiveVoiceAgent floating UI panel — green accent (oklch(0.58 0.12 155)), Sparkles icon, collapsible panel with transcript, voice toggle, text input/send; all 9 tests passing
+- Fixed 4 TypeScript type errors in useGeminiLiveSession: responseModalities cast to Modality, toolDefinitions cast as any, onmessage typed as LiveServerMessage, onerror typed as ErrorEvent; all 7 tests pass, tsc --noEmit clean
+- Task 6 (Gemini Live Voice Agent): Implemented useGeminiLiveSession hook — fetches ephemeral token, requests mic via getUserMedia, connects to Gemini Live via @google/genai, pipes 16kHz PCM audio, handles model audio/transcriptions/tool calls; exposes startSession, endSession, sendTextMessage; all 7 tests passing
+- Task 5 (Gemini Live Voice Agent): Implemented useAudioQueue hook for gapless PCM audio playback — decodes base64 24kHz 16-bit signed PCM chunks, schedules AudioBufferSourceNodes via Web Audio API with precise timing, supports interrupt(); all 6 tests passing
+- Task 4 (Gemini Live Voice Agent): Implemented useToolCalling module with Gemini functionDeclarations format — three tools (navigate_to_page, get_available_products, scroll_to_product) with DOM event dispatching; all 16 tests passing
+- Task 3 (Gemini Live Voice Agent): Created foundational files for GeminiLiveVoiceAgent component — types.ts (AgentStatus, TranscriptMessage), useTranscript hook with message state management, getSystemPrompt with ABC Health Insurance assistant configuration; all 10 tests passing
+- Task 2 (Gemini Live Voice Agent): Added server-side ephemeral token API route at /api/gemini-ephemeral-token using TDD; mints single-use tokens via @google/genai authTokens.create with 30-min expiry; 5 tests pass
+- Task 1 (Gemini Live Voice Agent): Installed @google/genai SDK and added ENABLE_GEMINI_VOICE_AGENT, GEMINI_API_KEY, GEMINI_LIVE_MODEL env vars to .env.example and .env.local; all 112 tests pass
 - Design update (Safe theme): Applied Linear/Vercel-inspired redesign to home, hospital cover, and product detail pages — new typography (Inter Tight + Inter), off-white palette (#FAFAF7), soft green accent, hairline borders, sticky nav with blur, hero art card, clean product cards with updated badge pills; all 112 tests pass
 - added scroll buttons to top of carousel
 
