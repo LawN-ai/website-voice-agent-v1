@@ -1,3 +1,7 @@
+18-APR-2026
+- Design update (Safe theme): Applied Linear/Vercel-inspired redesign to home, hospital cover, and product detail pages — new typography (Inter Tight + Inter), off-white palette (#FAFAF7), soft green accent, hairline borders, sticky nav with blur, hero art card, clean product cards with updated badge pills; all 112 tests pass
+- added scroll buttons to top of carousel
+
 15-APR-2026
 - Phase 2 complete: Added tool calling to OpenAI Realtime Voice Agent — navigate_to_page, get_available_products, scroll_to_product — with full XML system prompt, 16 unit tests, and graceful error recovery on malformed tool arguments
 - Fix (useVoiceSession): Wrapped handleFunctionCall body in try/catch to prevent unhandled Promise rejections from JSON.parse failures; narrowed output type cast in response.done to two focused interfaces; added deps comment

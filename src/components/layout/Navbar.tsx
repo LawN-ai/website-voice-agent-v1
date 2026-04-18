@@ -22,31 +22,12 @@ function NavLinks({ onClick }: NavLinksProps) {
           href={link.href}
           onClick={onClick}
           data-component="NavbarLink"
-          className="text-white hover:text-blue-200 transition-colors text-sm font-medium focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0057B8] rounded outline-none px-1"
+          className="text-[#5A5A55] hover:text-[#0A0A0A] transition-colors text-sm font-medium focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 rounded outline-none px-1 py-3.5 border-b border-[#E8E8E0] md:border-0 md:py-0"
         >
           {link.label}
         </Link>
       ))}
     </>
-  )
-}
-
-function CloseIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <line x1="2" y1="2" x2="18" y2="18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-      <line x1="18" y1="2" x2="2" y2="18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function HamburgerIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <rect y="3" width="22" height="2.5" rx="1.25" fill="currentColor" />
-      <rect y="10" width="22" height="2.5" rx="1.25" fill="currentColor" />
-      <rect y="17" width="22" height="2.5" rx="1.25" fill="currentColor" />
-    </svg>
   )
 }
 
@@ -69,7 +50,6 @@ function getMenuLabel(isOpen: boolean): string {
 export function Navbar() {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
 
   const handleClose = useCallback(() => {
     setOpen(false)
@@ -81,10 +61,6 @@ export function Navbar() {
   }
 
   useEffect(() => {
-    if (open) closeButtonRef.current?.focus()
-  }, [open])
-
-  useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       closeMenuOnEscape(event, open, setOpen, triggerRef)
     }
@@ -93,22 +69,43 @@ export function Navbar() {
   }, [open])
 
   return (
-    <header data-component="Navbar" className="bg-[#0057B8] text-white">
+    <header
+      data-component="Navbar"
+      className="sticky top-0 z-50 border-b border-[#E8E8E0] bg-[#FAFAF7]/85 backdrop-blur-md"
+    >
       <nav
         aria-label="Main navigation"
-        className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between"
+        className="max-w-[1180px] mx-auto px-7 h-[68px] flex items-center justify-between"
       >
         <Link
           href="/"
           data-component="NavbarBrand"
-          className="font-bold text-lg tracking-tight text-white hover:text-blue-200 focus-visible:ring-2 focus-visible:ring-white rounded outline-none"
+          className="flex items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-[#0A0A0A] rounded outline-none"
         >
-          ABC Health Insurance
+          <span
+            className="w-[26px] h-[26px] rounded-[6px] bg-[#0A0A0A] text-[#FAFAF7] grid place-items-center font-display font-semibold text-sm leading-none"
+            aria-hidden="true"
+          >
+            A
+          </span>
+          <span
+            data-component="NavbarBrand"
+            className="font-display font-semibold text-[15.5px] tracking-[-0.01em] text-[#0A0A0A]"
+          >
+            ABC Health Insurance
+          </span>
         </Link>
 
         {/* Desktop links */}
-        <div data-component="NavbarDesktopLinks" className="hidden md:flex items-center gap-6">
+        <div data-component="NavbarDesktopLinks" className="hidden md:flex items-center gap-7">
           <NavLinks />
+          <Link
+            href="/hospital-cover"
+            data-component="NavbarGetQuote"
+            className="text-sm font-medium px-[18px] py-2.5 border border-[#E8E8E0] rounded-[10px] text-[#0A0A0A] hover:border-[#0A0A0A] transition-colors focus-visible:ring-2 focus-visible:ring-[#0A0A0A] outline-none"
+          >
+            Get a Quote
+          </Link>
         </div>
 
         {/* Mobile hamburger button */}
@@ -120,38 +117,53 @@ export function Navbar() {
           aria-expanded={open}
           aria-controls="mobile-nav-menu"
           onClick={handleMenuToggle}
-          className="md:hidden inline-flex items-center justify-center size-8 rounded-lg text-white hover:bg-[#004a9e] focus-visible:ring-2 focus-visible:ring-white outline-none"
+          className="md:hidden inline-flex flex-col gap-1 items-center justify-center w-10 h-10 rounded-lg border border-[#E8E8E0] bg-white focus-visible:ring-2 focus-visible:ring-[#0A0A0A] outline-none"
         >
-          <HamburgerIcon />
+          <span
+            className={`block w-[18px] h-[1.5px] bg-[#0A0A0A] transition-transform duration-200 ${open ? 'translate-y-[5.5px] rotate-45' : ''}`}
+          />
+          <span
+            className={`block w-[18px] h-[1.5px] bg-[#0A0A0A] transition-opacity duration-200 ${open ? 'opacity-0' : ''}`}
+          />
+          <span
+            className={`block w-[18px] h-[1.5px] bg-[#0A0A0A] transition-transform duration-200 ${open ? '-translate-y-[5.5px] -rotate-45' : ''}`}
+          />
         </button>
       </nav>
 
-      {/* Mobile menu overlay */}
+      {/* Mobile menu — slide down */}
       <div
         data-component="NavbarMobileMenu"
         id="mobile-nav-menu"
         aria-hidden={!open}
         inert={!open}
-        className={`fixed inset-y-0 right-0 z-50 w-64 bg-[#0057B8] shadow-lg flex flex-col transition-transform duration-200 ${open ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-96' : 'max-h-0'}`}
       >
-        <div className="flex justify-end px-4 py-4">
-          <button
-            ref={closeButtonRef}
-            type="button"
-            data-component="NavbarMobileCloseButton"
-            aria-label="Close menu"
-            onClick={handleClose}
-            className="inline-flex items-center justify-center size-8 rounded-lg text-white hover:bg-[#004a9e] focus-visible:ring-2 focus-visible:ring-white outline-none"
-          >
-            <CloseIcon />
-          </button>
-        </div>
         <nav
           data-component="NavbarMobileLinks"
           aria-label="Mobile navigation"
-          className="flex flex-col gap-6 px-6"
+          className="flex flex-col px-5 pb-5 bg-[#FAFAF7] border-b border-[#E8E8E0]"
         >
+          <div className="flex justify-end py-2">
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={handleClose}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E8E8E0] bg-white text-[#0A0A0A] focus-visible:ring-2 focus-visible:ring-[#0A0A0A] outline-none"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
           <NavLinks onClick={handleClose} />
+          <Link
+            href="/hospital-cover"
+            onClick={handleClose}
+            className="mt-3 text-sm font-medium px-[18px] py-3 border border-[#E8E8E0] rounded-[10px] text-[#0A0A0A] hover:border-[#0A0A0A] transition-colors text-center focus-visible:ring-2 focus-visible:ring-[#0A0A0A] outline-none"
+          >
+            Get a Quote
+          </Link>
         </nav>
       </div>
     </header>
