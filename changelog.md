@@ -1,4 +1,6 @@
 18-APR-2026
+- Task 6 (Gemini Live Voice Agent): Implemented useGeminiLiveSession hook — fetches ephemeral token, requests mic via getUserMedia, connects to Gemini Live via @google/genai, pipes 16kHz PCM audio, handles model audio/transcriptions/tool calls; exposes startSession, endSession, sendTextMessage; all 7 tests passing
+- Task 5 (Gemini Live Voice Agent): Implemented useAudioQueue hook for gapless PCM audio playback — decodes base64 24kHz 16-bit signed PCM chunks, schedules AudioBufferSourceNodes via Web Audio API with precise timing, supports interrupt(); all 6 tests passing
 - Task 4 (Gemini Live Voice Agent): Implemented useToolCalling module with Gemini functionDeclarations format — three tools (navigate_to_page, get_available_products, scroll_to_product) with DOM event dispatching; all 16 tests passing
 - Task 3 (Gemini Live Voice Agent): Created foundational files for GeminiLiveVoiceAgent component — types.ts (AgentStatus, TranscriptMessage), useTranscript hook with message state management, getSystemPrompt with ABC Health Insurance assistant configuration; all 10 tests passing
 - Task 2 (Gemini Live Voice Agent): Added server-side ephemeral token API route at /api/gemini-ephemeral-token using TDD; mints single-use tokens via @google/genai authTokens.create with 30-min expiry; 5 tests pass
