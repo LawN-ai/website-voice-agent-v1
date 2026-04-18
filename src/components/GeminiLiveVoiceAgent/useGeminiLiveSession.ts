@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback } from 'react'
 import { GoogleGenAI } from '@google/genai'
+import type { Modality, LiveServerMessage } from '@google/genai'
 import type { AgentStatus } from './types'
 import { getSystemPrompt } from './getSystemPrompt'
 import { toolDefinitions, executeToolCall } from './useToolCalling'
@@ -53,8 +54,8 @@ export function useGeminiLiveSession({
 
   const audioQueue = useAudioQueue()
 
-  const handleMessage = useCallback((response: Record<string, unknown>) => {
-    const content = response.serverContent as Record<string, unknown> | undefined
+  const handleMessage = useCallback((response: LiveServerMessage) => {
+    const content = (response as any).serverContent as Record<string, unknown> | undefined
     if (content) {
       const modelTurn = content.modelTurn as { parts?: Array<{ inlineData?: { data: string } }> } | undefined
       if (modelTurn?.parts) {
@@ -96,7 +97,7 @@ export function useGeminiLiveSession({
       }
     }
 
-    const toolCall = response.toolCall as { functionCalls?: FunctionCall[] } | undefined
+    const toolCall = (response as any).toolCall as { functionCalls?: FunctionCall[] } | undefined
     if (toolCall?.functionCalls?.length) {
       setStatus('thinking')
       Promise.all(
@@ -134,9 +135,9 @@ export function useGeminiLiveSession({
       const session = await ai.live.connect({
         model: tokenData.model,
         config: {
-          responseModalities: ['AUDIO'],
+          responseModalities: ['AUDIO' as Modality],
           systemInstruction: { parts: [{ text: getSystemPrompt() }] },
-          tools: [{ functionDeclarations: toolDefinitions }],
+          tools: [{ functionDeclarations: toolDefinitions as any }],
           inputAudioTranscription: {},
           outputAudioTranscription: {},
         },
@@ -145,8 +146,8 @@ export function useGeminiLiveSession({
             setIsConnected(true)
             setStatus('listening')
           },
-          onmessage: (response: Record<string, unknown>) => handleMessage(response),
-          onerror: (e: Error) => {
+          onmessage: (response: LiveServerMessage) => handleMessage(response),
+          onerror: (e: ErrorEvent) => {
             setError(e?.message ?? 'Connection error')
             setIsConnected(false)
             setStatus('idle')
