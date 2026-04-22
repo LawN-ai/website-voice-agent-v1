@@ -529,7 +529,7 @@ The `GeminiLiveVoiceAgent` is instrumented with [Langfuse](https://langfuse.com)
 
 | Event | Langfuse type | Trigger |
 |---|---|---|
-| User speech transcript | Event (`user-input`) | Each `inputTranscription` from Gemini Live |
+| User speech transcript | Span (`user-input`) | Each `inputTranscription` from Gemini Live |
 | Assistant response | Generation (`assistant-output`) | On `turnComplete` with fully assembled text |
 | Tool call + result | Tool span (`<toolName>`) | After each tool executes |
 
