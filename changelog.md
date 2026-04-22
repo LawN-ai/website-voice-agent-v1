@@ -1,4 +1,5 @@
 22-APR-2026
+- Fixed 3 runtime bugs in Langfuse trace route: changed user_input from asType 'event' to 'span' (LangfuseEvent has no update()), wrapped all startActiveObservation calls in propagateAttributes to correctly set sessionId/tags/metadata on traces; all 11 tests pass.
 - Added Langfuse AI observability to GeminiLiveVoiceAgent — voice sessions, user inputs, assistant outputs, and tool calls are traced via /api/langfuse/trace
 - Task 5 (Langfuse observability): Integrated useLangfuseTrace into useGeminiLiveSession — logUserInput on inputTranscription, logAssistantOutput on turnComplete with accumulated text, logToolCall per tool execution, initSession on startSession; 2 new TDD tests added, all 184 tests pass.
 - Fixed langfuse trace route: added try/catch for malformed JSON (returns 400), added 400 for unknown event types, and added 4 span.update assertion tests; all 11 tests pass.
