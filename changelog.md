@@ -1,4 +1,5 @@
 22-APR-2026
+- Task 3 (Langfuse observability): Added POST /api/langfuse/trace route handling user_input, assistant_output, and tool_call event types via startActiveObservation; all 7 TDD tests pass. Added Request and Response class polyfills to jest.setup.ts for Web Fetch API support in jsdom.
 - Updated system prompt with conversation protocol - one idea rule and keep response concise and ideal for voice response.
 
 18-APR-2026
