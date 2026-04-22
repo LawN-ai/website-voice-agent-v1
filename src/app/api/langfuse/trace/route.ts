@@ -1,5 +1,5 @@
 import { langfuseSpanProcessor } from '@/lib/langfuse-otel'
-import { startActiveObservation } from '@langfuse/tracing'
+import { startActiveObservation, propagateAttributes } from '@langfuse/tracing'
 
 interface TracePayload {
   type: 'user_input' | 'assistant_output' | 'tool_call'
@@ -30,23 +30,29 @@ export async function POST(req: Request): Promise<Response> {
   const sessionId = body.sessionId
 
   if (body.type === 'user_input') {
-    await startActiveObservation(
-      'user-input',
-      async (span) => { span.update({ input: body.text }) },
-      { asType: 'event', sessionId, tags, metadata }
-    )
+    await propagateAttributes({ sessionId, tags, metadata }, async () => {
+      await startActiveObservation(
+        'user-input',
+        async (obs) => { obs.update({ input: body.text }) },
+        { asType: 'span' }
+      )
+    })
   } else if (body.type === 'assistant_output') {
-    await startActiveObservation(
-      'assistant-output',
-      async (span) => { span.update({ output: body.text, model }) },
-      { asType: 'generation', sessionId, tags, metadata }
-    )
+    await propagateAttributes({ sessionId, tags, metadata }, async () => {
+      await startActiveObservation(
+        'assistant-output',
+        async (obs) => { obs.update({ output: body.text, model }) },
+        { asType: 'generation' }
+      )
+    })
   } else if (body.type === 'tool_call') {
-    await startActiveObservation(
-      body.toolName ?? 'tool-call',
-      async (span) => { span.update({ input: body.args, output: body.result }) },
-      { asType: 'tool', sessionId, tags, metadata }
-    )
+    await propagateAttributes({ sessionId, tags, metadata }, async () => {
+      await startActiveObservation(
+        body.toolName ?? 'tool-call',
+        async (obs) => { obs.update({ input: body.args, output: body.result }) },
+        { asType: 'tool' }
+      )
+    })
   } else {
     return new Response('Unknown event type', { status: 400 })
   }

@@ -1,10 +1,12 @@
 import { POST } from './route'
 
 const mockStartActiveObservation = jest.fn()
+const mockPropagateAttributes = jest.fn()
 const mockForceFlush = jest.fn().mockResolvedValue(undefined)
 
 jest.mock('@langfuse/tracing', () => ({
   startActiveObservation: (...args: unknown[]) => mockStartActiveObservation(...args),
+  propagateAttributes: (params: unknown, fn: () => unknown) => mockPropagateAttributes(params, fn),
 }))
 
 jest.mock('@/lib/langfuse-otel', () => ({
@@ -18,6 +20,7 @@ beforeEach(() => {
       await callback({ update: jest.fn() })
     }
   )
+  mockPropagateAttributes.mockImplementation((_params: unknown, fn: () => unknown) => fn())
   process.env.LANGFUSE_ENV = 'test'
   process.env.LANGFUSE_AGENT_TYPE = 'gemini-live-voice'
   process.env.LANGFUSE_MODEL = 'gemini-3.1-flash-live-preview'
@@ -37,12 +40,12 @@ describe('POST /api/langfuse/trace', () => {
     expect(res.status).toBe(200)
   })
 
-  it('calls startActiveObservation with name "user-input" and asType "event" for user_input', async () => {
+  it('calls startActiveObservation with name "user-input" and asType "span" for user_input', async () => {
     await POST(makeRequest({ type: 'user_input', sessionId: 'sess-1', text: 'hello' }))
     expect(mockStartActiveObservation).toHaveBeenCalledWith(
       'user-input',
       expect.any(Function),
-      expect.objectContaining({ asType: 'event', sessionId: 'sess-1' })
+      expect.objectContaining({ asType: 'span' })
     )
   })
 
@@ -51,7 +54,7 @@ describe('POST /api/langfuse/trace', () => {
     expect(mockStartActiveObservation).toHaveBeenCalledWith(
       'assistant-output',
       expect.any(Function),
-      expect.objectContaining({ asType: 'generation', sessionId: 'sess-1' })
+      expect.objectContaining({ asType: 'generation' })
     )
   })
 
@@ -66,25 +69,19 @@ describe('POST /api/langfuse/trace', () => {
     expect(mockStartActiveObservation).toHaveBeenCalledWith(
       'navigate_to_page',
       expect.any(Function),
-      expect.objectContaining({ asType: 'tool', sessionId: 'sess-1' })
+      expect.objectContaining({ asType: 'tool' })
     )
   })
 
-  it('includes environment and agent_type in tags', async () => {
+  it('passes sessionId, environment tags, and model metadata to propagateAttributes', async () => {
     await POST(makeRequest({ type: 'user_input', sessionId: 'sess-1', text: 'hi' }))
-    expect(mockStartActiveObservation).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.any(Function),
-      expect.objectContaining({ tags: expect.arrayContaining(['test', 'gemini-live-voice']) })
-    )
-  })
-
-  it('includes model in metadata', async () => {
-    await POST(makeRequest({ type: 'user_input', sessionId: 'sess-1', text: 'hi' }))
-    expect(mockStartActiveObservation).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.any(Function),
-      expect.objectContaining({ metadata: { model: 'gemini-3.1-flash-live-preview' } })
+    expect(mockPropagateAttributes).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionId: 'sess-1',
+        tags: expect.arrayContaining(['test', 'gemini-live-voice']),
+        metadata: { model: 'gemini-3.1-flash-live-preview' },
+      }),
+      expect.any(Function)
     )
   })
 
