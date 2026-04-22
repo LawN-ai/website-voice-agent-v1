@@ -1,3 +1,6 @@
+22-APR-2026
+- Updated system prompt with conversation protocol - one idea rule and keep response concise and ideal for voice response.
+
 18-APR-2026
 - Added GeminiLiveVoiceAgent: independent Gemini Live API voice agent with mic toggle, transcript, text input, tool calling, and PCM audio playback via AudioContext
 - Task 7 (Gemini Live Voice Agent): Implemented GeminiLiveVoiceAgent floating UI panel — green accent (oklch(0.58 0.12 155)), Sparkles icon, collapsible panel with transcript, voice toggle, text input/send; all 9 tests passing
