@@ -50,10 +50,11 @@ Every trace includes the following tags and metadata for filtering and identific
 Owns all Langfuse firing logic. Provides:
 
 - `initSession()` — generates and stores `sessionId` UUID; called on `startSession()`
-- `startTurn()` — generates and stores `turnTraceId` UUID; called when new `inputTranscription` arrives
 - `logUserInput(text)` — fire-and-forget POST to `/api/langfuse/trace`
 - `logAssistantOutput(text)` — fire-and-forget POST to `/api/langfuse/trace`
 - `logToolCall(name, args, result)` — fire-and-forget POST to `/api/langfuse/trace`
+
+No `turnTraceId` is needed — each `startActiveObservation` call on the server creates its own OTel trace. All traces are linked in the Langfuse session view via the shared `sessionId`.
 
 All POST calls are fire-and-forget: no `await`, no `.catch()`, no error handling. The voice agent continues regardless of Langfuse availability.
 
@@ -64,20 +65,19 @@ Calls the `useLangfuseTrace` hook at the correct lifecycle points:
 | Event | Action |
 |---|---|
 | `startSession()` | `initSession()` |
-| First `inputTranscription` per turn | `startTurn()` then `logUserInput(text)` |
-| `turnComplete` | `logAssistantOutput(assembledText)` |
+| `inputTranscription` fires | `logUserInput(text)` |
+| `turnComplete` fires | `logAssistantOutput(assembledText)` |
 | Tool call executes + result returns | `logToolCall(name, args, result)` |
 
 ### Server-side: `/api/langfuse/trace/route.ts` (new)
 
-Uses the **low-level `langfuse` Node.js SDK** (not OTel-based — no `langfuse-otel.ts` needed).
+Uses **`@langfuse/tracing`** (OTel-based — the current Langfuse-recommended SDK for manual tracing). Initialised via the same `langfuse-otel.ts` singleton pattern documented in the policy chat assistant project, ensuring reliability in Next.js standalone builds.
 
 **Request payload (client → server):**
 ```ts
 {
   type: 'user_input' | 'assistant_output' | 'tool_call'
   sessionId: string
-  traceId: string
   text?: string                   // user_input, assistant_output
   toolName?: string               // tool_call
   args?: Record<string, unknown>  // tool_call
@@ -88,28 +88,47 @@ Uses the **low-level `langfuse` Node.js SDK** (not OTel-based — no `langfuse-o
 Tags and metadata (`environment`, `agent_type`, `model`) are **never sent from the client**. The API route reads them directly from server-side env vars.
 
 **Route behaviour:**
-1. Read `LANGFUSE_ENV`, `LANGFUSE_AGENT_TYPE`, `LANGFUSE_MODEL` from `process.env`
-2. Instantiate `new Langfuse({ secretKey, publicKey, host })`
-3. Reference trace: `langfuse.trace({ id: traceId, sessionId, name: 'voice-turn', tags: [env, agentType], metadata: { model } })`
-4. Append observation based on `type`:
-   - `user_input` → `trace.event({ name: 'user-input', input: text })`
-   - `assistant_output` → `trace.generation({ name: 'assistant-output', output: text, model })`
-   - `tool_call` → `trace.span({ name: toolName, input: args, output: result })`
-5. `await langfuse.flushAsync()` to ensure data is sent before the response closes
-6. Return `Response('ok', { status: 200 })`
+1. Import `langfuse-otel.ts` singleton (triggers OTel init at module load time)
+2. Read `LANGFUSE_ENV`, `LANGFUSE_AGENT_TYPE`, `LANGFUSE_MODEL` from `process.env`
+3. Create observation using `startActiveObservation` with appropriate `asType`:
+   - `user_input` → `startActiveObservation('user-input', span => span.update({ input: text, sessionId, tags, metadata }))`
+   - `assistant_output` → `startActiveObservation('assistant-output', span => span.update({ output: text, sessionId, tags, metadata }), { asType: 'generation', model })`
+   - `tool_call` → `startActiveObservation('tool-call', span => span.update({ input: args, output: result, sessionId, tags, metadata }), { asType: 'tool' })`
+4. `await langfuseSpanProcessor.forceFlush()` to ensure spans are exported before the response closes
+5. Return `Response('ok', { status: 200 })`
 
 ---
 
 ## Infrastructure Changes
 
 ### `package.json`
-Add dependency: `langfuse`
+Add dependencies:
+```
+@langfuse/tracing
+@langfuse/otel
+@opentelemetry/sdk-node
+@opentelemetry/sdk-trace-node
+@opentelemetry/context-async-hooks
+```
+
+### `src/lib/langfuse-otel.ts` (new)
+OTel initialisation singleton — same pattern as the policy chat assistant project:
+- Creates `LangfuseSpanProcessor` with `exportMode: "immediate"`
+- Creates `NodeTracerProvider` and calls `setLangfuseTracerProvider()`
+- Registers `AsyncLocalStorageContextManager` explicitly (fixes v5 session ID propagation)
+- Initialised at module load time — imported by the API route, not relying on `instrumentation.ts`
 
 ### `next.config.ts`
-Add `langfuse` to `serverExternalPackages` to prevent bundling issues in Next.js standalone mode (same pattern as the Azure deployment fix documented in the policy chat assistant project):
+Add OTel and Langfuse packages to `serverExternalPackages` to prevent bundling issues in Next.js standalone mode:
 
 ```ts
-serverExternalPackages: ['langfuse']
+serverExternalPackages: [
+  '@langfuse/tracing',
+  '@langfuse/otel',
+  '@opentelemetry/sdk-node',
+  '@opentelemetry/sdk-trace-node',
+  '@opentelemetry/context-async-hooks',
+]
 ```
 
 ### `.env.local`
@@ -142,7 +161,8 @@ All vars are server-side only. Update `LANGFUSE_ENV` to `"production"` in the de
 |---|---|
 | `src/components/GeminiLiveVoiceAgent/useLangfuseTrace.ts` | New — client-side fire-and-forget hook |
 | `src/components/GeminiLiveVoiceAgent/useGeminiLiveSession.ts` | Modified — call useLangfuseTrace at lifecycle points |
+| `src/lib/langfuse-otel.ts` | New — OTel singleton (LangfuseSpanProcessor + AsyncLocalStorageContextManager) |
 | `src/app/api/langfuse/trace/route.ts` | New — server-side Langfuse API route |
-| `next.config.ts` | Modified — add `langfuse` to serverExternalPackages |
+| `next.config.ts` | Modified — add OTel/Langfuse packages to serverExternalPackages |
 | `.env.local` | Modified — add Langfuse env vars |
 | `package.json` | Modified — add `langfuse` dependency |
