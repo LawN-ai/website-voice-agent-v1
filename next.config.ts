@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     '@langfuse/otel',
     '@opentelemetry/sdk-trace-node',
     '@opentelemetry/context-async-hooks',
+    '@opentelemetry/api',
   ],
 };
 
