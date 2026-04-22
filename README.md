@@ -47,8 +47,11 @@ src/
 │   ├── api/
 │   │   ├── openai-ephemeral-token/
 │   │   │   └── route.ts                  # Server-side ephemeral token (OpenAI)
-│   │   └── gemini-ephemeral-token/
-│   │       └── route.ts                  # Server-side ephemeral token (Gemini)
+│   │   ├── gemini-ephemeral-token/
+│   │   │   └── route.ts                  # Server-side ephemeral token (Gemini)
+│   │   └── langfuse/
+│   │       └── trace/
+│   │           └── route.ts              # Receives trace events, creates Langfuse observations
 │   ├── layout.tsx
 │   └── globals.css
 ├── components/
@@ -68,6 +71,7 @@ src/
 │   │   ├── useGeminiLiveSession.ts       # WebSocket session lifecycle and message handling
 │   │   ├── useAudioQueue.ts              # PCM audio decode and gapless playback queue
 │   │   ├── useGeminiToolCalling.ts       # Tool definitions (Gemini format) + executeToolCall
+│   │   ├── useLangfuseTrace.ts           # Fire-and-forget Langfuse trace hook
 │   │   ├── useTranscript.ts              # Conversation transcript state
 │   │   ├── getGeminiSystemPrompt.ts      # Agent system prompt
 │   │   └── types.ts                      # AgentStatus, TranscriptMessage
@@ -82,7 +86,8 @@ src/
 │   │   └── ServicesList.tsx
 │   └── ui/                               # shadcn/ui primitives
 ├── lib/
-│   └── products.ts                       # Product types, adapters, and utilities
+│   ├── products.ts                       # Product types, adapters, and utilities
+│   └── langfuse-otel.ts                  # OTel + Langfuse singleton (standalone-safe initialisation)
 └── data/
     ├── bupa_hospital_cover_products.json
     └── bupa_extras_cover_products.json
@@ -125,6 +130,14 @@ OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview   # Realtime API model identifier
 # Gemini Live Voice Agent
 GEMINI_API_KEY=your-gemini-api-key-here         # Your Gemini API key
 GEMINI_LIVE_MODEL=gemini-3.1-flash-live-preview # Gemini Live model identifier
+
+# Langfuse Observability (optional — traces voice sessions to Langfuse)
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_BASE_URL=https://cloud.langfuse.com
+LANGFUSE_ENV=local
+LANGFUSE_AGENT_TYPE=gemini-live-voice
+LANGFUSE_MODEL=gemini-3.1-flash-live-preview
 
 # Feature flags — set to "true" to enable each widget
 ENABLE_OPENAI_VOICE_AGENT=true                  # OpenAI Realtime floating voice widget
@@ -503,3 +516,49 @@ Tools are defined in Gemini `functionDeclarations` format (no `type: 'function'`
 - `responseModalities` must be cast: `['AUDIO' as Modality]` due to SDK type constraints
 - `toolDefinitions` requires `as any` cast when passed to `tools[].functionDeclarations` due to SDK `Schema`/`Type` constraints
 - `onmessage` callback receives `LiveServerMessage` (SDK type); `onerror` receives `ErrorEvent`
+
+---
+
+## Langfuse Observability
+
+The `GeminiLiveVoiceAgent` is instrumented with [Langfuse](https://langfuse.com) for AI observability. Each voice session creates a Langfuse session; each transcript event creates a separate trace linked by session ID.
+
+**Feature flag:** Enabled when `LANGFUSE_SECRET_KEY` and `LANGFUSE_PUBLIC_KEY` are set.
+
+### What is traced
+
+| Event | Langfuse type | Trigger |
+|---|---|---|
+| User speech transcript | Event (`user-input`) | Each `inputTranscription` from Gemini Live |
+| Assistant response | Generation (`assistant-output`) | On `turnComplete` with fully assembled text |
+| Tool call + result | Tool span (`<toolName>`) | After each tool executes |
+
+All traces are grouped in a Langfuse **session** per voice session. Tags (`LANGFUSE_ENV`, `LANGFUSE_AGENT_TYPE`) and metadata (`LANGFUSE_MODEL`) are attached to every trace for filtering.
+
+### Architecture
+
+```
+GeminiLiveVoiceAgent
+    ↓ useLangfuseTrace hook (client)
+        ↓ fire-and-forget POST /api/langfuse/trace
+            ↓ route.ts (server)
+                ↓ startActiveObservation (@langfuse/tracing)
+                    ↓ LangfuseSpanProcessor → Langfuse Cloud
+```
+
+The `langfuse-otel.ts` singleton initialises OpenTelemetry at module load time (standalone-safe — does not rely on Next.js `instrumentation.ts`).
+
+### Setup
+
+Add to `.env.local`:
+
+```env
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_BASE_URL=https://cloud.langfuse.com
+LANGFUSE_ENV=local
+LANGFUSE_AGENT_TYPE=gemini-live-voice
+LANGFUSE_MODEL=gemini-3.1-flash-live-preview
+```
+
+Set `LANGFUSE_ENV=production` in your deployed environment.
