@@ -35,7 +35,7 @@ Every trace includes the following tags and metadata for filtering and identific
 |---|---|---|---|
 | `environment` | tag | `"local"` or `"production"` | `LANGFUSE_ENV` server-side env var |
 | `agent_type` | tag | `"gemini-live-voice"` | `LANGFUSE_AGENT_TYPE` server-side env var |
-| `model` | metadata | e.g. `"gemini-2.0-flash-live-preview"` | `GEMINI_LIVE_MODEL` server-side env var (reused — no duplication) |
+| `model` | metadata | e.g. `"gemini-2.0-flash-live-preview"` | `LANGFUSE_MODEL` server-side env var |
 
 - All tag values are read server-side in the API route from `.env` — **never sent from the client**.
 - The client payload contains only `type`, `sessionId`, `traceId`, and content fields.
@@ -89,7 +89,7 @@ Tags and metadata (`environment`, `agent_type`, `model`) are **never sent from t
 
 **Route behaviour:**
 1. Import `langfuse-otel.ts` singleton (triggers OTel init at module load time)
-2. Read `LANGFUSE_ENV`, `LANGFUSE_AGENT_TYPE`, `GEMINI_LIVE_MODEL` from `process.env`
+2. Read `LANGFUSE_ENV`, `LANGFUSE_AGENT_TYPE`, `LANGFUSE_MODEL` from `process.env`
 3. Create observation using `startActiveObservation` with appropriate `asType`:
    - `user_input` → `startActiveObservation('user-input', span => span.update({ input: text, sessionId, tags, metadata }))`
    - `assistant_output` → `startActiveObservation('assistant-output', span => span.update({ output: text, sessionId, tags, metadata }), { asType: 'generation', model })`
@@ -138,11 +138,10 @@ LANGFUSE_PUBLIC_KEY=pk-lf-...
 LANGFUSE_HOST=https://cloud.langfuse.com
 LANGFUSE_ENV=local
 LANGFUSE_AGENT_TYPE=gemini-live-voice
-
-# GEMINI_LIVE_MODEL already exists in .env.local — reused as the model tag, no new var needed
+LANGFUSE_MODEL=gemini-2.0-flash-live-preview
 ```
 
-All vars are server-side only. Update `LANGFUSE_ENV` to `"production"` in the deployed environment config. `LANGFUSE_AGENT_TYPE` can be updated without code changes. `GEMINI_LIVE_MODEL` already exists — no new var needed.
+All vars are server-side only. Update `LANGFUSE_ENV` to `"production"` in the deployed environment config. `LANGFUSE_AGENT_TYPE` and `LANGFUSE_MODEL` are independent of the Gemini config — allowing Langfuse to be reused across different models in future.
 
 ---
 
