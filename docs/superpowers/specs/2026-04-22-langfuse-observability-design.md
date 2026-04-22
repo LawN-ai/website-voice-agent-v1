@@ -35,7 +35,7 @@ Every trace includes the following tags and metadata for filtering and identific
 |---|---|---|---|
 | `environment` | tag | `"local"` or `"production"` | `LANGFUSE_ENV` server-side env var |
 | `agent_type` | tag | `"gemini-live-voice"` | `LANGFUSE_AGENT_TYPE` server-side env var |
-| `model` | metadata | e.g. `"gemini-2.0-flash-live-preview"` | `LANGFUSE_MODEL` server-side env var |
+| `model` | metadata | e.g. `"gemini-3.1-flash-live-preview"` | `LANGFUSE_MODEL` server-side env var |
 
 - All tag values are read server-side in the API route from `.env` — **never sent from the client**.
 - The client payload contains only `type`, `sessionId`, `traceId`, and content fields.
@@ -138,7 +138,7 @@ LANGFUSE_PUBLIC_KEY=pk-lf-...
 LANGFUSE_HOST=https://cloud.langfuse.com
 LANGFUSE_ENV=local
 LANGFUSE_AGENT_TYPE=gemini-live-voice
-LANGFUSE_MODEL=gemini-2.0-flash-live-preview
+LANGFUSE_MODEL=gemini-3.1-flash-live-preview
 ```
 
 All vars are server-side only. Update `LANGFUSE_ENV` to `"production"` in the deployed environment config. `LANGFUSE_AGENT_TYPE` and `LANGFUSE_MODEL` are independent of the Gemini config — allowing Langfuse to be reused across different models in future.
