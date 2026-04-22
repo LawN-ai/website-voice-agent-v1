@@ -13,11 +13,11 @@ export function useLangfuseTrace(): UseLangfuseTraceReturn {
   const sessionIdRef = useRef<string | null>(null)
 
   const fireAndForget = useCallback((body: object) => {
-    fetch('/api/langfuse/trace', {
+    void fetch('/api/langfuse/trace', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...body, sessionId: sessionIdRef.current }),
-    })
+    }).catch(() => { /* observability failure must not affect the voice session */ })
   }, [])
 
   const initSession = useCallback(() => {
