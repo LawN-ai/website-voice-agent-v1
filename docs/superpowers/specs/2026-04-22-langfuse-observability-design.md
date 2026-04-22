@@ -27,6 +27,20 @@ Langfuse Session (sessionId = UUID, generated on voice session start)
 - The same `turnTraceId` is reused for the assistant output and any tool calls within that turn.
 - Tool calls are logged as individual spans on the same trace, each with name, args, and result.
 
+### Session & Trace Metadata
+
+Every trace includes the following tags and metadata for filtering and identification in the Langfuse dashboard:
+
+| Field | Type | Value | Source |
+|---|---|---|---|
+| `environment` | tag | `"local"` or `"production"` | `NEXT_PUBLIC_APP_ENV` env var |
+| `agent_type` | tag | `"gemini-live-voice"` | hardcoded constant |
+| `model` | metadata | e.g. `"gemini-2.0-flash-live"` | `tokenData.model` from ephemeral token response |
+
+- **Tags** (`environment`, `agent_type`) are set on the trace for Langfuse filtering and session grouping.
+- **Model** is passed as `metadata` and also set on the `assistant_output` generation observation.
+- `NEXT_PUBLIC_APP_ENV` is a `NEXT_PUBLIC_` env var so it is available client-side. Defaults to `"local"` if not set.
+
 ---
 
 ## Architecture
@@ -35,7 +49,7 @@ Langfuse Session (sessionId = UUID, generated on voice session start)
 
 Owns all Langfuse firing logic. Provides:
 
-- `initSession()` — generates and stores `sessionId` UUID; called on `startSession()`
+- `initSession(model)` — generates and stores `sessionId` UUID; stores `model` and `environment`; called on `startSession()` once `tokenData.model` is known
 - `startTurn()` — generates and stores `turnTraceId` UUID; called when new `inputTranscription` arrives
 - `logUserInput(text)` — fire-and-forget POST to `/api/langfuse/trace`
 - `logAssistantOutput(text)` — fire-and-forget POST to `/api/langfuse/trace`
@@ -64,8 +78,9 @@ Uses the **low-level `langfuse` Node.js SDK** (not OTel-based — no `langfuse-o
   type: 'user_input' | 'assistant_output' | 'tool_call'
   sessionId: string
   traceId: string
+  environment: string    // 'local' | 'production'
+  model: string          // e.g. 'gemini-2.0-flash-live'
   text?: string          // user_input, assistant_output
-  model?: string         // assistant_output
   toolName?: string      // tool_call
   args?: Record<string, unknown>  // tool_call
   result?: string        // tool_call
@@ -74,7 +89,7 @@ Uses the **low-level `langfuse` Node.js SDK** (not OTel-based — no `langfuse-o
 
 **Route behaviour:**
 1. Instantiate `new Langfuse({ secretKey, publicKey, host })`
-2. Reference trace: `langfuse.trace({ id: traceId, sessionId, name: 'voice-turn' })`
+2. Reference trace: `langfuse.trace({ id: traceId, sessionId, name: 'voice-turn', tags: [environment, 'gemini-live-voice'], metadata: { model } })`
 3. Append observation based on `type`:
    - `user_input` → `trace.event({ name: 'user-input', input: text })`
    - `assistant_output` → `trace.generation({ name: 'assistant-output', output: text, model })`
@@ -101,7 +116,10 @@ serverExternalPackages: ['langfuse']
 LANGFUSE_SECRET_KEY=sk-lf-...
 LANGFUSE_PUBLIC_KEY=pk-lf-...
 LANGFUSE_HOST=https://cloud.langfuse.com
+NEXT_PUBLIC_APP_ENV=local
 ```
+
+`NEXT_PUBLIC_APP_ENV` is set to `"local"` in `.env.local` and `"production"` in the deployed environment config.
 
 ---
 
