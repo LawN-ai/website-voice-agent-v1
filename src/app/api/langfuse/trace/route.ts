@@ -11,7 +11,16 @@ interface TracePayload {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  const body = await req.json() as TracePayload
+  let body: TracePayload
+  try {
+    body = await req.json() as TracePayload
+  } catch {
+    return new Response('Invalid JSON', { status: 400 })
+  }
+
+  if (!body.sessionId || !body.type) {
+    return new Response('Missing required fields: type, sessionId', { status: 400 })
+  }
 
   const env = process.env.LANGFUSE_ENV ?? 'local'
   const agentType = process.env.LANGFUSE_AGENT_TYPE ?? 'gemini-live-voice'
@@ -38,6 +47,8 @@ export async function POST(req: Request): Promise<Response> {
       async (span) => { span.update({ input: body.args, output: body.result }) },
       { asType: 'tool', sessionId, tags, metadata }
     )
+  } else {
+    return new Response('Unknown event type', { status: 400 })
   }
 
   await langfuseSpanProcessor.forceFlush()
