@@ -7,6 +7,7 @@ import type { AgentStatus } from './types'
 import { getSystemPrompt } from './getGeminiSystemPrompt'
 import { toolDefinitions, executeToolCall } from './useGeminiToolCalling'
 import { useAudioQueue } from './useAudioQueue'
+import { useLangfuseTrace } from './useLangfuseTrace'
 
 interface UseGeminiLiveSessionProps {
   onAddUserMessage: (id: string, text: string) => void
@@ -51,8 +52,10 @@ export function useGeminiLiveSession({
   const micContextRef = useRef<AudioContext | null>(null)
   const processorRef = useRef<ScriptProcessorNode | null>(null)
   const assistantIdRef = useRef<string | null>(null)
+  const assistantTextRef = useRef<string>('')
 
   const audioQueue = useAudioQueue()
+  const { initSession, logUserInput, logAssistantOutput, logToolCall } = useLangfuseTrace()
 
   const handleMessage = useCallback((response: LiveServerMessage) => {
     const content = (response as any).serverContent as Record<string, unknown> | undefined
@@ -74,17 +77,20 @@ export function useGeminiLiveSession({
       if (outputTranscription?.text) {
         const id = assistantIdRef.current ?? `gemini-${Date.now()}`
         assistantIdRef.current = id
+        assistantTextRef.current += outputTranscription.text
         onAppendAssistantDelta(id, outputTranscription.text)
       }
 
       const inputTranscription = content.inputTranscription as { text?: string } | undefined
       if (inputTranscription?.text) {
         onAddUserMessage(`user-${Date.now()}`, inputTranscription.text)
+        logUserInput(inputTranscription.text)
       }
 
       if (content.interrupted) {
         audioQueue.interrupt()
         assistantIdRef.current = null
+        assistantTextRef.current = ''
         setStatus('listening')
       }
 
@@ -92,6 +98,10 @@ export function useGeminiLiveSession({
         if (assistantIdRef.current) {
           onFinaliseAssistantMessage(assistantIdRef.current)
           assistantIdRef.current = null
+        }
+        if (assistantTextRef.current) {
+          logAssistantOutput(assistantTextRef.current)
+          assistantTextRef.current = ''
         }
         setStatus('listening')
       }
@@ -104,6 +114,7 @@ export function useGeminiLiveSession({
         toolCall.functionCalls.map(async (call) => {
           const args = (call.args ?? {}) as Record<string, unknown>
           const result = await executeToolCall(call.name, args)
+          logToolCall(call.name, args, result)
           return { id: call.id, name: call.name, result }
         })
       ).then((responses) => {
@@ -119,7 +130,7 @@ export function useGeminiLiveSession({
         setStatus('listening')
       })
     }
-  }, [audioQueue, onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage])
+  }, [audioQueue, onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage, logUserInput, logAssistantOutput, logToolCall])
 
   const startSession = useCallback(async () => {
     setError(null)
@@ -127,6 +138,8 @@ export function useGeminiLiveSession({
       const tokenRes = await fetch('/api/gemini-ephemeral-token', { method: 'POST' })
       if (!tokenRes.ok) throw new Error('Failed to get ephemeral token')
       const tokenData = await tokenRes.json() as { name: string; model: string }
+
+      initSession()
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       micStreamRef.current = stream
@@ -189,7 +202,7 @@ export function useGeminiLiveSession({
       setIsConnected(false)
       setStatus('idle')
     }
-  }, [handleMessage])
+  }, [handleMessage, initSession])
 
   const endSession = useCallback(() => {
     processorRef.current?.disconnect()
@@ -202,6 +215,7 @@ export function useGeminiLiveSession({
     sessionRef.current = null
     audioQueue.interrupt()
     assistantIdRef.current = null
+    assistantTextRef.current = ''
     setIsConnected(false)
     setStatus('idle')
     setError(null)

@@ -19,6 +19,20 @@ jest.mock('./useAudioQueue', () => ({
   }),
 }))
 
+const mockInitSession = jest.fn()
+const mockLogUserInput = jest.fn()
+const mockLogAssistantOutput = jest.fn()
+const mockLogToolCall = jest.fn()
+
+jest.mock('./useLangfuseTrace', () => ({
+  useLangfuseTrace: () => ({
+    initSession: mockInitSession,
+    logUserInput: mockLogUserInput,
+    logAssistantOutput: mockLogAssistantOutput,
+    logToolCall: mockLogToolCall,
+  }),
+}))
+
 const mockSession = {
   sendRealtimeInput: mockSendRealtimeInput,
   sendToolResponse: mockSendToolResponse,
@@ -130,5 +144,37 @@ describe('useGeminiLiveSession', () => {
     const { result } = renderHook(() => useGeminiLiveSession(props))
     act(() => { result.current.sendTextMessage('Hello') })
     expect(mockSendRealtimeInput).not.toHaveBeenCalled()
+  })
+
+  it('calls logUserInput when inputTranscription fires', async () => {
+    const props = makeProps()
+    const { result } = renderHook(() => useGeminiLiveSession(props))
+    await act(async () => { await result.current.startSession() })
+    await waitFor(() => expect(result.current.isConnected).toBe(true))
+
+    const onmessage = mockConnect.mock.calls[0][0].callbacks.onmessage
+    act(() => {
+      onmessage({
+        serverContent: { inputTranscription: { text: 'What plans do you have?' } },
+      })
+    })
+
+    expect(mockLogUserInput).toHaveBeenCalledWith('What plans do you have?')
+  })
+
+  it('calls logAssistantOutput on turnComplete with accumulated text', async () => {
+    const props = makeProps()
+    const { result } = renderHook(() => useGeminiLiveSession(props))
+    await act(async () => { await result.current.startSession() })
+    await waitFor(() => expect(result.current.isConnected).toBe(true))
+
+    const onmessage = mockConnect.mock.calls[0][0].callbacks.onmessage
+    act(() => {
+      onmessage({ serverContent: { outputTranscription: { text: 'We have Bronze ' } } })
+      onmessage({ serverContent: { outputTranscription: { text: 'and Silver plans.' } } })
+      onmessage({ serverContent: { turnComplete: true } })
+    })
+
+    expect(mockLogAssistantOutput).toHaveBeenCalledWith('We have Bronze and Silver plans.')
   })
 })

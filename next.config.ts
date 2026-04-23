@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: [
+    '@langfuse/tracing',
+    '@langfuse/otel',
+    '@opentelemetry/sdk-trace-node',
+    '@opentelemetry/context-async-hooks',
+    '@opentelemetry/api',
+  ],
 };
 
 export default nextConfig;
