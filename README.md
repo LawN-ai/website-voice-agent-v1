@@ -71,7 +71,6 @@ src/
 │   │   ├── useGeminiLiveSession.ts       # WebSocket session lifecycle and message handling
 │   │   ├── useAudioQueue.ts              # PCM audio decode and gapless playback queue
 │   │   ├── useGeminiToolCalling.ts       # Tool definitions (Gemini format) + executeToolCall
-│   │   ├── useLangfuseTrace.ts           # Fire-and-forget Langfuse trace hook
 │   │   ├── useTranscript.ts              # Conversation transcript state
 │   │   ├── getGeminiSystemPrompt.ts      # Agent system prompt
 │   │   └── types.ts                      # AgentStatus, TranscriptMessage
@@ -87,7 +86,8 @@ src/
 │   └── ui/                               # shadcn/ui primitives
 ├── lib/
 │   ├── products.ts                       # Product types, adapters, and utilities
-│   └── langfuse-otel.ts                  # OTel + Langfuse singleton (standalone-safe initialisation)
+│   ├── langfuse-otel.ts                  # OTel + Langfuse singleton (standalone-safe initialisation)
+│   └── useLangfuseTrace.ts               # Shared fire-and-forget Langfuse trace hook
 └── data/
     ├── bupa_hospital_cover_products.json
     └── bupa_extras_cover_products.json
