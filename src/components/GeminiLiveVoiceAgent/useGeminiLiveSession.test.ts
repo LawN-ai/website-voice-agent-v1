@@ -24,7 +24,7 @@ const mockLogUserInput = jest.fn()
 const mockLogAssistantOutput = jest.fn()
 const mockLogToolCall = jest.fn()
 
-jest.mock('./useLangfuseTrace', () => ({
+jest.mock('@/lib/useLangfuseTrace', () => ({
   useLangfuseTrace: () => ({
     initSession: mockInitSession,
     logUserInput: mockLogUserInput,
