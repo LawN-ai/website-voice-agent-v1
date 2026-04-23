@@ -4,6 +4,7 @@ import { useState, useRef, useCallback } from 'react'
 import type { AgentStatus } from './types'
 import { getSystemPrompt } from './getSystemPrompt'
 import { toolDefinitions, executeToolCall } from './useToolCalling'
+import { useLangfuseTrace } from '@/lib/useLangfuseTrace'
 
 interface OutputItem { type: string }
 interface FunctionCallItem { type: 'function_call'; name: string; arguments: string; call_id: string }
@@ -39,6 +40,8 @@ export function useVoiceSession({
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null)
   const dataChannelRef = useRef<RTCDataChannel | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const assistantTextRef = useRef<string>('')
+  const { initSession, logUserInput, logAssistantOutput, logToolCall } = useLangfuseTrace()
 
   const handleFunctionCall = useCallback(
     async (call: { name: string; arguments: string; call_id: string }) => {
@@ -50,6 +53,7 @@ export function useVoiceSession({
       try {
         const args = JSON.parse(call.arguments ?? '{}') as Record<string, unknown>
         const result = await executeToolCall(call.name, args)
+        logToolCall(call.name, args, result)
         dc.send(JSON.stringify({
           type: 'conversation.item.create',
           item: {
@@ -75,8 +79,8 @@ export function useVoiceSession({
         setStatus('idle')
       }
     },
-    // deps: [] — dataChannelRef read via .current at call time; executeToolCall is module-stable
-    []
+    // deps: logToolCall only; dataChannelRef read via .current at call time; executeToolCall is module-stable
+    [logToolCall]
   )
 
   const handleDataChannelMessage = useCallback(
@@ -112,19 +116,23 @@ export function useVoiceSession({
           }
           case 'response.output_audio_transcript.delta':
             onAppendAssistantDelta(msg.item_id as string, msg.delta as string)
+            assistantTextRef.current += msg.delta as string
             break
           case 'response.output_audio_transcript.done':
             onFinaliseAssistantMessage(msg.item_id as string)
+            logAssistantOutput(assistantTextRef.current)
+            assistantTextRef.current = ''
             break
           case 'conversation.item.input_audio_transcription.completed':
             onAddUserMessage(msg.item_id as string, msg.transcript as string)
+            logUserInput(msg.transcript as string)
             break
         }
       } catch {
         // Ignore malformed events
       }
     },
-    [onAddUserPlaceholder, onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage, handleFunctionCall]
+    [onAddUserPlaceholder, onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage, handleFunctionCall, logUserInput, logAssistantOutput]
   )
 
   const startSession = useCallback(async () => {
@@ -134,6 +142,7 @@ export function useVoiceSession({
       if (!tokenRes.ok) throw new Error('Failed to get ephemeral token')
       const sessionData = await tokenRes.json() as { value: string }
       const ephemeralKey = sessionData.value
+      initSession()
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
 
@@ -205,6 +214,7 @@ export function useVoiceSession({
     setIsConnected(false)
     setStatus('idle')
     setError(null)
+    assistantTextRef.current = ''
     onClearTranscript()
   }, [onClearTranscript])
 
@@ -214,6 +224,7 @@ export function useVoiceSession({
       if (!dc || dc.readyState !== 'open') return
       const id = `text-${Date.now()}`
       onAddUserMessage(id, text)
+      logUserInput(text)
       dc.send(JSON.stringify({
         type: 'conversation.item.create',
         item: {
@@ -224,7 +235,7 @@ export function useVoiceSession({
       }))
       dc.send(JSON.stringify({ type: 'response.create' }))
     },
-    [onAddUserMessage]
+    [onAddUserMessage, logUserInput]
   )
 
   return { isConnected, status, error, startSession, endSession, sendTextMessage }
