@@ -535,6 +535,8 @@ The `GeminiLiveVoiceAgent` is instrumented with [Langfuse](https://langfuse.com)
 
 All traces are grouped in a Langfuse **session** per voice session. Tags (`LANGFUSE_ENV`, `LANGFUSE_AGENT_TYPE`) and metadata (`LANGFUSE_MODEL`) are attached to every trace for filtering.
 
+**Coverage:** Both `GeminiLiveVoiceAgent` and `OpenAIRealTimeVoiceAgent` are instrumented. The same `/api/langfuse/trace` route and `useLangfuseTrace` hook (at `src/lib/useLangfuseTrace.ts`) serve both agents.
+
 ### Architecture
 
 ```

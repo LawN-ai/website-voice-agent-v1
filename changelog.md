@@ -1,3 +1,6 @@
+23-APR-2026
+- Added Langfuse observability to OpenAIRealTimeVoiceAgent — moved useLangfuseTrace to src/lib/ for shared use, wired initSession/logUserInput/logAssistantOutput/logToolCall into useVoiceSession; all 185 tests pass.
+
 22-APR-2026
 - Fixed 3 runtime bugs in Langfuse trace route: changed user_input from asType 'event' to 'span' (LangfuseEvent has no update()), wrapped all startActiveObservation calls in propagateAttributes to correctly set sessionId/tags/metadata on traces; all 11 tests pass.
 - Added Langfuse AI observability to GeminiLiveVoiceAgent — voice sessions, user inputs, assistant outputs, and tool calls are traced via /api/langfuse/trace
