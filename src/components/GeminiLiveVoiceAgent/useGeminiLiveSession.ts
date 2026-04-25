@@ -7,7 +7,7 @@ import type { AgentStatus } from './types'
 import { getSystemPrompt } from './getGeminiSystemPrompt'
 import { toolDefinitions, executeToolCall } from './useGeminiToolCalling'
 import { useAudioQueue } from './useAudioQueue'
-import { useLangfuseTrace } from './useLangfuseTrace'
+import { useLangfuseTrace } from '@/lib/useLangfuseTrace'
 
 interface UseGeminiLiveSessionProps {
   onAddUserMessage: (id: string, text: string) => void

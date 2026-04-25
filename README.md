@@ -71,7 +71,6 @@ src/
 │   │   ├── useGeminiLiveSession.ts       # WebSocket session lifecycle and message handling
 │   │   ├── useAudioQueue.ts              # PCM audio decode and gapless playback queue
 │   │   ├── useGeminiToolCalling.ts       # Tool definitions (Gemini format) + executeToolCall
-│   │   ├── useLangfuseTrace.ts           # Fire-and-forget Langfuse trace hook
 │   │   ├── useTranscript.ts              # Conversation transcript state
 │   │   ├── getGeminiSystemPrompt.ts      # Agent system prompt
 │   │   └── types.ts                      # AgentStatus, TranscriptMessage
@@ -87,7 +86,8 @@ src/
 │   └── ui/                               # shadcn/ui primitives
 ├── lib/
 │   ├── products.ts                       # Product types, adapters, and utilities
-│   └── langfuse-otel.ts                  # OTel + Langfuse singleton (standalone-safe initialisation)
+│   ├── langfuse-otel.ts                  # OTel + Langfuse singleton (standalone-safe initialisation)
+│   └── useLangfuseTrace.ts               # Shared fire-and-forget Langfuse trace hook
 └── data/
     ├── bupa_hospital_cover_products.json
     └── bupa_extras_cover_products.json
@@ -534,6 +534,8 @@ The `GeminiLiveVoiceAgent` is instrumented with [Langfuse](https://langfuse.com)
 | Tool call + result | Tool span (`<toolName>`) | After each tool executes |
 
 All traces are grouped in a Langfuse **session** per voice session. Tags (`LANGFUSE_ENV`, `LANGFUSE_AGENT_TYPE`) and metadata (`LANGFUSE_MODEL`) are attached to every trace for filtering.
+
+**Coverage:** Both `GeminiLiveVoiceAgent` and `OpenAIRealTimeVoiceAgent` are instrumented. The same `/api/langfuse/trace` route and `useLangfuseTrace` hook (at `src/lib/useLangfuseTrace.ts`) serve both agents.
 
 ### Architecture
 
