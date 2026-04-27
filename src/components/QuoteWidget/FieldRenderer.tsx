@@ -12,7 +12,7 @@ interface FieldRendererProps {
 }
 
 const inputClass =
-  'w-full border border-[#E8E8E0] rounded-[10px] px-3.5 py-2.5 bg-white text-[13px] text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] focus:ring-offset-1'
+  'w-full border border-[#E8E8E0] px-3.5 py-2.5 bg-white text-[13px] text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] focus:ring-offset-1'
 
 const labelClass =
   'block font-mono text-[11px] uppercase tracking-[0.12em] text-[#8F8F87] mb-1.5'
@@ -32,23 +32,30 @@ function SelectField({ field, value, options, error, onChange, onBlur }: FieldRe
       <label htmlFor={field.id} className={labelClass}>
         {field.label}
       </label>
-      <select
-        id={field.id}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        onBlur={onBlur}
-        aria-required={field.required}
-        aria-invalid={!!error}
-        aria-describedby={error ? errorId : undefined}
-        className={inputClass}
-      >
-        <option value="">Select...</option>
-        {options.map(opt => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          id={field.id}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          onBlur={onBlur}
+          aria-required={field.required}
+          aria-invalid={!!error}
+          aria-describedby={error ? errorId : undefined}
+          className={`${inputClass} appearance-none pr-10`}
+        >
+          <option value="">Select...</option>
+          {options.map(opt => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+          <svg className="h-4 w-4 text-[#0A0A0A]" fill="none" viewBox="0 0 20 20" stroke="currentColor" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="m6 8 4 4 4-4" />
+          </svg>
+        </div>
+      </div>
       {error && <ErrorMessage id={errorId} message={error} />}
     </div>
   )
