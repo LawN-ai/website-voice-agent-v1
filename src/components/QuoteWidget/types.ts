@@ -3,12 +3,12 @@ export interface OptionItem {
   value: string
 }
 
+export type ShowWhen = Record<string, string[]>
+
 export interface ConditionalOptions {
-  when?: Record<string, string[]>
+  when?: ShowWhen
   options: OptionItem[]
 }
-
-export type ShowWhen = Record<string, string[]>
 
 export interface FieldConfig {
   id: string
