@@ -14,6 +14,7 @@ A server-rendered health insurance marketing website built with Next.js 16, Reac
 - **Responsive layout** — mobile hamburger menu with slide-out panel, X close button, Escape-key dismissal, and focus management
 - **Accessible by default** — skip link, ARIA labels, focus-visible rings, 44 px touch targets
 - **JSON-driven catalogue** — products loaded from `src/data/` with zero external dependencies at runtime
+- **QuoteWidget** — config-driven slide-in panel that collects user details (residency, cover type, DOB, state) with conditional field visibility, DOB validation, and cover-type routing to the correct listing page
 - **AI Agent Integration** — vendor-agnostic event-based system for external LLM/AI agents to trigger in-app navigation and product discovery via tool calling
 - **Dynamic Product Navigation** — AI agents can discover available insurance products and navigate to detail pages with context-aware guidance
 - **Agent-Driven Product Scrolling** — AI agents can scroll the product carousel to specific products with persistent visual highlight (orange ribbon) for user attention
@@ -55,6 +56,13 @@ src/
 │   ├── layout.tsx
 │   └── globals.css
 ├── components/
+│   ├── QuoteWidget/
+│   │   ├── index.tsx                     # Sheet wrapper + trigger button
+│   │   ├── QuoteForm.tsx                 # Renders visible fields + submit button
+│   │   ├── FieldRenderer.tsx             # Delegates to SelectField / DateField / RadioField
+│   │   ├── useQuoteForm.ts               # Hook: state, visibility, resets, validation, submit
+│   │   ├── useQuoteForm.test.ts          # 31 tests covering all hook behaviour
+│   │   └── types.ts                      # FieldConfig, QuoteFormConfig, QuoteRoutingConfig
 │   ├── layout/
 │   │   ├── Navbar.tsx                    # Responsive nav with mobile slide-out menu
 │   │   ├── Footer.tsx
@@ -90,7 +98,9 @@ src/
 │   └── useLangfuseTrace.ts               # Shared fire-and-forget Langfuse trace hook
 └── data/
     ├── bupa_hospital_cover_products.json
-    └── bupa_extras_cover_products.json
+    ├── bupa_extras_cover_products.json
+    ├── quoteFormConfig.json              # All 12 form field definitions (type, options, showWhen)
+    └── quoteRoutingConfig.json           # coverType value → URL path mapping
 ```
 
 ---
@@ -212,6 +222,95 @@ const { data } = res.json() as ProductResponse
 ```
 
 **Helper functions over inline logic** — event handlers, derivations, and conditional class names are extracted into named functions rather than written inline inside JSX.
+
+---
+
+## QuoteWidget
+
+A config-driven slide-in panel mounted on the Hospital Cover and Extras Cover listing pages. Users click "Update quote" to open the panel, fill in their details, and submit to be routed to the correct cover page.
+
+### How It Works
+
+All field definitions live in `src/data/quoteFormConfig.json`. The `useQuoteForm` hook reads the config and drives all behaviour — no logic lives in the components.
+
+```
+quoteFormConfig.json (12 fields)
+    ↓
+useQuoteForm hook
+    ├── visibleFields   — filters fields whose showWhen conditions match current values
+    ├── getOptions      — resolves optionsWhen branches in order; falls back to last no-condition branch
+    ├── handleChange    — updates value; cascades resets to all dependent fields
+    ├── handleBlur      — validates DD/MM/YYYY format and age 17–120 for date fields
+    ├── isSubmitEnabled — true when all visible required fields are filled with no errors
+    └── handleSubmit    — looks up coverType in quoteRoutingConfig; calls router.push if matched
+
+QuoteWidget (index.tsx)
+    └── Sheet (slide-in panel)
+            ├── trigger button — "Update quote"
+            ├── dark header — "Confirm details" + close button
+            └── QuoteForm
+                    └── FieldRenderer (per visible field)
+                            ├── SelectField — <select> with custom chevron
+                            ├── DateField   — <input type="text"> with DD/MM/YYYY placeholder
+                            └── RadioField  — <fieldset> with radio inputs
+```
+
+### Field Config Shape
+
+Each entry in `quoteFormConfig.json` follows `FieldConfig`:
+
+```ts
+interface FieldConfig {
+  id: string
+  type: 'select' | 'date' | 'radio'
+  label: string
+  required: boolean
+  showWhen?: Record<string, string[]>      // field is visible when all conditions match
+  options?: OptionItem[]                   // static options
+  optionsWhen?: ConditionalOptions[]       // conditional options; first matching branch wins
+  defaultValue?: string
+}
+```
+
+`showWhen` and `optionsWhen.when` both use the same condition shape — a map of `fieldId → allowed values[]`. All entries must match (AND logic).
+
+### Routing
+
+`src/data/quoteRoutingConfig.json` maps `coverType` values to URL paths:
+
+```json
+{
+  "hospital_only": "/hospital-cover",
+  "extras_only":   "/extras-cover"
+}
+```
+
+Cover types with no entry (e.g. `packages`, `ambulance`) leave the panel open without navigating — intentional behaviour. `handleSubmit` returns `false` in this case.
+
+### Conditional Visibility Examples
+
+| Field | Visible when |
+|---|---|
+| `partnerDob` | `coverFor` is `couples` or `families` |
+| `child21Radio` | `coverFor` is `families` or `single_parents` |
+| `incomeBracket` | `residency` is `resident` or `permanent` |
+| `visaType` | `residency` is `ovc` |
+| `visaClass` | `residency` is `oshc` |
+| `durationOfStay` | `residency` is `oshc` |
+| `coverType` | `residency` is `resident`, `permanent`, or `ovc` |
+
+### Files
+
+| File | Purpose |
+|---|---|
+| `src/data/quoteFormConfig.json` | 12 field definitions with types, labels, options, and visibility rules |
+| `src/data/quoteRoutingConfig.json` | coverType → route mapping |
+| `src/components/QuoteWidget/types.ts` | TypeScript interfaces: `FieldConfig`, `QuoteFormConfig`, `QuoteRoutingConfig` |
+| `src/components/QuoteWidget/useQuoteForm.ts` | All form logic — state, visibility, dependent resets, DOB validation, routing |
+| `src/components/QuoteWidget/useQuoteForm.test.ts` | 31 unit tests covering every hook behaviour |
+| `src/components/QuoteWidget/FieldRenderer.tsx` | Renders a single field as select, date input, or radio group |
+| `src/components/QuoteWidget/QuoteForm.tsx` | Maps visible fields to FieldRenderer; renders submit button |
+| `src/components/QuoteWidget/index.tsx` | Sheet panel wrapper with trigger button |
 
 ---
 
