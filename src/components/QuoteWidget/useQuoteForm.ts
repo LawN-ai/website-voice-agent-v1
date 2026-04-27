@@ -71,6 +71,7 @@ export function useQuoteForm(config: QuoteFormConfig, routingConfig: QuoteRoutin
     return vals
   }, [config])
 
+  // config must be referentially stable; values state is initialised once on mount
   const [values, setValues] = useState<Record<string, string>>(initialValues)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
@@ -108,6 +109,7 @@ export function useQuoteForm(config: QuoteFormConfig, routingConfig: QuoteRoutin
       })
       setErrors(prev => {
         const next = { ...prev }
+        delete next[fieldId]
         for (const dep of dependents) delete next[dep]
         return next
       })

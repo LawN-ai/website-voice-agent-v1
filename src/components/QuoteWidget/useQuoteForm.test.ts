@@ -169,8 +169,6 @@ describe('handleChange — auto-resets dependents', () => {
     const { result } = renderHook(() => useQuoteForm(CONFIG, ROUTING))
     act(() => { result.current.handleChange('child21Radio', 'yes') })
     act(() => { result.current.handleChange('coverType', 'hospital_only') })
-    // coverType depends on child21Radio — reset when child21Radio... wait
-    // child21Radio resets coverType when it changes
     act(() => { result.current.handleChange('child21Radio', 'no') })
     expect(result.current.values.coverType).toBe('')
   })
@@ -271,8 +269,11 @@ describe('handleBlur — DOB validation', () => {
 
   it('sets age error for age over 120', () => {
     const { result } = renderHook(() => useQuoteForm(CONFIG, ROUTING))
+    const d = new Date()
+    d.setFullYear(d.getFullYear() - 121)
+    const dob = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
     act(() => { result.current.handleChange('coverFor', 'couples') })
-    act(() => { result.current.handleChange('partnerDob', '01/01/1900') })
+    act(() => { result.current.handleChange('partnerDob', dob) })
     act(() => { result.current.handleBlur('partnerDob') })
     expect(result.current.errors.partnerDob).toBe('You must be between 17 to 120 years old to manage this cover')
   })
