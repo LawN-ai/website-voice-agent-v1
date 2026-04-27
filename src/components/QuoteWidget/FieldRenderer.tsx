@@ -19,7 +19,7 @@ const labelClass =
 
 function ErrorMessage({ id, message }: { id: string; message: string }) {
   return (
-    <p id={id} role="alert" className="mt-1.5 text-[12px] text-destructive">
+    <p id={id} role="alert" data-component="ErrorMessage" className="mt-1.5 text-[12px] text-destructive">
       {message}
     </p>
   )
@@ -78,7 +78,8 @@ function DateField({ field, value, error, onChange, onBlur }: FieldRendererProps
   )
 }
 
-function RadioField({ field, value, options, onChange, onBlur }: FieldRendererProps) {
+function RadioField({ field, value, options, error, onChange, onBlur }: FieldRendererProps) {
+  const errorId = `${field.id}-error`
   return (
     <fieldset data-component="RadioField">
       <legend className={labelClass}>{field.label}</legend>
@@ -96,12 +97,14 @@ function RadioField({ field, value, options, onChange, onBlur }: FieldRendererPr
               onChange={e => onChange(e.target.value)}
               onBlur={onBlur}
               aria-required={field.required}
+              aria-describedby={error ? errorId : undefined}
               className="w-4 h-4 accent-[#0A0A0A]"
             />
             {opt.label}
           </label>
         ))}
       </div>
+      {error && <ErrorMessage id={errorId} message={error} />}
     </fieldset>
   )
 }
