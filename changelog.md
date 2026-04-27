@@ -1,3 +1,7 @@
+27-APR-2026
+- Added config-driven QuoteWidget slide-in panel to hospital-cover and extras-cover pages — JSON-driven fields with conditional visibility, DOB validation, and cover-type routing; 31 tests, all passing.
+- Task 3 (QuoteWidget): Added useQuoteForm hook with full TDD coverage — 31 tests covering initial state, visibleFields, handleChange with dependent resets, getOptions with conditional logic, handleBlur DOB validation, isSubmitEnabled, and handleSubmit routing.
+
 23-APR-2026
 - Added Langfuse observability to OpenAIRealTimeVoiceAgent — moved useLangfuseTrace to src/lib/ for shared use, wired initSession/logUserInput/logAssistantOutput/logToolCall into useVoiceSession; all 185 tests pass.
 
