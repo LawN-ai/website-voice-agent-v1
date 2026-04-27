@@ -100,7 +100,7 @@ All 12 fields, in render order:
 **`incomeBracket`** — options depend on `coverFor`:
 - Singles / Couples → `$101,000 or less`, `$101,001 to $118,000`, `$118,001 to $158,000`, `$158,001 or more`, `Don't apply rebate`
 - Families / Single parents → `$202,000 or less`, `$202,001 to $236,000`, `$236,001 to $316,000`, `$316,001 or more`, `Don't apply rebate`
-- Default fallback (coverFor not yet selected) → show Singles/Couples thresholds
+- Default fallback (coverFor not yet selected) → show Singles/Couples thresholds. Field still starts empty — user must select a value.
 
 **`coverType`** — options depend on `residency` and `child21Radio`:
 - residency = ovc → Hospital only, Hospital and Extras
