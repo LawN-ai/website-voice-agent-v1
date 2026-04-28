@@ -7,29 +7,35 @@ import type { FieldConfig, OptionItem, QuoteFormConfig, QuoteRoutingConfig } fro
 function buildDependencyGraph(config: QuoteFormConfig): Record<string, string[]> {
   const graph: Record<string, string[]> = {}
   for (const field of config) {
-    const deps = new Set<string>()
+    const dependencyIds = new Set<string>()
     if (field.showWhen) {
-      for (const dep of Object.keys(field.showWhen)) deps.add(dep)
+      for (const dependencyId of Object.keys(field.showWhen)) dependencyIds.add(dependencyId)
     }
     if (field.optionsWhen) {
       for (const branch of field.optionsWhen) {
         if (branch.when) {
-          for (const dep of Object.keys(branch.when)) deps.add(dep)
+          for (const dependencyId of Object.keys(branch.when)) dependencyIds.add(dependencyId)
         }
       }
     }
-    for (const dep of deps) {
-      if (!graph[dep]) graph[dep] = []
-      graph[dep].push(field.id)
+    for (const dependencyId of dependencyIds) {
+      if (!graph[dependencyId]) graph[dependencyId] = []
+      graph[dependencyId].push(field.id)
     }
   }
   return graph
 }
 
 function evaluateCondition(condition: Record<string, string[]>, values: Record<string, string>): boolean {
-  return Object.entries(condition).every(([fieldId, allowed]) =>
-    allowed.includes(values[fieldId] ?? '')
-  )
+  return Object.entries(condition).every(([fieldId, allowedValues]) => {
+    const currentValue = values[fieldId] ?? ''
+    return allowedValues.includes(currentValue)
+  })
+}
+
+function isFieldVisible(field: FieldConfig, values: Record<string, string>): boolean {
+  if (!field.showWhen) return true
+  return evaluateCondition(field.showWhen, values)
 }
 
 function resolveOptions(field: FieldConfig, values: Record<string, string>): OptionItem[] {
@@ -60,6 +66,49 @@ function validateDob(value: string): string | null {
   return null
 }
 
+function isFieldCompleted(fieldId: string, values: Record<string, string>, errors: Record<string, string>): boolean {
+  const isFilled = (values[fieldId] ?? '') !== ''
+  const hasError = !!errors[fieldId]
+  return isFilled && !hasError
+}
+
+function resetDependentFields(
+  currentValues: Record<string, string>,
+  dependentIds: string[],
+  config: QuoteFormConfig
+): Record<string, string> {
+  const updated = { ...currentValues }
+  for (const dependentId of dependentIds) {
+    const dependentField = config.find(configField => configField.id === dependentId)
+    updated[dependentId] = dependentField?.defaultValue ?? ''
+  }
+  return updated
+}
+
+function clearFieldErrors(
+  currentErrors: Record<string, string>,
+  fieldId: string,
+  dependentIds: string[]
+): Record<string, string> {
+  const updated = { ...currentErrors }
+  delete updated[fieldId]
+  for (const dependentId of dependentIds) delete updated[dependentId]
+  return updated
+}
+
+function applyFieldError(
+  currentErrors: Record<string, string>,
+  fieldId: string,
+  error: string | null
+): Record<string, string> {
+  if (error === null) {
+    const updated = { ...currentErrors }
+    delete updated[fieldId]
+    return updated
+  }
+  return { ...currentErrors, [fieldId]: error }
+}
+
 export function useQuoteForm(config: QuoteFormConfig, routingConfig: QuoteRoutingConfig) {
   const router = useRouter()
 
@@ -71,67 +120,48 @@ export function useQuoteForm(config: QuoteFormConfig, routingConfig: QuoteRoutin
     return vals
   }, [config])
 
-  // config must be referentially stable; values state is initialised once on mount
   const [values, setValues] = useState<Record<string, string>>(initialValues)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const visibleFields = useMemo(
-    () => config.filter(f => !f.showWhen || evaluateCondition(f.showWhen, values)),
+    () => config.filter(field => isFieldVisible(field, values)),
     [config, values]
   )
 
   const getOptions = useCallback(
     (fieldId: string): OptionItem[] => {
-      const field = config.find(f => f.id === fieldId)
-      return field ? resolveOptions(field, values) : []
+      const matchedField = config.find(configField => configField.id === fieldId)
+      if (!matchedField) return []
+      return resolveOptions(matchedField, values)
     },
     [config, values]
   )
 
-  const isSubmitEnabled = useMemo(
-    () =>
-      visibleFields
-        .filter(f => f.required)
-        .every(f => (values[f.id] ?? '') !== '' && !errors[f.id]),
-    [visibleFields, values, errors]
-  )
+  const isSubmitEnabled = useMemo(() => {
+    const requiredFields = visibleFields.filter(field => field.required)
+    return requiredFields.every(field => isFieldCompleted(field.id, values, errors))
+  }, [visibleFields, values, errors])
 
   const handleChange = useCallback(
     (fieldId: string, value: string) => {
       const dependents = dependencyGraph[fieldId] ?? []
       setValues(prev => {
-        const next = { ...prev, [fieldId]: value }
-        for (const dep of dependents) {
-          const field = config.find(f => f.id === dep)
-          next[dep] = field?.defaultValue ?? ''
-        }
-        return next
+        const withNewValue = { ...prev, [fieldId]: value }
+        return resetDependentFields(withNewValue, dependents, config)
       })
-      setErrors(prev => {
-        const next = { ...prev }
-        delete next[fieldId]
-        for (const dep of dependents) delete next[dep]
-        return next
-      })
+      setErrors(prev => clearFieldErrors(prev, fieldId, dependents))
     },
     [config, dependencyGraph]
   )
 
   const handleBlur = useCallback(
     (fieldId: string) => {
-      const field = config.find(f => f.id === fieldId)
+      const field = config.find(configField => configField.id === fieldId)
       if (field?.type !== 'date') return
       const value = values[fieldId] ?? ''
       if (!value) return
       const error = validateDob(value)
-      setErrors(prev => {
-        if (error === null) {
-          const next = { ...prev }
-          delete next[fieldId]
-          return next
-        }
-        return { ...prev, [fieldId]: error }
-      })
+      setErrors(prev => applyFieldError(prev, fieldId, error))
     },
     [config, values]
   )
