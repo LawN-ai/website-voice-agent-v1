@@ -1,0 +1,191 @@
+[
+  {
+    "id": "residency",
+    "type": "select",
+    "label": "Please select your residency status",
+    "required": true,
+    "options": [
+      { "label": "Citizen", "value": "resident" },
+      { "label": "I've applied for or have permanent residency", "value": "permanent" },
+      { "label": "Overseas visitor", "value": "ovc" },
+      { "label": "Overseas student", "value": "oshc" }
+    ]
+  },
+  {
+    "id": "coverFor",
+    "type": "select",
+    "label": "Please select who the cover is for",
+    "required": true,
+    "options": [
+      { "label": "Singles", "value": "singles" },
+      { "label": "Couples", "value": "couples" },
+      { "label": "Families", "value": "families" },
+      { "label": "Single parents", "value": "single_parents" }
+    ]
+  },
+  {
+    "id": "dob",
+    "type": "date",
+    "label": "Please enter your date of birth (DD/MM/YYYY)",
+    "required": true
+  },
+  {
+    "id": "partnerDob",
+    "type": "date",
+    "label": "Enter your partner's date of birth (DD/MM/YYYY)",
+    "required": true,
+    "showWhen": { "coverFor": ["couples", "families"] }
+  },
+  {
+    "id": "child21Radio",
+    "type": "radio",
+    "label": "Do you have a child who is between 21–32 and is not a full-time student?",
+    "required": true,
+    "showWhen": { "coverFor": ["families", "single_parents"] },
+    "defaultValue": "no",
+    "options": [
+      { "label": "No", "value": "no" },
+      { "label": "Yes", "value": "yes" }
+    ]
+  },
+  {
+    "id": "state",
+    "type": "select",
+    "label": "Select your state",
+    "required": true,
+    "options": [
+      { "label": "ACT", "value": "ACT" },
+      { "label": "NSW", "value": "NSW" },
+      { "label": "NT", "value": "NT" },
+      { "label": "QLD", "value": "QLD" },
+      { "label": "SA", "value": "SA" },
+      { "label": "TAS", "value": "TAS" },
+      { "label": "VIC", "value": "VIC" },
+      { "label": "WA", "value": "WA" }
+    ]
+  },
+  {
+    "id": "incomeBracket",
+    "type": "select",
+    "label": "Select your income bracket",
+    "required": true,
+    "showWhen": { "residency": ["resident", "permanent"] },
+    "optionsWhen": [
+      {
+        "when": { "coverFor": ["families", "single_parents"] },
+        "options": [
+          { "label": "$202,000 or less", "value": "202k_or_less" },
+          { "label": "$202,001 to $236,000", "value": "202k_to_236k" },
+          { "label": "$236,001 to $316,000", "value": "236k_to_316k" },
+          { "label": "$316,001 or more", "value": "316k_or_more" },
+          { "label": "Don't apply rebate", "value": "no_rebate" }
+        ]
+      },
+      {
+        "options": [
+          { "label": "$101,000 or less", "value": "101k_or_less" },
+          { "label": "$101,001 to $118,000", "value": "101k_to_118k" },
+          { "label": "$118,001 to $158,000", "value": "118k_to_158k" },
+          { "label": "$158,001 or more", "value": "158k_or_more" },
+          { "label": "Don't apply rebate", "value": "no_rebate" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "visaType",
+    "type": "select",
+    "label": "Select a visa type",
+    "required": true,
+    "showWhen": { "residency": ["ovc"] },
+    "options": [
+      { "label": "Working visa", "value": "working" },
+      { "label": "Working holiday visa", "value": "working_holiday" },
+      { "label": "Non-working visa", "value": "non_working" }
+    ]
+  },
+  {
+    "id": "visaClass",
+    "type": "select",
+    "label": "Select your visa class",
+    "required": true,
+    "showWhen": { "residency": ["oshc"] },
+    "options": [
+      { "label": "500 - Student Visa", "value": "500" },
+      { "label": "570 - Independent ELICOS", "value": "570" },
+      { "label": "571 - Schools", "value": "571" },
+      { "label": "572 - Vocational education and training (VET)", "value": "572" },
+      { "label": "573 - Higher Education", "value": "573" },
+      { "label": "574 - Post graduate research", "value": "574" },
+      { "label": "575 - Non-award", "value": "575" },
+      { "label": "576 - AusAID or Defence sponsored", "value": "576" }
+    ]
+  },
+  {
+    "id": "durationOfStay",
+    "type": "select",
+    "label": "Select duration of stay",
+    "required": true,
+    "showWhen": { "residency": ["oshc"] },
+    "options": [
+      { "label": "1 month", "value": "1" },
+      { "label": "3 months", "value": "3" },
+      { "label": "6 months", "value": "6" },
+      { "label": "12 months", "value": "12" },
+      { "label": "24 months", "value": "24" }
+    ]
+  },
+  {
+    "id": "countryOfCitizenship",
+    "type": "select",
+    "label": "Select your country of citizenship",
+    "required": true,
+    "showWhen": { "residency": ["ovc", "oshc"] },
+    "options": [
+      { "label": "Australia", "value": "AU" },
+      { "label": "Canada", "value": "CA" },
+      { "label": "China", "value": "CN" },
+      { "label": "Germany", "value": "DE" },
+      { "label": "India", "value": "IN" },
+      { "label": "Japan", "value": "JP" },
+      { "label": "New Zealand", "value": "NZ" },
+      { "label": "Singapore", "value": "SG" },
+      { "label": "United Kingdom", "value": "GB" },
+      { "label": "United States", "value": "US" }
+    ]
+  },
+  {
+    "id": "coverType",
+    "type": "select",
+    "label": "What type of cover are you after?",
+    "required": true,
+    "showWhen": { "residency": ["resident", "permanent", "ovc"] },
+    "optionsWhen": [
+      {
+        "when": { "residency": ["ovc"] },
+        "options": [
+          { "label": "Hospital only", "value": "hospital_only" },
+          { "label": "Hospital and Extras", "value": "hospital_and_extras" }
+        ]
+      },
+      {
+        "when": { "residency": ["resident", "permanent"], "child21Radio": ["yes"] },
+        "options": [
+          { "label": "Hospital only", "value": "hospital_only" },
+          { "label": "Extras only", "value": "extras_only" },
+          { "label": "Packages", "value": "packages" },
+          { "label": "Hospital and Extras", "value": "hospital_and_extras" }
+        ]
+      },
+      {
+        "options": [
+          { "label": "Hospital only", "value": "hospital_only" },
+          { "label": "Extras only", "value": "extras_only" },
+          { "label": "Packages", "value": "packages" },
+          { "label": "Ambulance", "value": "ambulance" },
+          { "label": "Hospital and Extras", "value": "hospital_and_extras" }
+        ]
+      }
+    ]
+  }
+]
