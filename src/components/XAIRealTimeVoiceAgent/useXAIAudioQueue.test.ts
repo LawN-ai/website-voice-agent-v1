@@ -32,6 +32,7 @@ beforeAll(() => {
 beforeEach(() => {
   jest.clearAllMocks()
   mockAudioContext.currentTime = 0
+  mockAudioContext.createBuffer.mockReturnValue(mockAudioBuffer)
   mockAudioContext.createBufferSource.mockReturnValue({ ...mockSourceNode, onended: null })
 })
 
@@ -68,7 +69,7 @@ describe('useXAIAudioQueue', () => {
     const firstStartTime = mockSourceNode.start.mock.calls[0][0] as number
     act(() => { result.current.enqueue(silentPcmBase64()) })
     const secondStartTime = mockSourceNode.start.mock.calls[1][0] as number
-    expect(secondStartTime).toBeGreaterThanOrEqual(firstStartTime)
+    expect(secondStartTime).toBeCloseTo(firstStartTime + 100 / 24000, 10)
   })
 
   it('interrupt stops all queued source nodes', () => {
