@@ -19,9 +19,24 @@ export async function POST(): Promise<Response> {
   })
 
   if (!upstream.ok) {
-    return Response.json({ error: 'Failed to create ephemeral token' }, { status: upstream.status })
+    const body = await upstream.text()
+    console.error(`[xai-ephemeral-token] xAI returned ${upstream.status}: ${body}`)
+    return Response.json({ error: 'Failed to create ephemeral token', detail: body }, { status: upstream.status })
   }
 
-  const data = await upstream.json()
-  return Response.json({ ...data, model })
+  const data = await upstream.json() as Record<string, unknown>
+  console.log('[xai-ephemeral-token] upstream response:', JSON.stringify(data))
+
+  // xAI may return client_secret as a nested object { value, expires_at } or as a plain string
+  const rawSecret = data.client_secret
+  const token = typeof rawSecret === 'string'
+    ? rawSecret
+    : (rawSecret as Record<string, unknown> | null)?.value as string | undefined
+
+  if (!token) {
+    console.error('[xai-ephemeral-token] could not extract token from response:', JSON.stringify(data))
+    return Response.json({ error: 'Unexpected token response shape from xAI' }, { status: 502 })
+  }
+
+  return Response.json({ token, model })
 }

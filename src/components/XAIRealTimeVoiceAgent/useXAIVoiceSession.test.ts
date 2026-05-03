@@ -77,7 +77,7 @@ beforeEach(() => {
   mockExecuteToolCall.mockResolvedValue(JSON.stringify({ status: 'success' }))
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
-    json: async () => ({ client_secret: 'xai-secret-123', model: 'grok-voice-think-fast-1.0' }),
+    json: async () => ({ token: 'xai-secret-123', model: 'grok-voice-think-fast-1.0' }),
   } as any)
 })
 

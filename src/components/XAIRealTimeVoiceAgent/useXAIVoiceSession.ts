@@ -172,7 +172,7 @@ export function useXAIVoiceSession({
     try {
       const tokenRes = await fetch('/api/xai-ephemeral-token', { method: 'POST' })
       if (!tokenRes.ok) throw new Error('Failed to get ephemeral token')
-      const tokenData = await tokenRes.json() as { client_secret: string; model: string }
+      const tokenData = await tokenRes.json() as { token: string; model: string }
 
       initSession()
 
@@ -181,7 +181,7 @@ export function useXAIVoiceSession({
 
       const ws = new WebSocket(
         `wss://api.x.ai/v1/realtime?model=${encodeURIComponent(tokenData.model)}`,
-        [`xai-client-secret.${tokenData.client_secret}`]
+        [`xai-client-secret.${tokenData.token}`]
       )
       wsRef.current = ws
 

@@ -61,7 +61,7 @@ describe('POST /api/xai-ephemeral-token', () => {
     )
   })
 
-  it('returns xAI response body plus model on success', async () => {
+  it('returns { token, model } when client_secret is a plain string', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ client_secret: 'xai-secret-123' }),
@@ -70,14 +70,40 @@ describe('POST /api/xai-ephemeral-token', () => {
     const response = await POST()
     expect(response.status).toBe(200)
     const body = await response.json()
-    expect(body.client_secret).toBe('xai-secret-123')
+    expect(body.token).toBe('xai-secret-123')
     expect(body.model).toBe('grok-voice-think-fast-1.0')
+  })
+
+  it('returns { token, model } when client_secret is a nested object', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ client_secret: { value: 'xai-secret-nested', expires_at: 9999 } }),
+    } as unknown as Response)
+
+    const response = await POST()
+    expect(response.status).toBe(200)
+    const body = await response.json()
+    expect(body.token).toBe('xai-secret-nested')
+    expect(body.model).toBe('grok-voice-think-fast-1.0')
+  })
+
+  it('returns 502 when token cannot be extracted from xAI response', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ unexpected_field: 'something' }),
+    } as unknown as Response)
+
+    const response = await POST()
+    expect(response.status).toBe(502)
+    const body = await response.json()
+    expect(body.error).toContain('Unexpected token response shape')
   })
 
   it('returns upstream error status when xAI call fails', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: false,
       status: 401,
+      text: async () => 'Unauthorized',
     } as unknown as Response)
 
     const response = await POST()
