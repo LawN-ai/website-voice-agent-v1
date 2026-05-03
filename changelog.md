@@ -1,4 +1,5 @@
 03-MAY-2026
+- Added XAIRealTimeVoiceAgent using xAI grok-voice-think-fast-1.0 with WebSocket + ephemeral token auth, matching features of existing OpenAI and Gemini voice agents
 - Refactored XAIRealTimeVoiceAgent: fixed test import ordering, removed unnecessary useCallback wrappers
 - Added XAIRealTimeVoiceAgent UI component (FAB + expanded panel, black/white theme, Zap icon)
 - Refactored useXAIVoiceSession: extracted encodePcmToBase64, destructured audioQueue, added .catch() on async tool call, renamed t→track
