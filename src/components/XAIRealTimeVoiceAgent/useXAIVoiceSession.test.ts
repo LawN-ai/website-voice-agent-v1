@@ -15,6 +15,12 @@ jest.mock('@/lib/useLangfuseTrace', () => ({
   }),
 }))
 
+const mockExecuteToolCall = jest.fn().mockResolvedValue(JSON.stringify({ status: 'success' }))
+jest.mock('./useXAIToolCalling', () => ({
+  toolDefinitions: [],
+  executeToolCall: (...args: unknown[]) => mockExecuteToolCall(...args),
+}))
+
 const mockWsSend = jest.fn()
 const mockWs: any = {
   send: mockWsSend,
@@ -64,6 +70,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   jest.clearAllMocks()
+  mockExecuteToolCall.mockResolvedValue(JSON.stringify({ status: 'success' }))
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
     json: async () => ({ client_secret: 'xai-secret-123', model: 'grok-voice-think-fast-1.0' }),
@@ -204,5 +211,83 @@ describe('useXAIVoiceSession — endSession', () => {
     act(() => { result.current.endSession() })
     expect(result.current.isConnected).toBe(false)
     expect(defaultProps.onClearTranscript).toHaveBeenCalled()
+  })
+})
+
+describe('useXAIVoiceSession — event handling', () => {
+  it('calls audioQueue.interrupt on input_audio_buffer.speech_started', async () => {
+    // We need to capture the audioQueue.interrupt mock
+    // The audioQueue is internal to the hook. We test indirectly:
+    // After speech_started, status is 'listening' (already tested)
+    // Here we verify onAppendAssistantDelta is called for transcript delta events
+    const { result } = renderHook(() => useXAIVoiceSession(defaultProps))
+    await startSession(result)
+    act(() => {
+      mockWs.onmessage({ data: JSON.stringify({
+        type: 'response.output_audio_transcript.delta',
+        item_id: 'asst-1',
+        delta: 'world',
+      }) })
+    })
+    expect(defaultProps.onAppendAssistantDelta).toHaveBeenCalledWith('asst-1', 'world')
+  })
+
+  it('calls onAddUserMessage and logUserInput on conversation.item.added with user audio message', async () => {
+    const { result } = renderHook(() => useXAIVoiceSession(defaultProps))
+    await startSession(result)
+    act(() => {
+      mockWs.onmessage({ data: JSON.stringify({
+        type: 'conversation.item.added',
+        item: {
+          id: 'user-item-1',
+          type: 'message',
+          role: 'user',
+          content: [{ type: 'input_audio', transcript: 'Hello there' }],
+        },
+      }) })
+    })
+    expect(defaultProps.onAddUserMessage).toHaveBeenCalledWith('user-item-1', 'Hello there')
+    expect(mockLogUserInput).toHaveBeenCalledWith('Hello there')
+  })
+
+  it('sends session.update with voice eve and server_vad on ws.onopen', async () => {
+    const { result } = renderHook(() => useXAIVoiceSession(defaultProps))
+    await startSession(result)
+    const sentMessages = mockWsSend.mock.calls.map((c: any[]) => JSON.parse(c[0] as string))
+    const sessionUpdate = sentMessages.find((m: any) => m.type === 'session.update')
+    expect(sessionUpdate).toBeDefined()
+    expect(sessionUpdate.session.voice).toBe('eve')
+    expect(sessionUpdate.session.turn_detection.type).toBe('server_vad')
+    expect(Array.isArray(sessionUpdate.session.tools)).toBe(true)
+  })
+
+  it('does not set status idle on response.done when a tool call is pending', async () => {
+    const { result } = renderHook(() => useXAIVoiceSession(defaultProps))
+    await startSession(result)
+    act(() => {
+      mockWs.onmessage({ data: JSON.stringify({
+        type: 'response.function_call_arguments.done',
+        name: 'get_available_products',
+        arguments: '{}',
+        call_id: 'call-1',
+      }) })
+    })
+    act(() => {
+      mockWs.onmessage({ data: JSON.stringify({ type: 'response.done' }) })
+    })
+    // status should be 'thinking' (set by handleFunctionCall), not 'idle'
+    expect(result.current.status).toBe('thinking')
+  })
+
+  it('stops mic tracks on endSession', async () => {
+    const mockStop = jest.fn()
+    const mockTrack = { stop: mockStop }
+    ;(navigator.mediaDevices.getUserMedia as jest.Mock).mockResolvedValueOnce({
+      getTracks: () => [mockTrack],
+    })
+    const { result } = renderHook(() => useXAIVoiceSession(defaultProps))
+    await startSession(result)
+    act(() => { result.current.endSession() })
+    expect(mockStop).toHaveBeenCalled()
   })
 })

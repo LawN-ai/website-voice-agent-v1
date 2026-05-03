@@ -24,6 +24,7 @@ interface UseXAIVoiceSessionReturn {
 }
 
 interface ConversationItem {
+  id?: string
   type?: string
   role?: string
   content?: Array<{ type?: string; transcript?: string }>
@@ -45,12 +46,14 @@ export function useXAIVoiceSession({
   const processorRef = useRef<ScriptProcessorNode | null>(null)
   const assistantIdRef = useRef<string | null>(null)
   const assistantTextRef = useRef<string>('')
+  const pendingToolCallRef = useRef<boolean>(false)
 
   const audioQueue = useXAIAudioQueue()
   const { initSession, logUserInput, logAssistantOutput, logToolCall } = useLangfuseTrace()
 
   const handleFunctionCall = useCallback(
     async (call: { name: string; arguments: string; call_id: string }) => {
+      setStatus('thinking')
       const ws = wsRef.current
       if (!ws || ws.readyState !== WebSocket.OPEN) return
       try {
@@ -62,6 +65,7 @@ export function useXAIVoiceSession({
           item: { type: 'function_call_output', call_id: call.call_id, output: result },
         }))
         ws.send(JSON.stringify({ type: 'response.create' }))
+        pendingToolCallRef.current = false
       } catch {
         const currentWs = wsRef.current
         if (currentWs && currentWs.readyState === WebSocket.OPEN) {
@@ -75,6 +79,7 @@ export function useXAIVoiceSession({
           }))
           currentWs.send(JSON.stringify({ type: 'response.create' }))
         }
+        pendingToolCallRef.current = false
       }
     },
     [logToolCall]
@@ -121,13 +126,14 @@ export function useXAIVoiceSession({
               const audioContent = item.content?.find(c => c.type === 'input_audio')
               const transcript = audioContent?.transcript ?? ''
               if (transcript) {
-                onAddUserMessage(`user-${Date.now()}`, transcript)
+                onAddUserMessage(item.id ?? `user-${Date.now()}`, transcript)
                 logUserInput(transcript)
               }
             }
             break
           }
           case 'response.function_call_arguments.done':
+            pendingToolCallRef.current = true
             handleFunctionCall({
               name: msg.name as string,
               arguments: msg.arguments as string,
@@ -135,7 +141,7 @@ export function useXAIVoiceSession({
             })
             break
           case 'response.done':
-            setStatus('idle')
+            if (!pendingToolCallRef.current) setStatus('idle')
             break
         }
       } catch {
