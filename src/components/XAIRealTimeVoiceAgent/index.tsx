@@ -112,19 +112,11 @@ export function XAIRealTimeVoiceAgent() {
     setTextInput(e.target.value)
   }, [])
 
-  const handleOpenPanel = useCallback(() => {
-    setIsPanelOpen(true)
-  }, [])
-
-  const handleClosePanel = useCallback(() => {
-    setIsPanelOpen(false)
-  }, [])
-
   if (!isPanelOpen) {
     return (
       <button
         data-component="XAIRealTimeVoiceAgent"
-        onClick={handleOpenPanel}
+        onClick={() => setIsPanelOpen(true)}
         aria-label="Open XAI assistant"
         className="fixed bottom-64 right-6 z-50 w-14 h-14 rounded-full bg-[#111827] border-2 border-white flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
       >
@@ -142,7 +134,7 @@ export function XAIRealTimeVoiceAgent() {
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#374151] flex-shrink-0">
         <span className="text-sm font-semibold text-[#f9fafb]">XAI Assistant</span>
         <button
-          onClick={handleClosePanel}
+          onClick={() => setIsPanelOpen(false)}
           aria-label="Collapse assistant"
           className="text-[#9ca3af] hover:text-[#f9fafb] transition-colors"
         >

@@ -1,4 +1,5 @@
 03-MAY-2026
+- Refactored XAIRealTimeVoiceAgent: fixed test import ordering, removed unnecessary useCallback wrappers
 - Added XAIRealTimeVoiceAgent UI component (FAB + expanded panel, black/white theme, Zap icon)
 - Refactored useXAIVoiceSession: extracted encodePcmToBase64, destructured audioQueue, added .catch() on async tool call, renamed t→track
 - Fixed useXAIVoiceSession spec gaps: pending tool call tracking, setStatus('thinking') on function call, itemId from event, 5 new tests

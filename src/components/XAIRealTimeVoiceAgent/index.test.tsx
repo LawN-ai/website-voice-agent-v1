@@ -1,20 +1,6 @@
-jest.mock('lucide-react', () => ({
-  Mic: () => null,
-  MicOff: () => null,
-  ChevronDown: () => null,
-  Send: () => null,
-  Zap: () => null,
-}))
-
-jest.mock('./useXAITranscript', () => ({
-  useXAITranscript: () => ({
-    messages: [],
-    addUserMessage: jest.fn(),
-    appendAssistantDelta: jest.fn(),
-    finaliseAssistantMessage: jest.fn(),
-    clear: jest.fn(),
-  }),
-}))
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { XAIRealTimeVoiceAgent } from './index'
 
 const mockStartSession = jest.fn()
 const mockEndSession = jest.fn()
@@ -30,14 +16,28 @@ jest.mock('./useXAIVoiceSession', () => ({
   }),
 }))
 
+jest.mock('./useXAITranscript', () => ({
+  useXAITranscript: () => ({
+    messages: [],
+    addUserMessage: jest.fn(),
+    appendAssistantDelta: jest.fn(),
+    finaliseAssistantMessage: jest.fn(),
+    clear: jest.fn(),
+  }),
+}))
+
+jest.mock('lucide-react', () => ({
+  Mic: () => null,
+  MicOff: () => null,
+  ChevronDown: () => null,
+  Send: () => null,
+  Zap: () => null,
+}))
+
 beforeEach(() => {
   mockStartSession.mockClear()
   mockEndSession.mockClear()
 })
-
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { XAIRealTimeVoiceAgent } from './index'
 
 describe('XAIRealTimeVoiceAgent', () => {
   it('renders the collapsed icon button by default', () => {
