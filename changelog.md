@@ -1,3 +1,8 @@
+04-MAY-2026
+- Fixed isConnected state: set to true in ws.onopen instead of waiting for session.created (xAI does not send that event)
+- Fixed ephemeral token extraction: route was reading data.value (correct); tests updated to mock { value: ... } shape instead of { client_secret: ... }
+- Updated README.md with full xAI Realtime Voice Agent section, project structure, and environment variables
+
 03-MAY-2026
 - Added XAIRealTimeVoiceAgent using xAI grok-voice-think-fast-1.0 with WebSocket + ephemeral token auth, matching features of existing OpenAI and Gemini voice agents
 - Refactored XAIRealTimeVoiceAgent: fixed test import ordering, removed unnecessary useCallback wrappers
