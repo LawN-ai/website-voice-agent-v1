@@ -42,7 +42,7 @@ describe('POST /api/xai-ephemeral-token', () => {
   it('calls xAI client_secrets endpoint with correct headers and body', async () => {
     const mockFetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ client_secret: 'xai-secret-123' }),
+      json: async () => ({ value: 'xai-secret-123' }),
     } as unknown as Response)
     global.fetch = mockFetch
 
@@ -64,7 +64,7 @@ describe('POST /api/xai-ephemeral-token', () => {
   it('returns { token, model } when client_secret is a plain string', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ client_secret: 'xai-secret-123' }),
+      json: async () => ({ value: 'xai-secret-123' }),
     } as unknown as Response)
 
     const response = await POST()
@@ -77,7 +77,7 @@ describe('POST /api/xai-ephemeral-token', () => {
   it('returns { token, model } when client_secret is a nested object', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ client_secret: { value: 'xai-secret-nested', expires_at: 9999 } }),
+      json: async () => ({ value: { value: 'xai-secret-nested', expires_at: 9999 } }),
     } as unknown as Response)
 
     const response = await POST()
