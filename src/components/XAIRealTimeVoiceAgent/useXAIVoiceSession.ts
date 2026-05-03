@@ -104,8 +104,6 @@ export function useXAIVoiceSession({
         const msg = JSON.parse(event.data as string) as Record<string, unknown>
         switch (msg.type) {
           case 'session.created':
-            setIsConnected(true)
-            setStatus('idle')
             break
           case 'input_audio_buffer.speech_started':
             setStatus('listening')
@@ -197,6 +195,8 @@ export function useXAIVoiceSession({
       }
 
       ws.onopen = () => {
+        setIsConnected(true)
+        setStatus('idle')
         ws.send(JSON.stringify({
           type: 'session.update',
           session: {
