@@ -17,4 +17,16 @@ describe('getXAISystemPrompt', () => {
   it('includes navigate_to_page tool reference', () => {
     expect(getXAISystemPrompt()).toContain('navigate_to_page')
   })
+
+  it('includes all three tool names', () => {
+    const prompt = getXAISystemPrompt()
+    expect(prompt).toContain('get_available_products')
+    expect(prompt).toContain('scroll_to_product')
+  })
+
+  it('includes product offerings constraints', () => {
+    const prompt = getXAISystemPrompt()
+    expect(prompt).toContain('Hospital only products')
+    expect(prompt).toContain('Extras only products')
+  })
 })
