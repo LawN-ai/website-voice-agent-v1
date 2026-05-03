@@ -122,4 +122,12 @@ describe('executeToolCall - scroll_to_product', () => {
     expect(result.status).toBe('error')
     expect(result.message).toContain('Invalid or missing product_name')
   })
+
+  it('returns error when product_name is not a string', async () => {
+    const result = JSON.parse(
+      await executeToolCall('scroll_to_product', { product_name: 42 })
+    )
+    expect(result.status).toBe('error')
+    expect(result.message).toContain('Invalid or missing product_name')
+  })
 })

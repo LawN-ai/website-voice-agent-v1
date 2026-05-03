@@ -1,3 +1,5 @@
+// window.scrollToProduct is declared globally in src/lib/globals.d.ts
+
 interface ToolParameter {
   type: 'string' | 'number' | 'boolean' | 'object' | 'array' | 'null'
   description?: string
