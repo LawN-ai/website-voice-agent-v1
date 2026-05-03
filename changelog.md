@@ -1,3 +1,8 @@
+03-MAY-2026
+- Fixed XAI system prompt quality issues — added <examples> section matching OpenAI agent, restored product name examples to scroll_to_product instruction, fixed XML encoding in taskflow subtask name (&amp;), expanded test suite from 4 to 6 tests covering all three tool names and product offerings constraints; all 6 tests passing.
+- Task 2 (XAIRealTimeVoiceAgent): Created getXAISystemPrompt.ts with ABC Health Insurance consultant configuration — role, persona, conversation protocol (one-idea rule, micro-questions, no markdown, phonetic numbers, brevity), constraints, product offerings, tools (navigate_to_page, get_available_products, scroll_to_product), taskflow (initial engagement, needs assessment, product discovery), and guardrails; all 4 TDD tests passing.
+- Task 1 (XAIRealTimeVoiceAgent): Created types.ts with AgentStatus ('idle' | 'listening' | 'thinking' | 'speaking') and TranscriptMessage interface (id, role, text, pending?); all 3 TDD tests passing.
+
 28-APR-2026
 - Refactored useQuoteForm.ts for readability — extracted setState updater logic into named pure functions (resetDependentFields, clearFieldErrors, applyFieldError), introduced isFieldVisible and isFieldCompleted helpers to eliminate inline chaining, and replaced all single-character/abbreviated variable names with descriptive identifiers; all 31 tests pass.
 
