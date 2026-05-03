@@ -25,10 +25,9 @@ export async function POST(): Promise<Response> {
   }
 
   const data = await upstream.json() as Record<string, unknown>
-  console.log('[xai-ephemeral-token] upstream response:', JSON.stringify(data))
 
   // xAI may return client_secret as a nested object { value, expires_at } or as a plain string
-  const rawSecret = data.client_secret
+  const rawSecret = data.value
   const token = typeof rawSecret === 'string'
     ? rawSecret
     : (rawSecret as Record<string, unknown> | null)?.value as string | undefined
