@@ -1,4 +1,6 @@
 03-MAY-2026
+- Added XAIRealTimeVoiceAgent UI component (FAB + expanded panel, black/white theme, Zap icon)
+- Refactored useXAIVoiceSession: extracted encodePcmToBase64, destructured audioQueue, added .catch() on async tool call, renamed t→track
 - Fixed useXAIVoiceSession spec gaps: pending tool call tracking, setStatus('thinking') on function call, itemId from event, 5 new tests
 - Task 7 (XAIRealTimeVoiceAgent): Implemented useXAIVoiceSession hook — fetches ephemeral token, opens WebSocket to xAI Realtime API with xai-client-secret sub-protocol, starts mic via getUserMedia/ScriptProcessorNode, handles inbound events (session.created, speech_started, response.created/done, audio delta/transcript, function calls), integrates Langfuse tracing; all 13 TDD tests passing.
 - Task 6 (XAIRealTimeVoiceAgent): Implemented XAI ephemeral token API route at `src/app/api/xai-ephemeral-token/route.ts` — validates XAI_API_KEY and XAI_REALTIME_MODEL env vars, calls xAI `/v1/realtime/client_secrets` endpoint with 300s expiry, returns xAI response body plus appended model field; all 5 TDD tests passing. Note: exact response field containing token (likely `client_secret`) verified once against real API during useXAIVoiceSession Task 7 integration.
