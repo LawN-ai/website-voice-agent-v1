@@ -187,6 +187,7 @@ describe('useXAIVoiceSession — Langfuse integration', () => {
       mockWs.onmessage({ data: JSON.stringify({ type: 'response.output_audio_transcript.done', item_id: 'a-1' }) })
     })
     expect(mockLogAssistantOutput).toHaveBeenCalledWith('Hello')
+    expect(defaultProps.onFinaliseAssistantMessage).toHaveBeenCalledWith('a-1')
   })
 })
 
@@ -264,6 +265,8 @@ describe('useXAIVoiceSession — event handling', () => {
   it('does not set status idle on response.done when a tool call is pending', async () => {
     const { result } = renderHook(() => useXAIVoiceSession(defaultProps))
     await startSession(result)
+    // Fire the function call event synchronously so pendingToolCallRef is set to true
+    // before response.done is processed.
     act(() => {
       mockWs.onmessage({ data: JSON.stringify({
         type: 'response.function_call_arguments.done',
@@ -275,7 +278,10 @@ describe('useXAIVoiceSession — event handling', () => {
     act(() => {
       mockWs.onmessage({ data: JSON.stringify({ type: 'response.done' }) })
     })
+    // Flush the async handleFunctionCall (executeToolCall promise + logToolCall)
+    await act(async () => {})
     // status should be 'thinking' (set by handleFunctionCall), not 'idle'
+    expect(mockLogToolCall).toHaveBeenCalled()
     expect(result.current.status).toBe('thinking')
   })
 
