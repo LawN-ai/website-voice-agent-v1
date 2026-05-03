@@ -69,6 +69,10 @@ beforeAll(() => {
 })
 
 beforeEach(() => {
+  mockWs.onopen = null
+  mockWs.onmessage = null
+  mockWs.onerror = null
+  mockWs.onclose = null
   jest.clearAllMocks()
   mockExecuteToolCall.mockResolvedValue(JSON.stringify({ status: 'success' }))
   global.fetch = jest.fn().mockResolvedValue({
@@ -197,7 +201,8 @@ describe('useXAIVoiceSession — sendTextMessage', () => {
     await startSession(result)
     act(() => { result.current.sendTextMessage('Hello') })
     const calls = mockWsSend.mock.calls.map((c: any[]) => JSON.parse(c[0] as string))
-    expect(calls.some((c: any) => c.type === 'conversation.item.create')).toBe(true)
+    const itemCreate = calls.find((c: any) => c.type === 'conversation.item.create')
+    expect(itemCreate?.item?.content?.[0]?.text).toBe('Hello')
     expect(calls.some((c: any) => c.type === 'response.create')).toBe(true)
   })
 })

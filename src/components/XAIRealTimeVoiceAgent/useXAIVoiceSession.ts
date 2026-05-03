@@ -30,6 +30,19 @@ interface ConversationItem {
   content?: Array<{ type?: string; transcript?: string }>
 }
 
+function encodePcmToBase64(float32: Float32Array): string {
+  const int16 = new Int16Array(float32.length)
+  for (let i = 0; i < float32.length; i++) {
+    int16[i] = Math.max(-32768, Math.min(32767, Math.round(float32[i] * 32767)))
+  }
+  const uint8 = new Uint8Array(int16.buffer)
+  let binary = ''
+  for (let j = 0; j < uint8.length; j++) {
+    binary += String.fromCharCode(uint8[j])
+  }
+  return btoa(binary)
+}
+
 export function useXAIVoiceSession({
   onAddUserMessage,
   onAppendAssistantDelta,
@@ -48,7 +61,7 @@ export function useXAIVoiceSession({
   const assistantTextRef = useRef<string>('')
   const pendingToolCallRef = useRef<boolean>(false)
 
-  const audioQueue = useXAIAudioQueue()
+  const { enqueue: enqueueAudio, interrupt: interruptAudio } = useXAIAudioQueue()
   const { initSession, logUserInput, logAssistantOutput, logToolCall } = useLangfuseTrace()
 
   const handleFunctionCall = useCallback(
@@ -96,13 +109,13 @@ export function useXAIVoiceSession({
             break
           case 'input_audio_buffer.speech_started':
             setStatus('listening')
-            audioQueue.interrupt()
+            interruptAudio()
             break
           case 'response.created':
             setStatus('thinking')
             break
           case 'response.output_audio.delta':
-            audioQueue.enqueue(msg.delta as string)
+            enqueueAudio(msg.delta as string)
             setStatus('speaking')
             break
           case 'response.output_audio_transcript.delta': {
@@ -138,6 +151,9 @@ export function useXAIVoiceSession({
               name: msg.name as string,
               arguments: msg.arguments as string,
               call_id: msg.call_id as string,
+            }).catch(() => {
+              pendingToolCallRef.current = false
+              setStatus('idle')
             })
             break
           case 'response.done':
@@ -148,7 +164,7 @@ export function useXAIVoiceSession({
         // Ignore malformed events
       }
     },
-    [audioQueue, onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage, handleFunctionCall, logUserInput, logAssistantOutput]
+    [enqueueAudio, interruptAudio, onAddUserMessage, onAppendAssistantDelta, onFinaliseAssistantMessage, handleFunctionCall, logUserInput, logAssistantOutput]
   )
 
   const startSession = useCallback(async () => {
@@ -201,20 +217,8 @@ export function useXAIVoiceSession({
 
         processor.onaudioprocess = (e: AudioProcessingEvent) => {
           if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return
-          const float32 = e.inputBuffer.getChannelData(0)
-          const int16 = new Int16Array(float32.length)
-          for (let i = 0; i < float32.length; i++) {
-            int16[i] = Math.max(-32768, Math.min(32767, Math.round(float32[i] * 32767)))
-          }
-          const uint8 = new Uint8Array(int16.buffer)
-          let binary = ''
-          for (let j = 0; j < uint8.length; j++) {
-            binary += String.fromCharCode(uint8[j])
-          }
-          wsRef.current.send(JSON.stringify({
-            type: 'input_audio_buffer.append',
-            audio: btoa(binary),
-          }))
+          const audio = encodePcmToBase64(e.inputBuffer.getChannelData(0))
+          wsRef.current.send(JSON.stringify({ type: 'input_audio_buffer.append', audio }))
         }
       }
     } catch (err) {
@@ -229,18 +233,18 @@ export function useXAIVoiceSession({
     processorRef.current = null
     micContextRef.current?.close()
     micContextRef.current = null
-    micStreamRef.current?.getTracks().forEach(t => t.stop())
+    micStreamRef.current?.getTracks().forEach(track => track.stop())
     micStreamRef.current = null
     wsRef.current?.close()
     wsRef.current = null
-    audioQueue.interrupt()
+    interruptAudio()
     assistantIdRef.current = null
     assistantTextRef.current = ''
     setIsConnected(false)
     setStatus('idle')
     setError(null)
     onClearTranscript()
-  }, [audioQueue, onClearTranscript])
+  }, [interruptAudio, onClearTranscript])
 
   const sendTextMessage = useCallback((text: string) => {
     const ws = wsRef.current
