@@ -18,6 +18,7 @@ A server-rendered health insurance marketing website built with Next.js 16, Reac
 - **AI Agent Integration** — vendor-agnostic event-based system for external LLM/AI agents to trigger in-app navigation and product discovery via tool calling
 - **Dynamic Product Navigation** — AI agents can discover available insurance products and navigate to detail pages with context-aware guidance
 - **Agent-Driven Product Scrolling** — AI agents can scroll the product carousel to specific products with persistent visual highlight (orange ribbon) for user attention
+- **xAI Realtime Voice Agent** — floating WebSocket-based voice chat widget powered by xAI's Grok voice model with real-time speech-to-speech conversation, tool calling, and Langfuse tracing
 
 ---
 
@@ -50,6 +51,8 @@ src/
 │   │   │   └── route.ts                  # Server-side ephemeral token (OpenAI)
 │   │   ├── gemini-ephemeral-token/
 │   │   │   └── route.ts                  # Server-side ephemeral token (Gemini)
+│   │   ├── xai-ephemeral-token/
+│   │   │   └── route.ts                  # Server-side ephemeral token (xAI)
 │   │   └── langfuse/
 │   │       └── trace/
 │   │           └── route.ts              # Receives trace events, creates Langfuse observations
@@ -81,6 +84,14 @@ src/
 │   │   ├── useGeminiToolCalling.ts       # Tool definitions (Gemini format) + executeToolCall
 │   │   ├── useTranscript.ts              # Conversation transcript state
 │   │   ├── getGeminiSystemPrompt.ts      # Agent system prompt
+│   │   └── types.ts                      # AgentStatus, TranscriptMessage
+│   ├── XAIRealTimeVoiceAgent/
+│   │   ├── index.tsx                     # Floating chat UI (collapsed Zap icon + panel)
+│   │   ├── useXAIVoiceSession.ts         # WebSocket session lifecycle, mic capture, event handling
+│   │   ├── useXAIAudioQueue.ts           # PCM audio decode and gapless playback queue
+│   │   ├── useXAIToolCalling.ts          # Tool definitions + executeToolCall dispatcher
+│   │   ├── useXAITranscript.ts           # Conversation transcript state
+│   │   ├── getXAISystemPrompt.ts         # Agent system prompt
 │   │   └── types.ts                      # AgentStatus, TranscriptMessage
 │   ├── home/
 │   │   ├── HeroBanner.tsx
@@ -141,6 +152,10 @@ OPENAI_REALTIME_MODEL=gpt-4o-realtime-preview   # Realtime API model identifier
 GEMINI_API_KEY=your-gemini-api-key-here         # Your Gemini API key
 GEMINI_LIVE_MODEL=gemini-3.1-flash-live-preview # Gemini Live model identifier
 
+# xAI Realtime Voice Agent
+XAI_API_KEY=xai-...                             # Your xAI API key
+XAI_REALTIME_MODEL=grok-voice-think-fast-1.0   # xAI Grok voice model identifier
+
 # Langfuse Observability (optional — traces voice sessions to Langfuse)
 LANGFUSE_SECRET_KEY=sk-lf-...
 LANGFUSE_PUBLIC_KEY=pk-lf-...
@@ -153,6 +168,7 @@ LANGFUSE_MODEL=gemini-3.1-flash-live-preview
 ENABLE_OPENAI_VOICE_AGENT=true                  # OpenAI Realtime floating voice widget
 ENABLE_ELEVENLABS_WIDGET=true                   # ElevenLabs Convai voice widget
 ENABLE_GEMINI_VOICE_AGENT=true                  # Gemini Live floating voice widget
+ENABLE_XAI_VOICE_AGENT=true                     # xAI Realtime floating voice widget
 ```
 
 All voice widgets are **disabled by default** and can be enabled independently.
@@ -615,6 +631,108 @@ Tools are defined in Gemini `functionDeclarations` format (no `type: 'function'`
 - `responseModalities` must be cast: `['AUDIO' as Modality]` due to SDK type constraints
 - `toolDefinitions` requires `as any` cast when passed to `tools[].functionDeclarations` due to SDK `Schema`/`Type` constraints
 - `onmessage` callback receives `LiveServerMessage` (SDK type); `onerror` receives `ErrorEvent`
+
+---
+
+## xAI Realtime Voice Agent
+
+A floating voice chat widget that uses the xAI Realtime API for speech-to-speech conversation over a persistent WebSocket connection.
+
+**Feature flag:** `ENABLE_XAI_VOICE_AGENT=true`
+
+### Component Overview
+
+Located at `src/components/XAIRealTimeVoiceAgent/`:
+
+| File | Purpose |
+|---|---|
+| `index.tsx` | Floating UI widget — collapsed Zap icon and expanded chat panel |
+| `useXAIVoiceSession.ts` | WebSocket session lifecycle, mic capture, audio streaming, event handling |
+| `useXAIAudioQueue.ts` | PCM audio decode and gapless playback queue |
+| `useXAIToolCalling.ts` | Tool definitions + `executeToolCall` dispatcher |
+| `useXAITranscript.ts` | Conversation transcript state management |
+| `getXAISystemPrompt.ts` | Agent system prompt |
+| `types.ts` | Shared types (`AgentStatus`, `TranscriptMessage`) |
+
+Server route at `src/app/api/xai-ephemeral-token/route.ts` mints a short-lived ephemeral token server-side so the API key is never exposed to the browser.
+
+**UI features:**
+- Floating dark icon (Zap) fixed above the footer — expands into a 300×420 px dark panel
+- Real-time voice conversation via WebSocket audio streaming
+- Bidirectional transcript: user speech and assistant text
+- Status indicator: Listening / Thinking / Speaking
+- Text input fallback for typed messages (enabled only when voice session is active)
+- Interrupt support — model audio queue clears immediately on user barge-in
+
+### How It Works
+
+**Connection flow:**
+
+```
+1. POST /api/xai-ephemeral-token
+       ↓ server calls xAI POST /v1/realtime/client_secrets
+       ↓ response shape: { value: string } or { value: { value: string, expires_at: number } }
+       ↓ normalises to { token: string, model: string }
+
+2. Browser calls navigator.mediaDevices.getUserMedia({ audio: true })
+
+3. new WebSocket(
+       `wss://api.x.ai/v1/realtime?model=${model}`,
+       [`xai-client-secret.${token}`]
+   )
+       ↓ ws.onopen → setIsConnected(true), send session.update
+
+4. ScriptProcessorNode captures mic at 24 kHz
+       ↓ Float32 → Int16 → base64 PCM
+       ↓ send { type: 'input_audio_buffer.append', audio }
+
+5. Model audio arrives as base64 PCM in response.output_audio.delta
+       ↓ useXAIAudioQueue.enqueue() → AudioContext → gapless playback
+
+6. Transcripts arrive as response.output_audio_transcript.delta
+       ↓ useXAITranscript accumulates them into the chat panel
+
+7. Tool calls arrive as response.function_call_arguments.done
+       ↓ executeToolCall() dispatches app:* events (same event bridge as other agents)
+       ↓ sends conversation.item.create (function_call_output) + response.create
+```
+
+### WebSocket Events Handled
+
+| Event | Action |
+|---|---|
+| `input_audio_buffer.speech_started` | Set status → Listening; interrupt audio queue |
+| `response.created` | Set status → Thinking |
+| `response.output_audio.delta` | Enqueue audio chunk; set status → Speaking |
+| `response.output_audio_transcript.delta` | Append to assistant bubble |
+| `response.output_audio_transcript.done` | Finalise assistant bubble |
+| `conversation.item.added` | Add user speech transcript bubble |
+| `response.function_call_arguments.done` | Execute tool call, send result back |
+| `response.done` | Set status → Idle |
+
+### Token Normalisation
+
+The xAI `/v1/realtime/client_secrets` endpoint may return the token in two shapes:
+
+```json
+// Flat string
+{ "value": "xai-secret-..." }
+
+// Nested object
+{ "value": { "value": "xai-secret-...", "expires_at": 1234567890 } }
+```
+
+The server route normalises both to `{ token: string, model: string }` before returning to the browser.
+
+### Tool Calling
+
+The same three tools as the other agents are supported, using the same `app:*` custom event bridge:
+
+| Tool | Description |
+|---|---|
+| `navigate_to_page` | Navigates to a URL path via `app:navigate` event |
+| `get_available_products` | Fetches product catalogue via `app:get-products` / `app:products-ready` events |
+| `scroll_to_product` | Calls `window.scrollToProduct()` to highlight a product card |
 
 ---
 

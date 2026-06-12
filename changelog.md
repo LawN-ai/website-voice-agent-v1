@@ -1,3 +1,23 @@
+04-MAY-2026
+- Fixed isConnected state: set to true in ws.onopen instead of waiting for session.created (xAI does not send that event)
+- Fixed ephemeral token extraction: route was reading data.value (correct); tests updated to mock { value: ... } shape instead of { client_secret: ... }
+- Updated README.md with full xAI Realtime Voice Agent section, project structure, and environment variables
+
+03-MAY-2026
+- Added XAIRealTimeVoiceAgent using xAI grok-voice-think-fast-1.0 with WebSocket + ephemeral token auth, matching features of existing OpenAI and Gemini voice agents
+- Refactored XAIRealTimeVoiceAgent: fixed test import ordering, removed unnecessary useCallback wrappers
+- Added XAIRealTimeVoiceAgent UI component (FAB + expanded panel, black/white theme, Zap icon)
+- Refactored useXAIVoiceSession: extracted encodePcmToBase64, destructured audioQueue, added .catch() on async tool call, renamed t→track
+- Fixed useXAIVoiceSession spec gaps: pending tool call tracking, setStatus('thinking') on function call, itemId from event, 5 new tests
+- Task 7 (XAIRealTimeVoiceAgent): Implemented useXAIVoiceSession hook — fetches ephemeral token, opens WebSocket to xAI Realtime API with xai-client-secret sub-protocol, starts mic via getUserMedia/ScriptProcessorNode, handles inbound events (session.created, speech_started, response.created/done, audio delta/transcript, function calls), integrates Langfuse tracing; all 13 TDD tests passing.
+- Task 6 (XAIRealTimeVoiceAgent): Implemented XAI ephemeral token API route at `src/app/api/xai-ephemeral-token/route.ts` — validates XAI_API_KEY and XAI_REALTIME_MODEL env vars, calls xAI `/v1/realtime/client_secrets` endpoint with 300s expiry, returns xAI response body plus appended model field; all 5 TDD tests passing. Note: exact response field containing token (likely `client_secret`) verified once against real API during useXAIVoiceSession Task 7 integration.
+- Task 5 (XAIRealTimeVoiceAgent): Implemented useXAIToolCalling module with three tools (navigate_to_page, get_available_products, scroll_to_product) — logic identical to OpenAI agent; uses DOM events (app:navigate, app:get-products, app:products-ready) and window.scrollToProduct; all 15 TDD tests passing.
+- Task 4 (XAIRealTimeVoiceAgent): Implemented useXAITranscript hook — manages transcript state with addUserMessage, appendAssistantDelta, finaliseAssistantMessage (no-op), and clear methods; accumulates assistant deltas into single messages; all 6 TDD tests passing.
+- Task 3 (XAIRealTimeVoiceAgent): Implemented useXAIAudioQueue hook — decodes base64 24kHz 16-bit signed PCM chunks, schedules AudioBufferSourceNodes via Web Audio API with precise gapless timing, supports interrupt() to stop all queued sources; all 6 TDD tests passing.
+- Fixed XAI system prompt quality issues — added <examples> section matching OpenAI agent, restored product name examples to scroll_to_product instruction, fixed XML encoding in taskflow subtask name (&amp;), expanded test suite from 4 to 6 tests covering all three tool names and product offerings constraints; all 6 tests passing.
+- Task 2 (XAIRealTimeVoiceAgent): Created getXAISystemPrompt.ts with ABC Health Insurance consultant configuration — role, persona, conversation protocol (one-idea rule, micro-questions, no markdown, phonetic numbers, brevity), constraints, product offerings, tools (navigate_to_page, get_available_products, scroll_to_product), taskflow (initial engagement, needs assessment, product discovery), and guardrails; all 4 TDD tests passing.
+- Task 1 (XAIRealTimeVoiceAgent): Created types.ts with AgentStatus ('idle' | 'listening' | 'thinking' | 'speaking') and TranscriptMessage interface (id, role, text, pending?); all 3 TDD tests passing.
+
 28-APR-2026
 - Refactored useQuoteForm.ts for readability — extracted setState updater logic into named pure functions (resetDependentFields, clearFieldErrors, applyFieldError), introduced isFieldVisible and isFieldCompleted helpers to eliminate inline chaining, and replaced all single-character/abbreviated variable names with descriptive identifiers; all 31 tests pass.
 
