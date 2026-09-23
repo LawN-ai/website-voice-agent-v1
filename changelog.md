@@ -1,3 +1,6 @@
+23-SEP-2026
+- Fixed voice agents missing on Azure: root layout now calls `await connection()` so ENABLE_* flags are read at request time instead of being baked into prerendered HTML during the CI build
+
 04-MAY-2026
 - Fixed isConnected state: set to true in ws.onopen instead of waiting for session.created (xAI does not send that event)
 - Fixed ephemeral token extraction: route was reading data.value (correct); tests updated to mock { value: ... } shape instead of { client_secret: ... }

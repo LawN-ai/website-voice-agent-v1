@@ -59,3 +59,11 @@ Patterns like `setValues(prev => { const next = {...prev}; for (...) { ... }; re
 **Lesson:** jsdom does not implement `Element.scrollIntoView`, so calling `el.scrollIntoView(...)` in a `useEffect` throws `TypeError: ... scrollIntoView is not a function` in any test that renders the expanded panel.  
 **Apply when:** Any React component calls `ref.current?.scrollIntoView(...)` or `ref.current.scrollIntoView(...)` inside a `useEffect`.  
 **Fix/Pattern:** Guard with a typeof check before calling: `if (el && typeof el.scrollIntoView === 'function') { el.scrollIntoView(...) }`. This is safe in production (all real browsers support it) and silently skips the call in jsdom.
+
+---
+
+**Date:** 2026-09-23  
+**Context:** src/app/layout.tsx — ENABLE_* voice agent flags on Azure App Service  
+**Lesson:** A server component that reads `process.env` but uses no request-time API (cookies, headers, `connection()`) is statically prerendered during `next build`. The build ran in GitHub Actions with no `.env.local`, so every flag was `undefined` and the voice agents were silently left out of the cached HTML. Azure App Settings (runtime env) were never read. No errors anywhere; the only clue was the `x-nextjs-prerender: 1` / `x-nextjs-cache: HIT` response headers.  
+**Apply when:** A feature works locally but is missing after deploy, and it depends on a server-side `process.env` value that is set only in the host's runtime settings (not at build time).  
+**Fix/Pattern:** Call `await connection()` (from `next/server`) in the component or layout that reads the env var, which opts it into request-time rendering. Verify: `next build` route table shows `ƒ` instead of `○`, and `curl -D -` on the deployed page has no `x-nextjs-prerender` header.

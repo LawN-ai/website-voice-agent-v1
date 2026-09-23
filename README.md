@@ -173,6 +173,8 @@ ENABLE_XAI_VOICE_AGENT=true                     # xAI Realtime floating voice wi
 
 All voice widgets are **disabled by default** and can be enabled independently.
 
+The `ENABLE_*` flags are read at **request time** (the root layout calls `await connection()`), so on a hosted deployment such as Azure App Service they are set in the host's runtime environment variables. Changing a flag only needs an app restart, not a rebuild.
+
 ---
 
 ## Adding Products
