@@ -28,6 +28,13 @@ jobs:
           npm install
           npm run build --if-present
           npm run test --if-present
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+
+      - name: Zip all files for deployment
+        # IMPORTANT: .next is a hidden folder and must be explicitly included
+        # IMPORTANT: node_modules must be included so Azure does NOT re-install at startup
+        run: zip next.zip ./* .next -qr
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
@@ -61,5 +68,9 @@ jobs:
         with:
           app-name: 'website-voice-agent-v1'
           slot-name: 'Production'
-          package: .
+          package: next.zip
+          # Use full path to next binary - required when deploying via GitHub Actions (ZipDeploy)
+          # because symlinks in node_modules/.bin are broken in this deployment method.
+          # See: https://azureossd.github.io/2022/10/18/NextJS-deployment-on-App-Service-Linux/
+          startup-command: 'node .next/standalone/server.js'
           
