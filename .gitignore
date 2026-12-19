@@ -12,6 +12,10 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
+/e2e-evidence
+/agent-evidence
 
 # next.js
 /.next/

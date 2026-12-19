@@ -1,3 +1,13 @@
+20-DEC-2026
+- Added step 2 of the cloud bug process: `issue-reproduction.yml` has a Claude agent reproduce each new issue on production and reply with a verdict and screenshots
+- Moved the carousel test to the reference branch `reference/carousel-scroll-test-local` so the cloud agents write it; `e2e/` starts empty and the PR evidence comment now reads Playwright's JSON report for any test
+
+19-DEC-2026
+- Added PR staging verification: `pr-staging.yml` deploys each PR to a new Azure staging app, runs a Playwright scroll_to_product test and a Claude agent against it, and posts results + screenshots on the PR
+- Added Playwright e2e setup (`npm run test:e2e`); Jest now ignores `e2e/`
+- Matched the scroll_to_product e2e test to the reported bug (found in Langfuse: Gemini, Gold Comprehensive → Bronze Basic, card hidden from ~2040px page width): widths now 1024/1440/1707/2048/2560, plus a replay of that exact move
+- Organised e2e tests into one folder per feature (`e2e/carousel/`) and added `e2e/README.md` with conventions for people and AI agents
+
 23-SEP-2026
 - Fixed voice agents missing on Azure: root layout now calls `await connection()` so ENABLE_* flags are read at request time instead of being baked into prerendered HTML during the CI build
 

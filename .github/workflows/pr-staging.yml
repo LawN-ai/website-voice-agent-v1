@@ -1,0 +1,217 @@
+# Deploys every pull request into main to the Azure staging app, verifies it there
+# (Playwright test + Claude agent), and posts screenshots and results on the PR.
+# A human reviews the evidence and merges. Production deploys stay in
+# main_website-voice-agent-v1.yml (on push to main).
+
+name: PR staging verification
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+# One staging app: queue runs instead of deploying over each other mid-test.
+concurrency:
+  group: staging-app
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24.x'
+  STAGING_APP_NAME: website-voice-agent-v1-staging
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install, build and unit test
+        run: |
+          npm ci
+          npm run build
+          npm test
+
+      - name: Package standalone build
+        # Only the standalone server is needed: startup command is `node .next/standalone/server.js`
+        run: |
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+          zip -qr next.zip .next/standalone
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging-package
+          path: next.zip
+          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ steps.deploy.outputs.webapp-url }}
+    permissions:
+      id-token: write # OIDC login; Azure trusts subject repo:...:environment:staging
+      contents: read
+    outputs:
+      url: ${{ steps.deploy.outputs.webapp-url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: staging-package
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_81BC17E000DB4545ABE383AA56541C65 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_6AD60FEB9C8046E7B65BCC8205309B17 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_54034B1B7BCE4DD895E569666A80B5D1 }}
+
+      - name: Deploy to staging app
+        id: deploy
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.STAGING_APP_NAME }}
+          package: next.zip
+          startup-command: 'node .next/standalone/server.js'
+
+  e2e:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      STAGING_URL: ${{ needs.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Wait for staging to start
+        run: bash .github/scripts/wait-for-url.sh "$STAGING_URL/hospital-cover"
+
+      - name: Run Playwright against staging
+        # --pass-with-no-tests: e2e/ may be empty until the first bugfix adds a test.
+        run: npx playwright test --pass-with-no-tests
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-evidence
+          path: |
+            e2e-evidence/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  agent:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write # required by claude-code-action
+    env:
+      STAGING_URL: ${{ needs.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for staging to start
+        run: bash .github/scripts/wait-for-url.sh "$STAGING_URL/hospital-cover"
+
+      - name: Prepare evidence folder
+        run: mkdir -p agent-evidence
+
+      - name: Claude verifies the PR on staging
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Read .github/agent/verify-on-staging.md and follow it exactly.
+
+            STAGING_URL: ${{ env.STAGING_URL }}
+            PR #${{ github.event.pull_request.number }} title: ${{ github.event.pull_request.title }}
+
+            PR description:
+            ${{ github.event.pull_request.body }}
+          claude_args: |
+            --mcp-config .github/agent/mcp.json
+            --allowedTools mcp__playwright,Read,Write
+            --permission-mode default
+            --max-turns 60
+
+      - name: Check agent verdict
+        run: |
+          verdict="$(cat agent-evidence/verdict.txt 2>/dev/null || echo MISSING)"
+          echo "Agent verdict: $verdict"
+          test "$verdict" = "PASS"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-evidence
+          path: agent-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  evidence:
+    needs: [deploy, e2e, agent]
+    if: always() && needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push screenshots to the pr-evidence branch
+      pull-requests: write # post the evidence comment
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      EVIDENCE_PATH: pr-${{ github.event.pull_request.number }}/run-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: e2e-evidence
+          path: downloaded-e2e
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: agent-evidence
+          path: agent-evidence
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Build evidence comment
+        env:
+          STAGING_URL: ${{ needs.deploy.outputs.url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+          AGENT_RESULT: ${{ needs.agent.result }}
+        run: >
+          node .github/scripts/build-evidence-comment.mjs
+          downloaded-e2e/e2e-evidence agent-evidence evidence-out
+          "${{ github.server_url }}/${{ github.repository }}/blob/pr-evidence/${{ env.EVIDENCE_PATH }}"
+
+      - name: Push screenshots to pr-evidence branch
+        run: bash .github/scripts/push-evidence.sh evidence-out "$EVIDENCE_PATH"
+
+      - name: Post evidence comment on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "$PR_NUMBER" --body-file evidence-out/comment.md
