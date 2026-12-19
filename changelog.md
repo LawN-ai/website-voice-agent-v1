@@ -3,6 +3,7 @@
 - Moved the carousel test to the reference branch `reference/carousel-scroll-test-local` so the cloud agents write it; `e2e/` starts empty and the PR evidence comment now reads Playwright's JSON report for any test
 
 19-DEC-2026
+- Fixed issue #12: scrollToProduct hid the requested card on wide screens (~2040px+) because `offsetLeft` was measured from the page; the carousel's scroll container is now `relative`. Added `e2e/carousel/scroll-to-product.spec.ts`
 - Added PR staging verification: `pr-staging.yml` deploys each PR to a new Azure staging app, runs a Playwright scroll_to_product test and a Claude agent against it, and posts results + screenshots on the PR
 - Added Playwright e2e setup (`npm run test:e2e`); Jest now ignores `e2e/`
 - Matched the scroll_to_product e2e test to the reported bug (found in Langfuse: Gemini, Gold Comprehensive → Bronze Basic, card hidden from ~2040px page width): widths now 1024/1440/1707/2048/2560, plus a replay of that exact move

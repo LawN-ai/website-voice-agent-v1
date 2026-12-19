@@ -40,8 +40,7 @@ e2e/
     <behaviour>.spec.ts           ← e.g. carousel/scroll-to-product.spec.ts
 ```
 
-There are no tests yet: the first one arrives with the first bugfix PR. Until then the
-pipeline runs Playwright with `--pass-with-no-tests`.
+Tests so far: `carousel/scroll-to-product.spec.ts` (issue #12).
 
 Shared helpers: there are none yet. Each test keeps its helpers in its own file. When a second
 test needs the same helper, move it into `e2e/helpers/` then, not before.

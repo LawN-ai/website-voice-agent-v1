@@ -434,7 +434,7 @@ Here's how a single agent tool call flows through the system:
 2. **User responds:** "Show me the Gold plan"
 3. **Agent calls tool:** `scroll_to_product({ product_name: 'Gold Comprehensive Hospital' })`
 4. **ElevenLabsWidget handler** receives the call and invokes `window.scrollToProduct('Gold Comprehensive Hospital')`
-5. **ProductCarousel** (which registered the function) finds and scrolls to the card, adds the `highlight` class
+5. **ProductCarousel** (which registered the function) finds and scrolls to the card, adds the `highlight` class. The scroll container is `position: relative` so each card's `offsetLeft` is measured from the carousel, not the page (see issue #12; protected by `e2e/carousel/scroll-to-product.spec.ts`)
 6. **CSS rule** makes the orange highlight ribbon visible
 7. **Highlight persists** until the user scrolls to a different product
 
