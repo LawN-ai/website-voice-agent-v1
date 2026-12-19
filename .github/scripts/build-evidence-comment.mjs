@@ -66,7 +66,7 @@ function playwrightSection(rows) {
   const lines = [
     `### ${statusIcon(allPassed)} Automated test (Playwright)`,
     '',
-    'Calls `window.scrollToProduct(name)` for every product, from both ends of the carousel, and checks the card is fully inside it.',
+    'Calls `window.scrollToProduct(name)` for every product, from both ends of the carousel, plus card-to-card moves from real bug reports, and checks the card is fully inside it.',
     '',
     '| Page | Viewport | Checks passed | Worst case |',
     '|---|---|---|---|',
@@ -80,7 +80,7 @@ function playwrightSection(rows) {
   for (const group of groups) {
     const row = pickScreenshotRow(group)
     if (!row) continue
-    lines.push(`**\`${row.page}\` @ ${row.width}px** — requested "${row.product}" (${statusIcon(row.pass)})`, '', image(row.screenshot, 'e2e-'), '')
+    lines.push(`**\`${row.page}\` @ ${row.width}px** — requested "${row.product}" from ${row.from} (${statusIcon(row.pass)})`, '', image(row.screenshot, 'e2e-'), '')
   }
   lines.push('</details>', '')
   return lines.join('\n')

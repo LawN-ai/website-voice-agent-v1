@@ -154,7 +154,7 @@ PR opened/updated → build → deploy to staging → ┬─ Playwright e2e ─�
 | Piece | File | What it does |
 |---|---|---|
 | Workflow | `.github/workflows/pr-staging.yml` | Jobs: build → deploy (environment `staging`) → e2e + agent in parallel → evidence |
-| E2E tests | `e2e/` — conventions in [`e2e/README.md`](e2e/README.md) | One folder per feature. `e2e/carousel/scroll-to-product.spec.ts`: at 1024/1440/1920/2560 px, calls `window.scrollToProduct(name)` for every product and asserts the card is fully inside the carousel. Writes `e2e-evidence/` (results JSON + screenshots) |
+| E2E tests | `e2e/` — conventions in [`e2e/README.md`](e2e/README.md) | One folder per feature. `e2e/carousel/scroll-to-product.spec.ts`: at 1024/1440/1707/2048/2560 px, calls `window.scrollToProduct(name)` for every product from both ends, plus card-to-card moves from real bug reports, and asserts the card is fully inside the carousel. Writes `e2e-evidence/` (results JSON + screenshots) |
 | Agent instructions | `.github/agent/verify-on-staging.md` | Claude reads the PR description, tests staging in a headless browser (Playwright MCP, `.github/agent/mcp.json`), writes `agent-evidence/report.md` + `verdict.txt` |
 | Evidence comment | `.github/scripts/build-evidence-comment.mjs` | Builds the PR comment from both results |
 | Evidence images | `.github/scripts/push-evidence.sh` | Pushes screenshots to the `pr-evidence` branch (images only, never merged) so the comment can show them inline |

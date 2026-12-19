@@ -1,6 +1,7 @@
 19-DEC-2026
 - Added PR staging verification: `pr-staging.yml` deploys each PR to a new Azure staging app, runs a Playwright scroll_to_product test and a Claude agent against it, and posts results + screenshots on the PR
 - Added Playwright e2e setup (`npm run test:e2e`); Jest now ignores `e2e/`
+- Matched the scroll_to_product e2e test to the reported bug (found in Langfuse: Gemini, Gold Comprehensive → Bronze Basic, card hidden from ~2040px page width): widths now 1024/1440/1707/2048/2560, plus a replay of that exact move
 - Organised e2e tests into one folder per feature (`e2e/carousel/`) and added `e2e/README.md` with conventions for people and AI agents
 
 23-SEP-2026

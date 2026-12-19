@@ -79,7 +79,7 @@ without this extra credential.
 | Step | Who |
 |---|---|
 | Add `@playwright/test`, `playwright.config.ts` (`baseURL` from `STAGING_URL`), exclude `e2e/` from Jest | Claude |
-| `e2e/carousel/scroll-to-product.spec.ts`: on `/hospital-cover` and `/extras-cover`, at 1024 / 1440 / 1920 / 2560 widths, call `window.scrollToProduct(name)` for every product and assert the card is fully inside the carousel; screenshot each | Claude |
+| `e2e/carousel/scroll-to-product.spec.ts`: on `/hospital-cover` and `/extras-cover`, at 1024 / 1440 / 1707 / 2048 / 2560 widths, call `window.scrollToProduct(name)` for every product from both ends, plus the card-to-card move from the 16-Dec Gemini report (Gold Comprehensive → Bronze Basic), and assert the card is fully inside the carousel; screenshot each | Claude |
 | Agent prompt: open staging, exercise scroll_to_product the way the voice agent would, judge visually, write `agent-report.md` + screenshots, exit non-zero on failure | Claude |
 | Evidence job: push screenshots to an orphan `pr-evidence` branch under `pr-<number>/`, post/update one PR comment embedding them; also upload as workflow artifact | Claude |
 
