@@ -89,7 +89,7 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
     card.classList.add('highlight')
 
     // Calculate scroll position to center the card in the container
-    // Use cardWrapper's offsetLeft since that's the direct child of the scroll container
+    // offsetLeft is measured from the scroll container only because it is `relative` (its offsetParent)
     let scrollOffset = cardWrapper.offsetLeft - (el.clientWidth / 2) + (cardWrapper.offsetWidth / 2)
 
     // Clamp to valid scroll range
@@ -167,7 +167,7 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
             ref={scrollRef}
             onScroll={updateScrollState}
             onKeyDown={handleKeyDown}
-            className="overflow-x-auto overflow-y-hidden scroll-smooth flex-1 min-w-0 border border-[#E8E8E0] rounded-[14px] bg-white focus:outline-none [scroll-snap-type:x_mandatory] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            className="relative overflow-x-auto overflow-y-hidden scroll-smooth flex-1 min-w-0 border border-[#E8E8E0] rounded-[14px] bg-white focus:outline-none [scroll-snap-type:x_mandatory] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             tabIndex={0}
             aria-label="Scroll through products using arrow keys"
           >
