@@ -147,3 +147,17 @@ Evidence hosting trade-off: GitHub has no API to attach images to a comment. Pus
 - ✅ Evidence: `build-evidence-comment.mjs` (tested locally), `push-evidence.sh`, `wait-for-url.sh`
 - Deviation: staging zip contains only `.next/standalone` (production zips the whole repo) — smaller, faster
 - ⏳ Not yet run in GitHub Actions — first real run is the Phase 5 dry run
+
+## Revision (20-DEC-2026): bug steps 2–4 run in the cloud
+The user's process is: 1) a person reports a bug, 2) an agent confirms it, 3) an agent fixes it,
+4) an agent verifies the fix, all but step 1 in the cloud. The first dry run (PR #11) had the
+bug-specific test written locally (step 2 done here), so:
+- The carousel test moved to branch `reference/carousel-scroll-test-local` (never merged), kept
+  to compare with what the cloud agents produce. Findings: Langfuse session 16-Dec (Gemini,
+  Gold Comprehensive → Bronze Basic hidden); breaks from ~2040 px page width.
+- PR #11 now holds only the machinery: `e2e/` starts empty (`--pass-with-no-tests`), and the
+  evidence comment reads Playwright's JSON report so any agent-written test shows up.
+- New step 2: `issue-reproduction.yml` + `.github/agent/reproduce-issue.md` — on issue opened
+  (or `reproduce` label), Claude reproduces the bug on production and replies with a verdict
+  and screenshots. Requires the production app to be running.
+- Step 3 (fix) is a cloud Claude Code session working from the issue; step 4 is `pr-staging.yml`.

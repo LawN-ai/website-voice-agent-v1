@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pushes screenshots to the `pr-evidence` branch so the PR comment can show them inline
+# Pushes screenshots to the `pr-evidence` branch so a PR or issue comment can show them inline
 # (GitHub has no API to attach images to a comment). The branch holds only evidence
 # files, never app code, and is never merged.
 # Usage: push-evidence.sh <source-dir> <path-in-branch>

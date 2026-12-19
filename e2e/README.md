@@ -36,9 +36,12 @@ folder if none fits.
 ```
 e2e/
   README.md                       ← this file
-  carousel/
-    scroll-to-product.spec.ts     ← scrollToProduct lands the requested card fully in view
+  <feature>/
+    <behaviour>.spec.ts           ← e.g. carousel/scroll-to-product.spec.ts
 ```
+
+There are no tests yet: the first one arrives with the first bugfix PR. Until then the
+pipeline runs Playwright with `--pass-with-no-tests`.
 
 Shared helpers: there are none yet. Each test keeps its helpers in its own file. When a second
 test needs the same helper, move it into `e2e/helpers/` then, not before.
@@ -51,9 +54,26 @@ test needs the same helper, move it into `e2e/helpers/` then, not before.
   2. **Why it exists**: the bug or requirement behind it, with a date.
   3. **What it checks**: and why those particular values (widths, pages) were chosen.
   4. **If it fails**: what a failure usually means and where to look first.
-  5. **Evidence output**: if the test writes files that other scripts read.
+  5. **Evidence output**: if the test saves its own screenshots (see below).
 
-  See `carousel/scroll-to-product.spec.ts` for an example.
+  For example:
+
+  ```ts
+  /**
+   * WHAT THIS TEST PROTECTS
+   * When a voice agent calls scroll_to_product, the requested card ends up fully visible.
+   *
+   * WHY IT EXISTS (issue #12, 20-DEC-2026)
+   * The card got the "Now showing" label but stayed hidden at page widths of ~2040px and up.
+   *
+   * WHAT IT CHECKS
+   * Every product on /hospital-cover and /extras-cover at 1440, 2048 and 2560px wide.
+   * 2048px = a 2560px monitor at 125% scaling, where the bug was reported.
+   *
+   * IF THIS TEST FAILS
+   * Look at scrollToProduct in ProductCarousel.tsx and the carousel's scroll-snap classes.
+   */
+  ```
 - **Test behaviour, not details.** Assert what a user would notice ("the card is fully
   visible"), not exact pixel positions or class names, so ordinary redesigns don't break tests.
 - **Find elements the way the app labels them:** `data-component` attributes (every component
@@ -80,12 +100,15 @@ unless the PR description explains why the old expectation was wrong.
 On a PR, the workflow turns the test output into a comment with a results table and
 screenshots, so the reviewer can see what was checked without running anything.
 
-- A test can write files to `e2e-evidence/` (git-ignored). The workflow uploads that folder.
-- `carousel/scroll-to-product.spec.ts` writes `results-<page>-<width>.json` and screenshots;
-  `.github/scripts/build-evidence-comment.mjs` reads them. If you change the shape of those
-  files, update that script in the same PR.
-- Tests that write no evidence files still run and still pass or fail the PR's check; they just
-  don't add a table to the comment.
+- Every test appears in the comment's results table automatically, with its failure message.
+  This comes from Playwright's JSON report (`e2e-evidence/results.json`, set in
+  `playwright.config.ts`), so tests need nothing special for it.
+- When a test fails, Playwright takes a screenshot automatically and the comment shows it.
+- To show something specific as evidence (e.g. the carousel after the fix), the test can save a
+  screenshot straight into `e2e-evidence/` with a descriptive name:
+  `await page.screenshot({ path: 'e2e-evidence/hospital-2048-bronze-basic.png' })`.
+  The comment shows up to 6 screenshots, failures first.
+- `e2e-evidence/` is git-ignored; `.github/scripts/build-evidence-comment.mjs` builds the comment.
 
 ## Relationship to the verification agent
 

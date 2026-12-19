@@ -1,3 +1,7 @@
+20-DEC-2026
+- Added step 2 of the cloud bug process: `issue-reproduction.yml` has a Claude agent reproduce each new issue on production and reply with a verdict and screenshots
+- Moved the carousel test to the reference branch `reference/carousel-scroll-test-local` so the cloud agents write it; `e2e/` starts empty and the PR evidence comment now reads Playwright's JSON report for any test
+
 19-DEC-2026
 - Added PR staging verification: `pr-staging.yml` deploys each PR to a new Azure staging app, runs a Playwright scroll_to_product test and a Claude agent against it, and posts results + screenshots on the PR
 - Added Playwright e2e setup (`npm run test:e2e`); Jest now ignores `e2e/`

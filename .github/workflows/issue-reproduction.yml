@@ -1,0 +1,105 @@
+# Step 2 of the bug process: when an issue is opened, a Claude agent tries to reproduce it on
+# the live (production) site in a real browser and replies on the issue with its verdict
+# (CONFIRMED / NOT_REPRODUCED / NEEDS_INFO), what it tried and screenshots.
+# To run it again after editing the issue, add the `reproduce` label.
+# It only reads: it never changes code. Fixing happens on a bugfix branch + PR (pr-staging.yml).
+
+name: Issue reproduction
+
+on:
+  issues:
+    types: [opened, labeled]
+
+concurrency:
+  group: issue-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24.x'
+  APP_URL: https://website-voice-agent-v1-frewcwcahkgdgvb7.australiasoutheast-01.azurewebsites.net
+
+jobs:
+  reproduce:
+    if: github.event.action == 'opened' || github.event.label.name == 'reproduce'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      id-token: write # required by claude-code-action
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for the live site
+        run: bash .github/scripts/wait-for-url.sh "$APP_URL" 300
+
+      - name: Prepare evidence folder
+        run: mkdir -p agent-evidence
+
+      - name: Claude tries to reproduce the issue
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Read .github/agent/reproduce-issue.md and follow it exactly.
+
+            APP_URL: ${{ env.APP_URL }}
+            Issue #${{ github.event.issue.number }} title: ${{ github.event.issue.title }}
+
+            Issue description:
+            ${{ github.event.issue.body }}
+          claude_args: |
+            --mcp-config .github/agent/mcp.json
+            --allowedTools mcp__playwright,Read,Glob,Grep,Write
+            --permission-mode default
+            --max-turns 80
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-evidence
+          path: agent-evidence/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  report:
+    needs: reproduce
+    if: always() && needs.reproduce.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push screenshots to the pr-evidence branch
+      issues: write # post the result on the issue
+    env:
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      EVIDENCE_PATH: issue-${{ github.event.issue.number }}/run-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: agent-evidence
+          path: agent-evidence
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Build issue comment
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          AGENT_RESULT: ${{ needs.reproduce.result }}
+        run: >
+          node .github/scripts/build-issue-comment.mjs
+          agent-evidence evidence-out
+          "${{ github.server_url }}/${{ github.repository }}/blob/pr-evidence/${{ env.EVIDENCE_PATH }}"
+
+      - name: Push screenshots to pr-evidence branch
+        run: bash .github/scripts/push-evidence.sh evidence-out "$EVIDENCE_PATH"
+
+      - name: Post the result on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment "$ISSUE_NUMBER" --body-file evidence-out/comment.md

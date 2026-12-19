@@ -140,11 +140,17 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## PR Staging Verification
+## Bug Process (Cloud Agents) and PR Staging Verification
 
-Every pull request into `main` is deployed to a separate Azure staging app, checked there by an
-automated test **and** a Claude agent, and the evidence (results + screenshots) is posted on the
-PR. A human reviews the evidence and merges. Production still deploys only from `main`.
+Bugs go from report to merge with agents doing the work in the cloud and a human reviewing:
+
+| Step | Who / where | How |
+|---|---|---|
+| 1. Report the bug | You | Open a GitHub issue: what you did, what you expected, what happened, which voice agent, your screen (resolution, Windows scaling, browser zoom) |
+| 2. Confirm it | Claude agent (GitHub Actions) | `issue-reproduction.yml` reproduces it on the live site and replies on the issue: CONFIRMED / NOT_REPRODUCED / NEEDS_INFO, with screenshots and the likely cause. Add the `reproduce` label to run it again |
+| 3. Fix it | Claude agent (cloud session) | On a bugfix branch: add an e2e test that fails because of the bug, fix the code, open a PR |
+| 4. Verify the fix | Claude agent + Playwright (GitHub Actions) | `pr-staging.yml` deploys the PR to staging, runs the e2e tests and a live agent check, and posts the evidence on the PR |
+| 5. Merge | You | Review the evidence on the PR and merge |
 
 ```
 PR opened/updated → build → deploy to staging → ┬─ Playwright e2e ─┐
@@ -153,11 +159,12 @@ PR opened/updated → build → deploy to staging → ┬─ Playwright e2e ─�
 
 | Piece | File | What it does |
 |---|---|---|
-| Workflow | `.github/workflows/pr-staging.yml` | Jobs: build → deploy (environment `staging`) → e2e + agent in parallel → evidence |
-| E2E tests | `e2e/` — conventions in [`e2e/README.md`](e2e/README.md) | One folder per feature. `e2e/carousel/scroll-to-product.spec.ts`: at 1024/1440/1707/2048/2560 px, calls `window.scrollToProduct(name)` for every product from both ends, plus card-to-card moves from real bug reports, and asserts the card is fully inside the carousel. Writes `e2e-evidence/` (results JSON + screenshots) |
+| Issue workflow | `.github/workflows/issue-reproduction.yml` | On issue opened (or `reproduce` label): Claude reproduces it on production (`.github/agent/reproduce-issue.md`), then the result + screenshots are posted on the issue (`.github/scripts/build-issue-comment.mjs`) |
+| PR workflow | `.github/workflows/pr-staging.yml` | Jobs: build → deploy (environment `staging`) → e2e + agent in parallel → evidence |
+| E2E tests | `e2e/` — conventions in [`e2e/README.md`](e2e/README.md) | One folder per feature; each bugfix adds a test. Results and failure screenshots go to `e2e-evidence/` |
 | Agent instructions | `.github/agent/verify-on-staging.md` | Claude reads the PR description, tests staging in a headless browser (Playwright MCP, `.github/agent/mcp.json`), writes `agent-evidence/report.md` + `verdict.txt` |
-| Evidence comment | `.github/scripts/build-evidence-comment.mjs` | Builds the PR comment from both results |
-| Evidence images | `.github/scripts/push-evidence.sh` | Pushes screenshots to the `pr-evidence` branch (images only, never merged) so the comment can show them inline |
+| Evidence comment | `.github/scripts/build-evidence-comment.mjs` | Builds the PR comment from Playwright's JSON report and the agent's report |
+| Evidence images | `.github/scripts/push-evidence.sh` | Pushes screenshots to the `pr-evidence` branch (images only, never merged) so PR and issue comments can show them inline |
 
 **Infrastructure**
 
@@ -169,6 +176,8 @@ PR opened/updated → build → deploy to staging → ┬─ Playwright e2e ─�
 
 **Notes**
 - One staging app: runs are queued (`concurrency: staging-app`), and staging shows the latest PR deployed.
+- The issue workflow checks production, so the production app must be running.
+- Claude's GitHub Action only runs when the workflow file matches `main`: a PR that changes a workflow gets no agent check.
 - The repo is private on GitHub Free, so branch protection is unavailable: failing checks do not block the merge button — the reviewer is the gate.
 - Write a PR description that says what was fixed and how to reproduce it; the agent uses it to decide what to test.
 - A bugfix PR should add or update an e2e test so the fix stays protected; see [`e2e/README.md`](e2e/README.md).
