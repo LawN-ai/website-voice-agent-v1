@@ -30,7 +30,7 @@ A server-rendered health insurance marketing website built with Next.js 16, Reac
 | UI | React 19 + shadcn/ui |
 | Styling | Tailwind CSS v4 |
 | Language | TypeScript 5 |
-| Testing | Jest 30 + React Testing Library |
+| Testing | Jest 30 + React Testing Library; Playwright (e2e against staging) |
 
 ---
 
@@ -136,6 +136,42 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run lint` | ESLint |
 | `npm test` | Jest (single run) |
 | `npm run test:watch` | Jest in watch mode |
+| `npm run test:e2e` | Playwright e2e tests against `STAGING_URL` (default `http://localhost:3000`) |
+
+---
+
+## PR Staging Verification
+
+Every pull request into `main` is deployed to a separate Azure staging app, checked there by an
+automated test **and** a Claude agent, and the evidence (results + screenshots) is posted on the
+PR. A human reviews the evidence and merges. Production still deploys only from `main`.
+
+```
+PR opened/updated → build → deploy to staging → ┬─ Playwright e2e ─┐
+                                                 └─ Claude agent ───┴→ evidence comment on PR
+```
+
+| Piece | File | What it does |
+|---|---|---|
+| Workflow | `.github/workflows/pr-staging.yml` | Jobs: build → deploy (environment `staging`) → e2e + agent in parallel → evidence |
+| E2E tests | `e2e/` — conventions in [`e2e/README.md`](e2e/README.md) | One folder per feature. `e2e/carousel/scroll-to-product.spec.ts`: at 1024/1440/1920/2560 px, calls `window.scrollToProduct(name)` for every product and asserts the card is fully inside the carousel. Writes `e2e-evidence/` (results JSON + screenshots) |
+| Agent instructions | `.github/agent/verify-on-staging.md` | Claude reads the PR description, tests staging in a headless browser (Playwright MCP, `.github/agent/mcp.json`), writes `agent-evidence/report.md` + `verdict.txt` |
+| Evidence comment | `.github/scripts/build-evidence-comment.mjs` | Builds the PR comment from both results |
+| Evidence images | `.github/scripts/push-evidence.sh` | Pushes screenshots to the `pr-evidence` branch (images only, never merged) so the comment can show them inline |
+
+**Infrastructure**
+
+| Item | Value |
+|---|---|
+| Staging app | `website-voice-agent-v1-staging` (same B1 plan as production; voice `ENABLE_*` flags all `false`, no API keys) |
+| Azure login | OIDC via the existing deploy identity; federated subject `repo:LawN-ai/website-voice-agent-v1:environment:staging`; Website Contributor on the staging app |
+| GitHub | Environment `staging`; secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`); Claude GitHub App installed on this repo |
+
+**Notes**
+- One staging app: runs are queued (`concurrency: staging-app`), and staging shows the latest PR deployed.
+- The repo is private on GitHub Free, so branch protection is unavailable: failing checks do not block the merge button — the reviewer is the gate.
+- Write a PR description that says what was fixed and how to reproduce it; the agent uses it to decide what to test.
+- A bugfix PR should add or update an e2e test so the fix stays protected; see [`e2e/README.md`](e2e/README.md).
 
 ---
 

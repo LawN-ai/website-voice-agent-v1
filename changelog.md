@@ -1,3 +1,8 @@
+19-DEC-2026
+- Added PR staging verification: `pr-staging.yml` deploys each PR to a new Azure staging app, runs a Playwright scroll_to_product test and a Claude agent against it, and posts results + screenshots on the PR
+- Added Playwright e2e setup (`npm run test:e2e`); Jest now ignores `e2e/`
+- Organised e2e tests into one folder per feature (`e2e/carousel/`) and added `e2e/README.md` with conventions for people and AI agents
+
 23-SEP-2026
 - Fixed voice agents missing on Azure: root layout now calls `await connection()` so ENABLE_* flags are read at request time instead of being baked into prerendered HTML during the CI build
 
