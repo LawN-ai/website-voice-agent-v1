@@ -161,7 +161,7 @@ PR opened/updated → build → deploy to staging → ┬─ Playwright e2e ─�
 |---|---|---|
 | Issue workflow | `.github/workflows/issue-reproduction.yml` | On issue opened (or `reproduce` label): Claude reproduces it on production (`.github/agent/reproduce-issue.md`), then the result + screenshots are posted on the issue (`.github/scripts/build-issue-comment.mjs`) |
 | PR workflow | `.github/workflows/pr-staging.yml` | Jobs: build → deploy (environment `staging`) → e2e + agent in parallel → evidence |
-| E2E tests | `e2e/` — conventions in [`e2e/README.md`](e2e/README.md) | One folder per feature; each bugfix adds a test. Results and failure screenshots go to `e2e-evidence/` |
+| E2E tests | `e2e/` — conventions in [`e2e/README.md`](e2e/README.md) | Includes `carousel/scroll-to-product.spec.ts`, which checks product visibility on both cover pages at desktop and wide-screen sizes |
 | Agent instructions | `.github/agent/verify-on-staging.md` | Claude reads the PR description, tests staging in a headless browser (Playwright MCP, `.github/agent/mcp.json`), writes `agent-evidence/report.md` + `verdict.txt` |
 | Evidence comment | `.github/scripts/build-evidence-comment.mjs` | Builds the PR comment from Playwright's JSON report and the agent's report |
 | Evidence images | `.github/scripts/push-evidence.sh` | Pushes screenshots to the `pr-evidence` branch (images only, never merged) so PR and issue comments can show them inline |

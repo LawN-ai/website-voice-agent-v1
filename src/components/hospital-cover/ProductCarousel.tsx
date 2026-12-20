@@ -88,9 +88,11 @@ export function ProductCarousel({ products, ariaLabel, heading }: ProductCarouse
     const card = cardWrapper.querySelector('[data-component="ProductCard"]') as HTMLElement
     card.classList.add('highlight')
 
-    // Calculate scroll position to center the card in the container
-    // Use cardWrapper's offsetLeft since that's the direct child of the scroll container
-    let scrollOffset = cardWrapper.offsetLeft - (el.clientWidth / 2) + (cardWrapper.offsetWidth / 2)
+    // Measure relative to the scroll container to exclude page-level positioning.
+    const cardBounds = cardWrapper.getBoundingClientRect()
+    const containerBounds = el.getBoundingClientRect()
+    const cardOffset = cardBounds.left - containerBounds.left - el.clientLeft + el.scrollLeft
+    let scrollOffset = cardOffset - (el.clientWidth / 2) + (cardWrapper.offsetWidth / 2)
 
     // Clamp to valid scroll range
     scrollOffset = Math.max(0, Math.min(scrollOffset, el.scrollWidth - el.clientWidth))

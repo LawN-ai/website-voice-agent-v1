@@ -1,4 +1,5 @@
 20-DEC-2026
+- Fixed the voice-agent carousel scroll offset on wide screens and added an e2e regression test for product visibility
 - Added step 2 of the cloud bug process: `issue-reproduction.yml` has a Claude agent reproduce each new issue on production and reply with a verdict and screenshots
 - Moved the carousel test to the reference branch `reference/carousel-scroll-test-local` so the cloud agents write it; `e2e/` starts empty and the PR evidence comment now reads Playwright's JSON report for any test
 
